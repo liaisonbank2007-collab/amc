@@ -9,6 +9,8 @@ const SERVICES = [
   "Pest Control",
   "Fire Extinguisher Refilling",
   "Water Tank Cleaning",
+  "Electrcial Audit",
+  "PNG"
 ];
 
 const COUNTRIES = [

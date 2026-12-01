@@ -33,7 +33,7 @@ const articles = [
   },
   {
     title: "Fire Extinguisher Maintenance",
-    slug: "fire-extinguisher-maintenance",
+    slug: "fire-extinguisher-maintenance-amc",
     category: "Fire Safety",
     description:
       "Explore the importance of periodic fire extinguisher inspection, servicing and refilling.",
