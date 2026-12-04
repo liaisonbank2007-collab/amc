@@ -1,0 +1,1111 @@
+/* ============ OVERLAY ============ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ============ MODAL SHELL ============ */
+.modal {
+  width: 100%;
+  max-width: 880px;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 20px 40px -10px rgba(0, 0, 0, 0.15),
+    0 0 0 1px rgba(0, 0, 0, 0.03);
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============ TOP BAR ============ */
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.brandLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+.brandDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c86e1a;
+  box-shadow: 0 0 0 3px rgba(200, 110, 26, 0.15);
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+}
+
+/* ============ TWO COLUMN BODY ============ */
+.body {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ============ LEFT: RECEIPT PANEL ============ */
+.receiptPanel {
+  padding: 32px;
+  background: #f8fafc;
+  border-right: 1px solid #f1f5f9;
+  overflow-y: auto;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.statusIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.statusText strong {
+  display: block;
+  font-size: 15px;
+  color: #0f172a;
+  font-weight: 700;
+  margin-bottom: 2px;
+  letter-spacing: -0.2px;
+}
+
+.statusText span {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.receiptTitle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.receiptNumber {
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 28px;
+  letter-spacing: -0.5px;
+}
+
+/* Amount block */
+.amountBlock {
+  margin-top: 32px;
+  padding: 16px;
+  background: linear-gradient(135deg, #c86e1a 0%, #b35c10 100%);
+  border-radius: 16px;
+  color: #ffffff;
+  box-shadow: 0 10px 20px -5px rgba(200, 110, 26, 0.3);
+}
+
+.amountCaption {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 8px;
+}
+
+.amountFigure {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.amountNote {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 8px;
+}
+
+/* ============ RIGHT: BANK PANEL ============ */
+.bankPanel {
+  padding: 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 6px;
+  letter-spacing: -0.4px;
+}
+
+.sectionSubtitle {
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0 0 24px;
+  font-weight: 500;
+}
+
+/* ============ UPI QR SECTION ============ */
+.qrSection {
+  margin-bottom: 8px;
+}
+
+.qrHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.qrBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+
+  i {
+    font-size: 10px;
+  }
+}
+
+/* QR Card fixed height container that hides overflow */
+.qrCard {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 340px; /* Forces the card to be tall */
+  overflow: hidden; /* Crops the scaled image */
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #f8fafc;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+/* Using transform: scale to zoom into the QR code */
+.qrImage {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.6); /* Zooms in by 160%. Increase to 1.8 if still too small */
+  border-radius: 10px;
+}
+
+/* UPI ID Row */
+.upiRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #fffbeb;
+  margin-bottom: 12px;
+}
+
+.upiInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.upiLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.upiValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-all;
+}
+
+.upiCopyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1px solid #fcd9a4;
+  background: #ffffff;
+  color: #b35c10;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    background: #fff7ed;
+    border-color: #f5b96f;
+  }
+}
+
+/* Mobile UPI Pay button */
+.upiPayBtn {
+  display: none; /* shown on mobile only */
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #c86e1a 0%, #b35c10 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 10px -2px rgba(200, 110, 26, 0.35);
+
+  i {
+    font-size: 14px;
+  }
+}
+
+/* Interactive detail list */
+.detailList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.detailRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+
+  & + & {
+    border-top: 1px solid #f1f5f9;
+  }
+
+  &:hover {
+    background: #f8fafc;
+
+    .copyIcon {
+      color: #c86e1a;
+      opacity: 1;
+      background: #fff7ed;
+    }
+  }
+}
+
+.detailMeta {
+  min-width: 0;
+}
+
+.detailLabel {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.detailValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.copyIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #94a3b8;
+  font-size: 14px;
+  opacity: 0.8;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.copyIcon.copied {
+  background: #ecfdf5;
+  color: #059669;
+  opacity: 1;
+}
+
+/* ============ STICKY FOOTER ============ */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+  flex-wrap: wrap;
+}
+
+.footerNote {
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btnGhost,
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.btnGhost {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+
+  i {
+    color: #64748b;
+  }
+
+  &:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+}
+
+.btnPrimary {
+  background: linear-gradient(135deg, #c86e1a 0%, #b35c10 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2);
+
+  i {
+    color: #ffffff;
+  }
+
+  &:hover {
+    background: #1e293b;
+    box-shadow: 0 6px 12px -2px rgba(15, 23, 42, 0.3);
+    transform: translateY(-1px);
+  }
+}
+
+/* ============ PAYMENT METHOD SELECTOR ============ */
+.paymentOptions {
+  margin-top: 28px;
+
+  h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #333;
+  }
+}
+
+.paymentOption {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #e6e6e6;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+
+  > i:last-child {
+    margin-left: auto;
+    color: #999;
+    font-size: 12px;
+  }
+
+  &:hover,
+  &.activeOption {
+    border-color: #f58220;
+    background: #fff8f1;
+  }
+
+  &.activeOption {
+    box-shadow: 0 0 0 1px #f58220;
+  }
+}
+
+.optionIcon {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #fff0e2;
+  color: #ed7617;
+  font-size: 17px;
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 13px;
+    color: #292929;
+  }
+
+  small {
+    font-size: 11px;
+    color: #888;
+  }
+}
+
+
+/* =========================================
+   PREMIUM BANK ACCOUNT DETAILS
+========================================= */
+
+.neftSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.neftSection .qrHeader {
+  margin-bottom: 8px;
+}
+
+.neftSection .sectionTitle {
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  color: #172033;
+}
+
+.neftSection .sectionSubtitle {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #778195;
+  margin-bottom: 22px;
+}
+
+/* Bank details container */
+
+.detailList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Individual bank detail card */
+
+.detailRow {
+  position: relative;
+  min-width: 0;
+  min-height: 86px;
+  padding: 17px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  border: 1px solid #e9edf3;
+  border-radius: 13px;
+  background: #ffffff;
+
+  cursor: pointer;
+  text-align: left;
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+
+  & + & {
+    border-top: 1px solid #e9edf3;
+  }
+
+  &:hover {
+    background: #fffaf5;
+    border-color: #edc49d;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(200, 110, 26, 0.07);
+
+    .copyIcon {
+      background: #c86e1a;
+      color: #ffffff;
+      opacity: 1;
+    }
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+/* Account name */
+
+.detailRow:nth-child(1) {
+  grid-column: 1 / -1;
+  background: linear-gradient(110deg, #fff9f2, #ffffff);
+  border-color: #f2dfcc;
+
+  .detailValue {
+    font-size: 16px;
+    color: #9c5114;
+  }
+}
+
+/* Account number */
+
+.detailRow:nth-child(4) {
+  background: #fffaf5;
+  border-color: #f1d9c3;
+
+  .detailValue {
+    font-size: 18px;
+    letter-spacing: 0.5px;
+    color: #a95412;
+    font-weight: 800;
+  }
+}
+
+/* Detail labels */
+
+.detailMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.detailLabel {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1px;
+  color: #939cac;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.detailValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: #263247;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Copy button */
+
+.copyIcon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+  background: #f5f6f8;
+  color: #7d8797;
+
+  font-size: 13px;
+  opacity: 1;
+
+  transition: all 0.25s ease;
+}
+
+.copyIcon.copied {
+  background: #e9f8ef;
+  color: #159653;
+}
+
+/* Payment security information */
+
+.paymentHint {
+  margin-top: 20px;
+  padding: 15px 16px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  border: 1px solid #f3e1ce;
+  border-radius: 12px;
+  background: #fffaf5;
+
+  color: #79502d;
+  font-size: 12px;
+  line-height: 1.7;
+
+  i {
+    color: #c86e1a;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+}
+
+/* NEFT badge */
+
+.neftSection .qrBadge {
+  padding: 7px 12px;
+  background: #fff3e7;
+  color: #b35c10;
+  border: 1px solid #f5dfc8;
+  font-size: 10px;
+  letter-spacing: 0.7px;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 780px) {
+  .neftSection .sectionTitle {
+    font-size: 19px;
+  }
+
+  .detailList {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .detailRow,
+  .detailRow:nth-child(1),
+  .detailRow:nth-child(4) {
+    grid-column: auto;
+    min-height: 76px;
+    padding: 15px;
+  }
+
+  .detailRow:nth-child(4) .detailValue {
+    font-size: 16px;
+  }
+
+  .detailRow:nth-child(1) .detailValue {
+    font-size: 14px;
+  }
+
+  .detailValue {
+    font-size: 14px;
+  }
+
+  .paymentHint {
+    margin-top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detailRow,
+  .copyIcon {
+    transition: none;
+  }
+
+  .detailRow:hover {
+    transform: none;
+  }
+}
+
+
+.paymentHint {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin-top: 20px;
+  padding: 12px;
+  background: #fff8f1;
+  color: #79502d;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+
+  i {
+    color: #ed7617;
+    margin-top: 2px;
+  }
+}
+
+/* PAYMENT CONFIRMATION FORM */
+.confirmationPanel {
+  width: 100%;
+}
+
+.panelHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+
+  h3 {
+    font-size: 18px;
+    margin: 0 0 5px;
+    color: #242424;
+  }
+
+  p {
+    font-size: 12px;
+    margin: 0;
+    color: #888;
+  }
+}
+
+.paymentForm {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  label {
+    font-size: 12px;
+    font-weight: 650;
+    color: #444;
+  }
+
+  input {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid #dedede;
+    border-radius: 8px;
+    outline: none;
+    font-size: 13px;
+    color: #333;
+    background: #fff;
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: #f58220;
+      box-shadow: 0 0 0 2px rgba(245, 130, 32, 0.1);
+    }
+
+    &:read-only {
+      background: #f5f5f5;
+      color: #777;
+    }
+  }
+}
+
+.errorMessage {
+  padding: 11px;
+  background: #fff0f0;
+  color: #c62828;
+  border-radius: 7px;
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.backButton {
+  border: none;
+  background: transparent;
+  color: #666;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 12px;
+
+  i {
+    margin-right: 7px;
+  }
+
+  &:hover {
+    color: #ed7617;
+  }
+}
+
+.btnPrimary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* SUCCESS SCREEN */
+.successScreen {
+  padding: 50px 25px;
+  text-align: center;
+  max-width: 480px;
+  margin: auto;
+
+  h2 {
+    font-size: 23px;
+    color: #252525;
+    margin: 18px 0 10px;
+  }
+
+  > p {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.7;
+    margin-bottom: 25px;
+  }
+
+  .btnPrimary {
+    margin-top: 20px;
+  }
+}
+
+.successIcon {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  margin: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e8f7ed;
+  color: #219653;
+  font-size: 27px;
+}
+
+.successReference {
+  padding: 18px;
+  background: #f8f8f8;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  text-align: left;
+
+  span {
+    color: #888;
+    font-size: 11px;
+  }
+
+  strong {
+    color: #333;
+    font-size: 12px;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 780px) {
+  .modal {
+    max-height: 96vh;
+    border-radius: 16px;
+  }
+
+  .body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .receiptPanel {
+    border-right: none;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 24px;
+    overflow: visible;
+  }
+
+  .bankPanel {
+    padding: 24px;
+    overflow: visible;
+  }
+
+  .qrCard {
+    height: 300px; /* Slightly smaller for mobile */
+  }
+
+  .qrImage {
+    transform: scale(1.4); /* Zoom slightly less on mobile to fit screen */
+  }
+
+  .upiRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .upiCopyBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .upiPayBtn {
+    display: flex; /* reveal on mobile */
+    margin-top: 12px;
+  }
+
+  .footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 16px;
+    padding: 20px 24px;
+  }
+
+  .footerActions {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .btnGhost,
+  .btnPrimary {
+    width: 100%;
+  }
+
+  .footerNote {
+    text-align: center;
+    font-size: 12px;
+  }
+  
+  .paymentOptions {
+    margin-top: 20px;
+  }
+
+  .paymentOption {
+    padding: 11px;
+  }
+
+  .confirmationPanel {
+    padding: 5px 0;
+  }
+
+  .panelHeading h3 {
+    font-size: 16px;
+  }
+
+  .successScreen {
+    padding: 35px 15px;
+  }
+
+  .successScreen h2 {
+    font-size: 19px;
+  }
+}
