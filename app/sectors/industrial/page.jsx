@@ -45,7 +45,16 @@ export const metadata = {
   },
 };
 
-const categories = [
+const slugify = (str) =>
+  str
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
+export const categories = [
   ["Manufacturing Plants & Factories", "Operational infrastructure, electrical systems and fire safety arrangements need planned attention.", ["Fire extinguisher inspection and refilling coordination", "Electrical maintenance and audit support", "Industrial pest control", "Water tank cleaning and maintenance", "Relevant facility licensing and renewal assistance"]],
   ["Textile & Garment Industries", "Textile mills, garment factories and fabric processing facilities need consistent facility maintenance.", ["Fire safety maintenance", "Electrical inspection and maintenance support", "Pest control for production and storage areas", "Water tank cleaning", "Relevant licensing and renewal assistance"]],
   ["Pharmaceutical Industries", "Well-maintained infrastructure and controlled working environments support facility hygiene and reliability.", ["Facility-focused pest control", "Electrical maintenance and audit support", "Fire safety equipment maintenance", "Water tank cleaning", "Relevant facility documentation and renewal assistance"]],
@@ -62,7 +71,15 @@ const categories = [
   ["Power Plants & Utility Facilities", "Facility-level maintenance can help address selected electrical, fire safety and general maintenance requirements.", ["Fire safety equipment maintenance", "Electrical inspection and audit support", "Pest control for eligible areas", "Water tank cleaning", "Relevant documentation and renewal assistance"], "Specialised generation equipment, high-voltage systems and plant operations require authorised technical specialists."],
   ["Industrial Parks & MIDC Units", "Industrial parks and MIDC units accommodate diverse businesses with varied facility maintenance needs.", ["Fire safety maintenance", "Electrical audit and maintenance", "Industrial pest control", "Water tank cleaning", "Relevant licensing and renewal coordination"]],
   ["Workshops & Production Facilities", "Regular attention to machinery surroundings, electrical infrastructure, fire safety and hygiene supports workplace conditions.", ["Fire extinguisher maintenance", "Electrical inspection and maintenance", "Pest control", "Water tank cleaning", "Relevant facility documentation support"]],
-].map(([name, description, services, note], index) => ({ number: String(index + 1).padStart(2, "0"), name, description, services, note }));
+].map(([name, description, services, note], index) => ({
+  number: String(index + 1).padStart(2, "0"),
+  name,
+  slug: slugify(name),
+  description,
+  services,
+  note,
+}));
+
 
 const services = [
   { number: "01", title: "Fire & Safety AMC", description: "Fire extinguisher inspection, refilling coordination, maintenance support and relevant fire safety documentation assistance.", href: "/services/fire-safety-amc", label: "Explore Fire & Safety AMC", icon: "✳" },
@@ -173,7 +190,7 @@ export default function IndustrialSectorPage() {
               <p className="indListLabel">AMC SUPPORT INCLUDES</p>
               <ul>{item.services.map((service) => <li key={service}>{service}</li>)}</ul>
               {item.note && <p className="indNote">{item.note}</p>}
-              <Link href="/contact" className="indTextLink">Discuss your facility <span>↗</span></Link>
+              <Link href="" className="indTextLink">Explore More <span>↗</span></Link>
             </article>)}
           </div>
         </div>

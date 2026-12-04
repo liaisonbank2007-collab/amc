@@ -11,6 +11,7 @@ import { addToCart, appendToCartItem, removeSubItem } from "@/lib/cart";
 import styles from "./cart.module.scss";
 import { useToast } from "@/components/providers/ToastProvider";
 import { hasUnitControl, hasVisitControl } from "../../lib/visibility";
+import BankAccountPaymentModal from "../../components/modals/BankAccountPaymentModal";
 import {
   computeItemAmount,
   lineTotal,
@@ -312,6 +313,8 @@ export default function QuoteCartPage() {
   // ────────────────────────────────────────────────────────────
   const [authChecked, setAuthChecked] = useState(false);
   const [authed, setAuthed] = useState(false);
+  const [bankPaymentOpen, setBankPaymentOpen] = useState(false);
+const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
 
   useEffect(() => {
     if (isUserLoggedIn()) {
@@ -725,48 +728,284 @@ export default function QuoteCartPage() {
     return out;
   }, []);
 
-  const handleSubmit = useCallback(
+  // =========================Razorpay checkout flow (commented out for now)=========================
+  // const handleSubmit = useCallback(
+  //   async (e) => {
+  //     e.preventDefault();
+  //     if (!activeQuoteItems.length) return;
+
+  //     const confirmResult = await Swal.fire({
+  //       icon: "question",
+  //       title: "Create quote & proceed to payment?",
+  //       html: `
+  //         <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
+  //           We'll create your quotation, then open the secure
+  //           <strong>Razorpay</strong> payment window.
+  //         </p>
+  //         <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
+  //           Once payment is completed, you'll be taken to your quote
+  //           confirmation page where you can view and download it.
+  //         </p>
+  //       `,
+  //       showCancelButton: true,
+  //       confirmButtonText: "Yes, continue",
+  //       cancelButtonText: "Cancel",
+  //       confirmButtonColor: "#cd7913",
+  //       cancelButtonColor: "#6b7280",
+  //       reverseButtons: true,
+  //       customClass: SWAL_CLASSES,
+  //     });
+
+  //     if (!confirmResult.isConfirmed) return;
+
+  //     Swal.fire({
+  //       title: "Creating your quote…",
+  //       html: `<p style="margin:0;color:#6b7280;font-size:0.85rem;line-height:1.5;">
+  //                Please wait while we prepare your quotation.
+  //              </p>`,
+  //       allowOutsideClick: false,
+  //       allowEscapeKey: false,
+  //       showConfirmButton: false,
+  //       didOpen: () => {
+  //         Swal.showLoading();
+  //       },
+  //       customClass: SWAL_CLASSES,
+  //     });
+
+  //     setSubmitting(true);
+  //     try {
+  //       const itemsPayload = buildQuoteItems(
+  //         activeQuoteItems,
+  //         form.property_type
+  //       );
+
+  //       const headerDuration =
+  //         activeQuoteItems[0]?.selectedDuration ||
+  //         form.duration ||
+  //         "12 Months";
+
+  //       const headerDiscount = getDiscountForDuration(headerDuration);
+
+  //       const payload = {
+  //         customer_name: form.name.trim(),
+  //         company_name: form.company_name.trim(),
+  //         mobile: form.phone.trim(),
+  //         email: form.email.trim(),
+  //         service_address: form.address.trim(),
+  //         city: form.city.trim(),
+  //         state: form.state.trim(),
+  //         pincode: form.pincode.trim(),
+  //         shipping_address: (form.shipping_address || "").trim(),
+  //         shipping_city: (form.shipping_city || "").trim(),
+  //         shipping_state: (form.shipping_state || "").trim(),
+  //         shipping_pincode: (form.shipping_pincode || "").trim(),
+  //         shipping_mobile: (form.shipping_mobile || "").trim(),
+  //         shipping_email: (form.shipping_email || "").trim(),
+  //         remarks: form.notes.trim(),
+  //         property_type: form.property_type,
+  //         duration: headerDuration,
+  //         discount_percentage: headerDiscount,
+  //         price_list: form.price_list,
+  //         items: itemsPayload,
+  //         share_key: DEFAULT_SHARE_KEY,
+  //       };
+
+  //       const res = await fetch(QUOTE_API, {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //           Accept: "application/json",
+  //         },
+  //         body: JSON.stringify(payload),
+  //       });
+
+  //       const raw = await res.text();
+
+  //       if (!res.ok) {
+  //         throw new Error(parseFrappeError(raw, res.status));
+  //       }
+
+  //       let data = {};
+  //       try {
+  //         data = raw ? JSON.parse(raw) : {};
+  //       } catch {
+  //         throw new Error("Server returned non-JSON: " + raw.slice(0, 200));
+  //       }
+
+  //       const msg = data?.message || {};
+
+  //       const quotationId =
+  //         msg.quotation || msg.name || msg.data?.name || "";
+
+  //       if (!quotationId) {
+  //         throw new Error(
+  //           "Quotation was created, but its ID was not returned by the API."
+  //         );
+  //       }
+
+  //       const viewUrl = buildPrintUrl(msg.print_url);
+  //       const pdfUrl = buildPrintUrl(msg.print_url, { download: true });
+
+  //       const quoteInfo = {
+  //         number: quotationId,
+  //         pdfUrl,
+  //         viewUrl,
+  //         grandTotal: msg.grand_total,
+  //         currency: msg.currency || "INR",
+  //         customer: msg.customer || form.name.trim(),
+  //         duration: msg.duration,
+  //         priceList: msg.price_list,
+  //         shareKey: msg.share_key,
+  //       };
+
+  //       const soResult = await createSalesOrderFromQuotation(quotationId);
+
+  //       if (!soResult.ok) {
+  //         console.error(
+  //           "[QuoteCartPage] Sales Order creation failed:",
+  //           soResult.error
+  //         );
+  //         quoteInfo.paymentStatus = "Failed";
+
+  //         await Swal.fire({
+  //           icon: "warning",
+  //           title: "Quote saved, but payment setup failed",
+  //           html: `
+  //             <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
+  //               Your quotation <strong>${quotationId}</strong> was created
+  //               successfully, but we couldn't set up the payment.
+  //             </p>
+  //             <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
+  //               ${soResult.error || "Please try again later from the quote page."}
+  //             </p>
+  //           `,
+  //           confirmButtonText: "OK",
+  //           confirmButtonColor: "#cd7913",
+  //           customClass: SWAL_CLASSES,
+  //         });
+  //       } else {
+  //         quoteInfo.salesOrder = soResult.name;
+  //         quoteInfo.paymentRequest = soResult.paymentRequest;
+  //         quoteInfo.paymentToken = soResult.paymentToken;
+
+  //         if (soResult.paymentToken) {
+  //           Swal.close();
+
+  //           const paymentResult = await openRazorpayCheckout({
+  //             paymentToken: soResult.paymentToken,
+  //             paymentRequest: soResult.paymentRequest,
+  //           });
+
+  //           if (paymentResult.ok) {
+  //             quoteInfo.paymentStatus = "Paid";
+  //             quoteInfo.razorpayPaymentId = paymentResult.razorpay_payment_id;
+  //             quoteInfo.razorpayOrderId = paymentResult.razorpay_order_id;
+  //             quoteInfo.razorpaySignature = paymentResult.razorpay_signature;
+  //           } else {
+  //             console.warn(
+  //               "[QuoteCartPage] Payment not completed:",
+  //               paymentResult.error
+  //             );
+  //             quoteInfo.paymentStatus = "Pending";
+
+  //             await Swal.fire({
+  //               icon: "warning",
+  //               title: "Payment not completed",
+  //               html: `
+  //                 <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
+  //                   ${paymentResult.error || "The payment was cancelled or failed."}
+  //                 </p>
+  //                 <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
+  //                   Your quotation <strong>${quotationId}</strong> has been
+  //                   saved — you can retry payment later.
+  //                 </p>
+  //               `,
+  //               confirmButtonText: "OK",
+  //               confirmButtonColor: "#cd7913",
+  //               customClass: SWAL_CLASSES,
+  //             });
+  //           }
+  //         } else {
+  //           console.error(
+  //             "[QuoteCartPage] Sales Order created but no payment token:",
+  //             soResult.raw
+  //           );
+  //           quoteInfo.paymentStatus = "Pending";
+
+  //           await Swal.fire({
+  //             icon: "info",
+  //             title: "Quote created — payment link missing",
+  //             html: `
+  //               <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
+  //                 Your quotation <strong>${quotationId}</strong> was created
+  //                 successfully, but the payment link wasn't returned.
+  //               </p>
+  //               <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
+  //                 Please contact support or retry payment from the quote page.
+  //               </p>
+  //             `,
+  //             confirmButtonText: "OK",
+  //             confirmButtonColor: "#cd7913",
+  //             customClass: SWAL_CLASSES,
+  //           });
+  //         }
+  //       }
+
+  //       setCreatedQuote(quoteInfo);
+
+  //       if (quoteItems === null) {
+  //         setSubmitted(true);
+  //         clearItems();
+  //       } else {
+  //         removeItem(quoteItems[0].item_code);
+  //         showToast("Quote requested for this item");
+  //       }
+  //       setQuoteOpen(false);
+
+  //       await showQuoteSuccessAlert(quoteInfo);
+  //     } catch (err) {
+  //       console.error("[QuoteCartPage] quote submit failed:", err);
+  //       Swal.fire({
+  //         icon: "error",
+  //         title: "Something went wrong",
+  //         html: `
+  //           <p style="margin:0;color:#4b5563;line-height:1.5;">
+  //             ${err.message || "Please try again."}
+  //           </p>
+  //         `,
+  //         confirmButtonColor: "#cd7913",
+  //         customClass: SWAL_CLASSES,
+  //       });
+  //     } finally {
+  //       setSubmitting(false);
+  //       if (Swal.isVisible() && Swal.getConfirmButton() === null) {
+  //         Swal.close();
+  //       }
+  //     }
+  //   },
+  //   [
+  //     activeQuoteItems,
+  //     buildQuoteItems,
+  //     form,
+  //     quoteItems,
+  //     clearItems,
+  //     removeItem,
+  //     showToast,
+  //   ]
+  // );
+
+
+
+
+
+
+// =========================Bank transfer flow (new)=========================
+    const handleSubmit = useCallback(
     async (e) => {
       e.preventDefault();
       if (!activeQuoteItems.length) return;
 
-      const confirmResult = await Swal.fire({
-        icon: "question",
-        title: "Create quote & proceed to payment?",
-        html: `
-          <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
-            We'll create your quotation, then open the secure
-            <strong>Razorpay</strong> payment window.
-          </p>
-          <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
-            Once payment is completed, you'll be taken to your quote
-            confirmation page where you can view and download it.
-          </p>
-        `,
-        showCancelButton: true,
-        confirmButtonText: "Yes, continue",
-        cancelButtonText: "Cancel",
-        confirmButtonColor: "#cd7913",
-        cancelButtonColor: "#6b7280",
-        reverseButtons: true,
-        customClass: SWAL_CLASSES,
-      });
-
-      if (!confirmResult.isConfirmed) return;
-
-      Swal.fire({
-        title: "Creating your quote…",
-        html: `<p style="margin:0;color:#6b7280;font-size:0.85rem;line-height:1.5;">
-                 Please wait while we prepare your quotation.
-               </p>`,
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => {
-          Swal.showLoading();
-        },
-        customClass: SWAL_CLASSES,
-      });
+   
 
       setSubmitting(true);
       try {
@@ -854,99 +1093,41 @@ export default function QuoteCartPage() {
           shareKey: msg.share_key,
         };
 
-        const soResult = await createSalesOrderFromQuotation(quotationId);
+  // Create Sales Order from quotation
+const soResult = await createSalesOrderFromQuotation(quotationId);
 
-        if (!soResult.ok) {
-          console.error(
-            "[QuoteCartPage] Sales Order creation failed:",
-            soResult.error
-          );
-          quoteInfo.paymentStatus = "Failed";
+if (!soResult.ok) {
+  console.error(
+    "[QuoteCartPage] Sales Order creation failed:",
+    soResult.error
+  );
 
-          await Swal.fire({
-            icon: "warning",
-            title: "Quote saved, but payment setup failed",
-            html: `
-              <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
-                Your quotation <strong>${quotationId}</strong> was created
-                successfully, but we couldn't set up the payment.
-              </p>
-              <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
-                ${soResult.error || "Please try again later from the quote page."}
-              </p>
-            `,
-            confirmButtonText: "OK",
-            confirmButtonColor: "#cd7913",
-            customClass: SWAL_CLASSES,
-          });
-        } else {
-          quoteInfo.salesOrder = soResult.name;
-          quoteInfo.paymentRequest = soResult.paymentRequest;
-          quoteInfo.paymentToken = soResult.paymentToken;
+  quoteInfo.paymentStatus = "Pending";
+} else {
+  quoteInfo.salesOrder = soResult.name;
+  quoteInfo.paymentRequest = soResult.paymentRequest;
+  quoteInfo.paymentToken = soResult.paymentToken;
+  quoteInfo.paymentStatus = "Pending";
+}
 
-          if (soResult.paymentToken) {
-            Swal.close();
+// DO NOT OPEN RAZORPAY
+// Show Bank Account Payment Modal instead
 
-            const paymentResult = await openRazorpayCheckout({
-              paymentToken: soResult.paymentToken,
-              paymentRequest: soResult.paymentRequest,
-            });
+setBankPaymentDetails({
+  number: quotationId,
+  salesOrder: soResult.ok ? soResult.name : null,
+  grandTotal: msg.grand_total,
+  currency: msg.currency || "INR",
+  customerName: form.name.trim(),
+  companyName: form.company_name.trim(),
+  mobile: form.phone.trim(),
+  email: form.email.trim(),
+  duration: msg.duration || form.duration,
+  pdfUrl,
+  paymentStatus: "Pending",
+});
 
-            if (paymentResult.ok) {
-              quoteInfo.paymentStatus = "Paid";
-              quoteInfo.razorpayPaymentId = paymentResult.razorpay_payment_id;
-              quoteInfo.razorpayOrderId = paymentResult.razorpay_order_id;
-              quoteInfo.razorpaySignature = paymentResult.razorpay_signature;
-            } else {
-              console.warn(
-                "[QuoteCartPage] Payment not completed:",
-                paymentResult.error
-              );
-              quoteInfo.paymentStatus = "Pending";
-
-              await Swal.fire({
-                icon: "warning",
-                title: "Payment not completed",
-                html: `
-                  <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
-                    ${paymentResult.error || "The payment was cancelled or failed."}
-                  </p>
-                  <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
-                    Your quotation <strong>${quotationId}</strong> has been
-                    saved — you can retry payment later.
-                  </p>
-                `,
-                confirmButtonText: "OK",
-                confirmButtonColor: "#cd7913",
-                customClass: SWAL_CLASSES,
-              });
-            }
-          } else {
-            console.error(
-              "[QuoteCartPage] Sales Order created but no payment token:",
-              soResult.raw
-            );
-            quoteInfo.paymentStatus = "Pending";
-
-            await Swal.fire({
-              icon: "info",
-              title: "Quote created — payment link missing",
-              html: `
-                <p style="margin:0 0 0.5rem;color:#4b5563;line-height:1.5;">
-                  Your quotation <strong>${quotationId}</strong> was created
-                  successfully, but the payment link wasn't returned.
-                </p>
-                <p style="margin:0;font-size:0.8rem;color:#6b7280;line-height:1.5;">
-                  Please contact support or retry payment from the quote page.
-                </p>
-              `,
-              confirmButtonText: "OK",
-              confirmButtonColor: "#cd7913",
-              customClass: SWAL_CLASSES,
-            });
-          }
-        }
-
+setBankPaymentOpen(true);
         setCreatedQuote(quoteInfo);
 
         if (quoteItems === null) {
@@ -958,7 +1139,6 @@ export default function QuoteCartPage() {
         }
         setQuoteOpen(false);
 
-        await showQuoteSuccessAlert(quoteInfo);
       } catch (err) {
         console.error("[QuoteCartPage] quote submit failed:", err);
         Swal.fire({
@@ -989,7 +1169,6 @@ export default function QuoteCartPage() {
       showToast,
     ]
   );
-
   const catalogTypes = useMemo(() => {
     const map = new Map();
     catalog.forEach((it) => {
@@ -1016,6 +1195,7 @@ export default function QuoteCartPage() {
       return (
         (it.item_name || "").toLowerCase().includes(q) ||
         (it.item_code || "").toLowerCase().includes(q) ||
+        (it.amc_type_name || it.amc_type || "").toLowerCase().includes(q) ||
         (it.amc_sub_type_name || "").toLowerCase().includes(q)
       );
     });
@@ -1227,6 +1407,13 @@ export default function QuoteCartPage() {
             onClose={() => !submitting && setQuoteOpen(false)}
           />
         )}
+       {bankPaymentOpen && (
+  <BankAccountPaymentModal
+    isOpen={bankPaymentOpen}
+    onClose={() => setBankPaymentOpen(false)}
+    createdQuote={bankPaymentDetails}
+  />
+)}
       </main>
     </>
   );

@@ -55,7 +55,7 @@ const stats = [
 const residentialCategories = [
   {
     name: "Individual Houses & Apartments",
-    slug: "/contact",
+    slug: "/sectors/residential/individual-houses-apartments",
     tagline: "Household-level maintenance planned around essential systems.",
     services: [
       "Electrical inspections and maintenance support",
@@ -70,7 +70,7 @@ const residentialCategories = [
   },
   {
     name: "Housing Societies & Residential Associations",
-    slug: "/contact",
+    slug: "/sectors/residential/housing-societies",
     tagline: "Organised maintenance of shared facilities and common areas.",
     services: [
       "Common-area pest control",
@@ -85,7 +85,7 @@ const residentialCategories = [
   },
   {
     name: "High-Rise Buildings & Towers",
-    slug: "/contact",
+    slug: "/sectors/residential/high-rise-buildings",
     tagline: "Planned maintenance for multi-storey residential towers.",
     services: [
       "Shared electrical infrastructure maintenance",
@@ -100,7 +100,7 @@ const residentialCategories = [
   },
   {
     name: "Gated Communities & Townships",
-    slug: "/contact",
+    slug: "/sectors/residential/gated-communities-townships",
     tagline: "Coordinated maintenance for larger residential developments.",
     services: [
       "Multi-building electrical maintenance",
@@ -115,7 +115,7 @@ const residentialCategories = [
   },
   {
     name: "Villas & Bungalows",
-    slug: "/contact",
+    slug: "/sectors/residential/villas-bungalows",
     tagline: "Premium maintenance for independent and luxury residences.",
     services: [
       "Electrical inspections and audits",
@@ -130,7 +130,7 @@ const residentialCategories = [
   },
   {
     name: "Residential Complexes",
-    slug: "/contact",
+    slug: "/sectors/residential/residential-complexes",
     tagline: "Maintenance across multi-building residential developments.",
     services: [
       "Common-area fire safety maintenance",
@@ -145,7 +145,7 @@ const residentialCategories = [
   },
   {
     name: "Property Management Companies",
-    slug: "/contact",
+    slug: "/sectors/residential/property-management-companies",
     tagline: "Coordinated maintenance across managed residential portfolios.",
     services: [
       "Multi-property service coordination",
@@ -160,7 +160,7 @@ const residentialCategories = [
   },
   {
     name: "Hostels, PGs & Student Accommodation",
-    slug: "/contact",
+    slug: "/sectors/residential/hostels-pgs-student-accommodation",
     tagline: "Planned maintenance for shared living facilities.",
     services: [
       "Pest control for rooms and common areas",
