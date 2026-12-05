@@ -1,148 +1,201 @@
 /* =========================================================
    RESIDENTIAL CATEGORY DETAIL PAGE
-   Different visual system from hub page
+   Themed to match sectors.scss (main sector pages)
    ========================================================= */
 
 .resDetailPage {
-  --rd-orange: #e8913a;
-  --rd-orange-dark: #c96f20;
-  --rd-orange-deep: #a9571d;
-  --rd-orange-pale: #fff0df;
-  --rd-ivory: #fffdf9;
-  --rd-cream: #fbf5ed;
-  --rd-heading: #654b3a;
-  --rd-body: #716357;
-  --rd-muted: #978779;
-  --rd-line: #eadfd2;
-  --rd-shadow: 0 18px 48px rgba(115, 77, 43, .11);
-  --rd-ease: cubic-bezier(.2, .75, .25, 1);
+  /* ---------- SHARED TOKENS (mirror .sectorPage) ---------- */
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --ink: #0e1116;
+  --ink-2: #1a1f28;
+  --ink-3: #2a3038;
+  --muted: #6b7280;
+  --muted-2: #9ca3af;
+  --orange: #e8913a;
+  --orange-dark: #d97a1f;
+  --orange-deep: #a8531a;
+  --orange-soft: #fdf3e6;
+  --paper: #f6f4ef;
+  --cream-base: #f6f4ef;
+  --cream-deep: #efebe2;
+  --white: #fff;
+  --line: #e6e1d6;
+  --line-2: #ece7dc;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+  --shadow-sm: 0 1px 2px rgba(15, 17, 22, .05);
+  --shadow-md: 0 18px 42px -18px rgba(15, 17, 22, .18);
+  --shadow-lg: 0 30px 70px -24px rgba(15, 17, 22, .22);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+
+  /* ---------- ALIASES (keep existing rd-* variables working) ---------- */
+  --rd-orange: var(--orange);
+  --rd-orange-dark: var(--orange-dark);
+  --rd-orange-deep: var(--orange-deep);
+  --rd-orange-pale: var(--orange-soft);
+  --rd-ivory: var(--white);
+  --rd-cream: var(--cream-base);
+  --rd-cream-deep: var(--cream-deep);
+  --rd-heading: var(--ink);
+  --rd-body: var(--muted);
+  --rd-muted: var(--muted-2);
+  --rd-line: var(--line);
+  --rd-shadow: var(--shadow-md);
+  --rd-ease: var(--ease);
 
   width: 100%;
   overflow: hidden;
   color: var(--rd-body);
   background: var(--rd-ivory);
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 
   *,
   *::before,
   *::after { box-sizing: border-box; }
 
   a { color: inherit; text-decoration: none; }
+  button { font: inherit; }
 
-  /* ---------- shared type ---------- */
+  ::selection {
+    background: var(--orange);
+    color: var(--white);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--orange-deep);
+    outline-offset: 4px;
+  }
+
+  /* =========================================================
+     SHARED TYPE
+     ========================================================= */
 
   .rdSectionHead { max-width: 720px; margin-bottom: 48px; }
 
   .rdSectionKicker {
-    color: var(--rd-orange-dark);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .19em;
+    color: var(--orange-deep);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .25em;
     text-transform: uppercase;
     margin-bottom: 18px;
   }
 
   .rdSectionTitle {
-    color: var(--rd-heading);
+    color: var(--ink);
     font-size: clamp(32px, 4vw, 54px);
     font-weight: 750;
-    line-height: 1.1;
+    line-height: 1.08;
     letter-spacing: -.045em;
     margin: 0;
 
-    em { color: var(--rd-orange-dark); font-style: normal; }
+    em { color: var(--orange-deep); font-style: normal; }
   }
 
   .rdSectionLead {
     max-width: 600px;
-    color: var(--rd-body);
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.9;
     margin: 16px 0 0;
   }
 
-  /* ---------- buttons ---------- */
+  /* =========================================================
+     BUTTONS (pill, matches .sectorPrimaryBtn)
+     ========================================================= */
 
   .rdBtn {
-    min-height: 52px;
-    padding: 15px 24px;
+    min-height: 54px;
+    padding: 15px 26px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    font-size: 10px;
+    gap: 18px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: .13em;
     text-transform: uppercase;
-    border-radius: 5px;
-    transition: all .35s var(--rd-ease);
+    border-radius: 100px;
+    transition: transform .35s var(--ease), background .35s, border-color .35s, color .35s, box-shadow .35s;
 
-    span { font-size: 17px; transition: transform .3s; }
+    span { font-size: 16px; transition: transform .3s var(--ease); }
     &:hover span { transform: translate(3px, -3px); }
   }
 
   .rdBtnPrimary {
-    background: var(--rd-orange);
-    color: #fff;
-    border: 1px solid var(--rd-orange);
+    background: var(--orange);
+    color: var(--ink);
+    border: 1px solid var(--orange);
 
     &:hover {
-      background: var(--rd-orange-dark);
-      border-color: var(--rd-orange-dark);
+      background: var(--orange-dark);
+      border-color: var(--orange-dark);
+      color: var(--ink);
       transform: translateY(-3px);
-      box-shadow: 0 14px 30px rgba(201, 111, 32, .25);
+      box-shadow: 0 16px 36px -14px rgba(232,145,58,.65);
     }
   }
 
   .rdBtnGhost {
-    color: var(--rd-heading);
-    background: rgba(255, 255, 255, .6);
-    border: 1px solid var(--rd-line);
+    color: var(--ink-2);
+    background: rgba(255,255,255,.6);
+    border: 1px solid var(--line);
 
     &:hover {
-      background: #fff;
-      border-color: var(--rd-orange);
-      color: var(--rd-orange-dark);
+      background: var(--white);
+      border-color: var(--orange);
+      color: var(--orange-deep);
     }
   }
 
   .rdBtnLight {
-    background: #fff;
-    color: var(--rd-orange-deep);
-    border: 1px solid #fff;
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--white);
 
-    &:hover { background: var(--rd-orange-pale); transform: translateY(-3px); }
+    &:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--ink);
+      transform: translateY(-3px);
+    }
   }
 
   .rdBtnOutlineLight {
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, .7);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,.7);
     background: transparent;
 
-    &:hover { background: rgba(255, 255, 255, .13); border-color: #fff; }
+    &:hover { background: rgba(255,255,255,.13); border-color: var(--white); }
   }
 
   /* =========================================================
-     HERO
+     HERO (mirrors .sectorHero)
      ========================================================= */
 
   .rdHero {
     position: relative;
-    padding: 60px 8% 100px;
-    background: var(--rd-cream);
+    padding: 120px 8% 100px;
+    background:
+      radial-gradient(ellipse 65% 65% at 88% 12%, rgba(232,145,58,.18), transparent 60%),
+      radial-gradient(ellipse 48% 55% at 5% 90%, rgba(168,83,26,.08), transparent 65%),
+      linear-gradient(180deg, var(--paper), var(--cream-deep));
     overflow: hidden;
     isolation: isolate;
-    padding-top: 120px;
+    border-bottom: 1px solid var(--line);
   }
 
   .rdHeroBg {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(circle at 90% 10%, rgba(232, 145, 58, .14), transparent 40%),
-      radial-gradient(circle at 10% 90%, rgba(232, 145, 58, .08), transparent 45%);
+    background: radial-gradient(circle at 90% 10%, rgba(232,145,58,.14), transparent 40%);
+    pointer-events: none;
   }
 
   .rdHeroInner {
@@ -158,20 +211,20 @@
     margin-bottom: 40px;
     font-size: 11px;
     font-weight: 600;
-    color: var(--rd-muted);
+    color: var(--muted);
 
     a {
-      color: var(--rd-muted);
+      color: var(--muted);
       transition: color .2s;
 
-      &:hover { color: var(--rd-orange-dark); }
+      &:hover { color: var(--orange-deep); }
     }
 
-    span { color: var(--rd-line); }
+    span { color: var(--line); }
   }
 
   .rdBreadcrumbCurrent {
-    color: var(--rd-heading) !important;
+    color: var(--ink) !important;
     font-weight: 700;
   }
 
@@ -188,13 +241,13 @@
     gap: 10px;
     margin-bottom: 24px;
     padding: 9px 15px;
-    border: 1px solid var(--rd-line);
-    border-radius: 50px;
-    background: rgba(255, 255, 255, .75);
-    color: var(--rd-orange-deep);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    background: rgba(255,255,255,.75);
+    color: var(--orange-deep);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: .14em;
     text-transform: uppercase;
   }
 
@@ -202,26 +255,26 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--rd-orange);
-    box-shadow: 0 0 0 5px rgba(232, 145, 58, .13);
+    background: var(--orange);
+    box-shadow: 0 0 0 5px rgba(232,145,58,.13);
   }
 
   .rdHeroTitle {
     margin: 0 0 22px;
-    color: var(--rd-heading);
+    color: var(--ink);
     font-size: clamp(44px, 6vw, 78px);
-    line-height: 1;
+    line-height: 1.01;
     letter-spacing: -.055em;
-    font-weight: 800;
+    font-weight: 750;
 
-    em { color: var(--rd-orange-dark); font-style: normal; }
+    em { color: var(--orange-deep); font-style: normal; }
   }
 
   .rdHeroLead {
     max-width: 560px;
     margin: 0 0 32px;
-    color: var(--rd-body);
-    font-size: 15px;
+    color: var(--muted);
+    font-size: 16px;
     line-height: 1.85;
   }
 
@@ -233,10 +286,10 @@
 
   .rdHeroSide {
     padding: 30px;
-    border: 1px solid var(--rd-line);
-    border-radius: 20px;
-    background: #fff;
-    box-shadow: var(--rd-shadow);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-md);
     position: relative;
 
     &::before {
@@ -244,23 +297,23 @@
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--rd-orange-deep), var(--rd-orange));
-      border-radius: 20px 20px 0 0;
+      background: linear-gradient(90deg, var(--orange-deep), var(--orange));
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
   }
 
   .rdHeroSideLabel {
-    color: var(--rd-orange-dark);
+    color: var(--orange-deep);
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .18em;
+    letter-spacing: .2em;
     text-transform: uppercase;
     margin-bottom: 14px;
   }
 
   .rdHeroSideText {
     margin: 0;
-    color: var(--rd-heading);
+    color: var(--ink-2);
     font-size: 14px;
     line-height: 1.75;
     font-weight: 600;
@@ -268,7 +321,7 @@
 
   .rdHeroSideDivider {
     height: 1px;
-    background: var(--rd-line);
+    background: var(--line);
     margin: 24px 0;
   }
 
@@ -277,24 +330,21 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
 
-    div {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    div { display: flex; flex-direction: column; gap: 4px; }
 
     strong {
-      color: var(--rd-orange-dark);
+      color: var(--orange-deep);
       font-size: 26px;
-      font-weight: 800;
+      font-weight: 750;
       line-height: 1;
+      letter-spacing: -.02em;
     }
 
     span {
-      color: var(--rd-muted);
+      color: var(--muted);
       font-size: 9px;
       font-weight: 700;
-      letter-spacing: .05em;
+      letter-spacing: .06em;
       text-transform: uppercase;
     }
   }
@@ -308,7 +358,7 @@
     grid-template-columns: .85fr 1.15fr;
     gap: 80px;
     padding: 100px 8%;
-    background: var(--rd-ivory);
+    background: var(--white);
     max-width: 1400px;
     margin: 0 auto;
   }
@@ -320,7 +370,7 @@
 
     p {
       margin: 0;
-      color: var(--rd-body);
+      color: var(--muted);
       font-size: 15px;
       line-height: 2;
     }
@@ -332,7 +382,7 @@
 
   .rdServices {
     padding: 100px 8%;
-    background: var(--rd-cream);
+    background: var(--cream-base);
     max-width: 1400px;
     margin: 0 auto;
   }
@@ -341,7 +391,7 @@
     list-style: none;
     padding: 0;
     margin: 0;
-    border-top: 1px solid var(--rd-line);
+    border-top: 1px solid var(--line);
     max-width: 900px;
   }
 
@@ -350,11 +400,11 @@
     align-items: center;
     gap: 24px;
     padding: 22px 8px;
-    border-bottom: 1px solid var(--rd-line);
-    transition: background .3s, padding .3s;
+    border-bottom: 1px solid var(--line);
+    transition: background .3s, padding .3s var(--ease);
 
     &:hover {
-      background: rgba(232, 145, 58, .05);
+      background: rgba(232,145,58,.05);
       padding-left: 16px;
       padding-right: 0;
     }
@@ -362,7 +412,7 @@
 
   .rdServiceNum {
     flex: 0 0 40px;
-    color: var(--rd-orange-dark);
+    color: var(--orange-deep);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: .1em;
@@ -370,7 +420,7 @@
 
   .rdServiceText {
     flex: 1;
-    color: var(--rd-heading);
+    color: var(--ink-2);
     font-size: 15px;
     font-weight: 600;
     line-height: 1.5;
@@ -383,26 +433,29 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--rd-orange-pale);
-    color: var(--rd-orange-deep);
+    background: var(--orange-soft);
+    color: var(--orange-deep);
     font-size: 13px;
     font-weight: 800;
   }
 
   /* =========================================================
-     CHALLENGES
+     CHALLENGES (dark terracotta, mirrors .sectorCTA)
      ========================================================= */
 
   .rdChallenges {
     padding: 100px 8%;
-    background: linear-gradient(160deg, #654b3a 0%, #7a5a45 100%);
-    color: #fff;
+    background:
+      radial-gradient(ellipse 60% 60% at 90% 20%, #57331e, transparent 55%),
+      linear-gradient(135deg, #a8531a 0%, #7a3a10 100%);
+    color: var(--white);
     max-width: 1400px;
     margin: 0 auto;
+    border-radius: var(--radius-xl);
 
-    .rdSectionKicker { color: var(--rd-orange); }
-    .rdSectionTitle { color: #fff; }
-    .rdSectionTitle em { color: var(--rd-orange); }
+    .rdSectionKicker { color: var(--orange); }
+    .rdSectionTitle { color: var(--white); }
+    .rdSectionTitle em { color: var(--orange); }
   }
 
   .rdChallengeGrid {
@@ -414,27 +467,29 @@
 
   .rdChallengeCard {
     padding: 28px;
-    border: 1px solid rgba(255, 255, 255, .12);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, .04);
-    transition: all .4s var(--rd-ease);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--radius-lg);
+    background: rgba(255,255,255,.04);
+    transition: all .4s var(--ease);
 
     &:hover {
-      background: rgba(255, 255, 255, .08);
-      border-color: rgba(232, 145, 58, .5);
+      background: rgba(255,255,255,.08);
+      border-color: rgba(232,145,58,.5);
       transform: translateY(-4px);
     }
 
     h3 {
       margin: 16px 0 10px;
-      color: #fff;
+      color: var(--white);
       font-size: 18px;
       line-height: 1.35;
+      font-weight: 750;
+      letter-spacing: -.02em;
     }
 
     p {
       margin: 0;
-      color: rgba(255, 255, 255, .7);
+      color: rgba(253,243,230,.7);
       font-size: 13px;
       line-height: 1.75;
     }
@@ -442,7 +497,7 @@
 
   .rdChallengeNum {
     display: inline-block;
-    color: var(--rd-orange);
+    color: var(--orange);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: .14em;
@@ -454,7 +509,7 @@
 
   .rdBenefits {
     padding: 100px 8%;
-    background: var(--rd-ivory);
+    background: var(--white);
     max-width: 1400px;
     margin: 0 auto;
   }
@@ -476,12 +531,12 @@
       align-items: flex-start;
       gap: 14px;
       padding: 16px 0;
-      border-bottom: 1px solid var(--rd-line);
-      color: var(--rd-heading);
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-2);
       font-size: 14px;
       line-height: 1.6;
 
-      &:first-child { border-top: 1px solid var(--rd-line); }
+      &:first-child { border-top: 1px solid var(--line); }
     }
   }
 
@@ -492,8 +547,8 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--rd-orange-pale);
-    color: var(--rd-orange-deep);
+    background: var(--orange-soft);
+    color: var(--orange-deep);
     font-size: 11px;
     font-weight: 800;
     margin-top: 1px;
@@ -505,7 +560,7 @@
 
   .rdRelated {
     padding: 100px 8%;
-    background: var(--rd-cream);
+    background: var(--cream-deep);
     max-width: 1400px;
     margin: 0 auto;
   }
@@ -519,36 +574,38 @@
   .rdRelatedCard {
     display: block;
     padding: 28px;
-    border: 1px solid var(--rd-line);
-    border-radius: 14px;
-    background: #fff;
-    transition: all .4s var(--rd-ease);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    transition: all .4s var(--ease);
 
     &:hover {
-      border-color: var(--rd-orange);
-      transform: translateY(-4px);
-      box-shadow: var(--rd-shadow);
+      border-color: rgba(168,83,26,.55);
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
 
-      .rdRelatedArrow { color: var(--rd-orange-dark); }
+      .rdRelatedArrow { color: var(--orange-deep); }
     }
 
     h3 {
       margin: 14px 0 8px;
-      color: var(--rd-heading);
+      color: var(--ink);
       font-size: 18px;
       line-height: 1.35;
+      font-weight: 750;
+      letter-spacing: -.02em;
     }
 
     p {
       margin: 0 0 16px;
-      color: var(--rd-body);
+      color: var(--muted);
       font-size: 12px;
       line-height: 1.7;
     }
   }
 
   .rdRelatedNum {
-    color: var(--rd-orange-dark);
+    color: var(--orange-deep);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: .12em;
@@ -556,7 +613,7 @@
 
   .rdRelatedArrow {
     display: inline-block;
-    color: var(--rd-muted);
+    color: var(--muted-2);
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .1em;
@@ -570,7 +627,7 @@
 
   .rdFaq {
     padding: 100px 8%;
-    background: var(--rd-ivory);
+    background: var(--cream-base);
     max-width: 1400px;
     margin: 0 auto;
   }
@@ -579,18 +636,23 @@
 
   .rdFaqList {
     max-width: 1000px;
-    border-top: 1px solid var(--rd-line);
+    border-top: 1px solid var(--line);
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 0 28px;
   }
 
   .rdFaqItem {
-    border-bottom: 1px solid var(--rd-line);
+    border-bottom: 1px solid var(--line);
     transition: background .3s;
+
+    &:last-child { border-bottom: 0; }
 
     summary {
       display: flex;
       align-items: center;
       gap: 20px;
-      padding: 22px 10px;
+      padding: 22px 0;
       cursor: pointer;
       list-style: none;
 
@@ -598,20 +660,23 @@
     }
 
     &[open] {
-      background: var(--rd-orange-pale);
+      background: var(--orange-soft);
+      border-radius: 12px;
+      padding: 0 12px;
+      margin: 4px -12px;
 
       .rdFaqToggle {
         transform: rotate(45deg);
-        background: var(--rd-orange);
+        background: var(--orange);
 
-        &::before, &::after { background: #fff; }
+        &::before, &::after { background: var(--ink); }
       }
     }
   }
 
   .rdFaqNum {
     flex: 0 0 32px;
-    color: var(--rd-orange-dark);
+    color: var(--orange-deep);
     font-size: 11px;
     font-weight: 800;
     letter-spacing: .1em;
@@ -619,10 +684,11 @@
 
   .rdFaqQ {
     flex: 1;
-    color: var(--rd-heading);
-    font-size: 14px;
-    font-weight: 700;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 750;
     line-height: 1.55;
+    letter-spacing: -.01em;
   }
 
   .rdFaqToggle {
@@ -633,43 +699,45 @@
     place-items: center;
     position: relative;
     border-radius: 50%;
-    background: var(--rd-orange-pale);
-    transition: transform .3s, background .3s;
+    background: var(--orange-soft);
+    transition: transform .4s var(--ease), background .3s;
 
     &::before, &::after {
       content: "";
       position: absolute;
       width: 11px;
       height: 1.5px;
-      background: var(--rd-orange-deep);
+      background: var(--orange-deep);
     }
 
     &::after { transform: rotate(90deg); }
   }
 
   .rdFaqAnswer {
-    padding: 0 52px 24px 52px;
+    padding: 0 55px 25px 55px;
 
     p {
       max-width: 850px;
       margin: 0;
-      color: var(--rd-body);
-      font-size: 13px;
+      color: var(--muted);
+      font-size: 13.5px;
       line-height: 1.9;
     }
   }
 
   /* =========================================================
-     CTA
+     CTA (mirrors .sectorCTA)
      ========================================================= */
 
   .rdCta {
     position: relative;
     overflow: hidden;
-    margin: 0 5% 65px;
+    margin: 0 9% 85px;
     padding: 85px 6%;
-    border-radius: 26px;
-    background: linear-gradient(110deg, #a9571d 0%, #c96f20 55%, #e8913a 100%);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(ellipse 60% 60% at 90% 20%, #57331e, transparent 55%),
+      linear-gradient(135deg, #a8531a 0%, #7a3a10 100%);
     isolation: isolate;
   }
 
@@ -680,19 +748,20 @@
   }
 
   .rdCtaKicker {
-    margin-bottom: 20px;
-    color: rgba(255, 255, 255, .85);
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .2em;
+    margin-bottom: 22px;
+    color: rgba(253,243,230,.85);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .25em;
     text-transform: uppercase;
   }
 
   .rdCta h2 {
-    margin: 0 0 20px;
-    color: #fff;
+    margin: 0 0 22px;
+    color: var(--white);
     font-size: clamp(32px, 4.3vw, 54px);
-    line-height: 1.1;
+    line-height: 1.08;
+    font-weight: 750;
     letter-spacing: -.045em;
 
     em { font-style: normal; color: #ffe4c6; }
@@ -701,9 +770,9 @@
   .rdCta p {
     max-width: 600px;
     margin: 0;
-    color: rgba(255, 255, 255, .88);
-    font-size: 13px;
-    line-height: 1.9;
+    color: rgba(253,243,230,.86);
+    font-size: 14px;
+    line-height: 1.85;
   }
 
   .rdCtaActions {
@@ -720,11 +789,11 @@
     height: 420px;
     right: -100px;
     top: -160px;
-    border: 1px solid rgba(255, 255, 255, .22);
+    border: 1px solid rgba(255,255,255,.13);
     border-radius: 50%;
     box-shadow:
-      0 0 0 42px rgba(255, 255, 255, .05),
-      0 0 0 84px rgba(255, 255, 255, .035);
+      0 0 0 35px rgba(255,255,255,.025),
+      0 0 0 70px rgba(255,255,255,.02);
     pointer-events: none;
   }
 }
@@ -744,6 +813,8 @@
     .rdHeroGrid { gap: 40px; }
     .rdIntro { gap: 50px; }
     .rdBenefitsGrid { gap: 40px; }
+    .rdCta { margin-left: 6%; margin-right: 6%; }
+    .rdChallenges { border-radius: var(--radius-lg); }
   }
 }
 
@@ -764,7 +835,7 @@
   .resDetailPage {
     .rdHero { padding: 40px 6% 70px; }
     .rdHeroTitle { font-size: clamp(38px, 10vw, 54px); }
-    .rdHeroLead { font-size: 13px; }
+    .rdHeroLead { font-size: 14px; }
     .rdHeroActions { flex-direction: column; .rdBtn { width: 100%; } }
 
     .rdIntro, .rdServices, .rdChallenges,
@@ -773,7 +844,7 @@
     }
 
     .rdSectionTitle { font-size: clamp(30px, 8vw, 42px); }
-    .rdSectionLead { font-size: 12px; }
+    .rdSectionLead { font-size: 13px; }
 
     .rdServiceItem { gap: 14px; padding: 18px 0; }
     .rdServiceText { font-size: 13px; }
@@ -782,14 +853,19 @@
     .rdChallengeCard { padding: 22px; }
     .rdChallengeCard h3 { font-size: 16px; }
 
-    .rdFaqItem summary { gap: 12px; padding: 18px 4px; }
-    .rdFaqQ { font-size: 12px; }
-    .rdFaqAnswer { padding: 0 8px 20px 30px; }
-    .rdFaqAnswer p { font-size: 12px; }
+    .rdFaqList { padding: 0 20px; }
+    .rdFaqItem summary { gap: 12px; padding: 18px 0; }
+    .rdFaqQ { font-size: 13px; }
+    .rdFaqAnswer { padding: 0 0 20px 0; }
+    .rdFaqAnswer p { font-size: 12.5px; }
 
-    .rdCta { margin: 0 4% 35px; padding: 55px 7%; border-radius: 20px; }
+    .rdCta {
+      margin: 0 6% 55px;
+      padding: 55px 7%;
+      border-radius: var(--radius-lg);
+    }
     .rdCta h2 { font-size: 32px; }
-    .rdCta p { font-size: 12px; }
+    .rdCta p { font-size: 13px; }
     .rdCtaActions { flex-direction: column; .rdBtn { width: 100%; } }
     .rdCtaOrb { width: 240px; height: 240px; right: -120px; top: -90px; }
   }
@@ -802,5 +878,6 @@
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
   }
 }

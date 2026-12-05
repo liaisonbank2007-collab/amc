@@ -49,7 +49,7 @@ const slugify = (str) =>
   str
     .toLowerCase()
     .trim()
-    .replace(/&/g, "and")
+    .replace(/&/g, "")            // strip ampersand entirely
     .replace(/[^a-z0-9\s-]/g, "")
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
@@ -190,7 +190,12 @@ export default function IndustrialSectorPage() {
               <p className="indListLabel">AMC SUPPORT INCLUDES</p>
               <ul>{item.services.map((service) => <li key={service}>{service}</li>)}</ul>
               {item.note && <p className="indNote">{item.note}</p>}
-              <Link href="" className="indTextLink">Explore More <span>↗</span></Link>
+              <Link
+                href={`/sectors/industrial/${item.slug}`}
+                className="indTextLink"
+              >
+                Explore More <span>↗</span>
+              </Link>
             </article>)}
           </div>
         </div>
