@@ -527,7 +527,7 @@ const breadcrumbSchema = {
 
 export default function CommercialSectorPage() {
   return (
-    <main className="sectorPage">
+    <main className="commercialPage">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -542,11 +542,11 @@ export default function CommercialSectorPage() {
       />
 
       {/* HERO */}
-      <section className="sectorHero">
-        <div className="sectorHeroGlow" />
+      <section className="commercialHero">
+        <div className="commercialHeroGlow" />
 
-        <div className="sectorHeroContent sectorReveal sectorReveal--hero isVisible">
-          <div className="sectorEyebrow">
+        <div className="commercialHeroContent commercialReveal commercialReveal--hero isVisible">
+          <div className="commercialEyebrow">
             <span />
             Sectors / COMMERCIAL SECTOR
           </div>
@@ -565,34 +565,37 @@ export default function CommercialSectorPage() {
             inspections and essential facility support.
           </p>
 
-          <div className="sectorHeroActions">
-            <Link href="/contact" className="sectorPrimaryBtn">
+          <div className="commercialHeroActions">
+            <Link href="/contact" className="commercialPrimaryBtn">
               Explore AMC Services
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M17 7H8M17 7V16" />
+              </svg>
             </Link>
-            <Link href="#commercial-industries" className="sectorTextLink">
+            <Link href="#commercial-industries" className="commercialTextLink">
               Explore Commercial Categories <span>↓</span>
             </Link>
           </div>
         </div>
 
-        <aside className="sectorHeroSide sectorReveal sectorReveal--right isVisible">
-          <div className="sectorHeroOrbit">
-            <span className="sectorOrbitRing sectorOrbitRing--one" />
-            <span className="sectorOrbitRing sectorOrbitRing--two" />
-            <span className="sectorOrbitDot" />
-            <strong className="sectorHeroNumber">14</strong>
+        <aside className="commercialHeroSide commercialReveal commercialReveal--right isVisible">
+          <div className="commercialHeroOrbit">
+            <span className="commercialOrbitRing commercialOrbitRing--one" />
+            <span className="commercialOrbitRing commercialOrbitRing--two" />
+            <span className="commercialOrbitDot" />
+            <strong className="commercialHeroNumber">14</strong>
           </div>
-          <div className="sectorHeroSideText">
+          <div className="commercialHeroSideText">
             <strong>Commercial Categories</strong>
             <span>Maintenance for diverse business spaces</span>
           </div>
-          <div className="sectorHeroLine" />
-          <span className="sectorHeroTag">
+          <div className="commercialHeroLine" />
+          <span className="commercialHeroTag">
             FIRE SAFETY · ELECTRICAL · PEST · WATER
           </span>
         </aside>
 
-        <div className="sectorHeroBottom">
+        <div className="commercialHeroBottom">
           <span>COMMERCIAL PROPERTY AMC</span>
           <span>PLANNED MAINTENANCE</span>
           <span>LIAISON BANK</span>
@@ -600,10 +603,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* OVERVIEW */}
-      <section className="sectorOverview">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialOverview">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               COMMERCIAL PROPERTY MAINTENANCE
             </div>
@@ -621,68 +624,83 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <div className="sectorCards">
-          <article className="sectorCard sectorReveal sectorReveal--up isVisible">
-            <div className="sectorCardTop">
-              <span className="sectorCardNumber">01 / FOOD & HOSPITALITY</span>
-              <span className="sectorCardArrow" />
+        <div className="commercialCards">
+          <article className="commercialCard commercialReveal commercialReveal--up isVisible">
+            <div className="commercialCardTop">
+              <span className="commercialCardNumber">01 / FOOD & HOSPITALITY</span>
+              <span className="commercialCardArrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17L17 7M17 7H8M17 7V16" />
+                </svg>
+              </span>
             </div>
-            <div className="sectorCardGraphic" />
-            <div className="sectorCardBottom">
-              <span className="sectorCardLabel">BUSINESS ENVIRONMENTS</span>
-              <h3 className="sectorCardTitle">Food & Hospitality</h3>
-              <p className="sectorCardDescription">
+            <div className="commercialCardGraphic">
+              <div className="commercialGraphicShape commercialGraphicShape--food" />
+              <div className="commercialGraphicLine" />
+              <div className="commercialGraphicDot" />
+            </div>
+            <div className="commercialCardBottom">
+              <span className="commercialCardLabel">BUSINESS ENVIRONMENTS</span>
+              <h3 className="commercialCardTitle">Food & Hospitality</h3>
+              <p className="commercialCardDescription">
                 Maintenance support for restaurants, cafés, QSRs, hotels,
                 resorts, bakeries and event venues.
               </p>
-              <Link
-                href="#commercial-industries"
-                className="sectorCardExplore"
-              >
+              <Link href="#commercial-industries" className="commercialCardExplore">
                 Explore Categories <span>↗</span>
               </Link>
             </div>
           </article>
 
-          <article className="sectorCard sectorReveal sectorReveal--up isVisible">
-            <div className="sectorCardTop">
-              <span className="sectorCardNumber">02 / BUSINESS & RETAIL</span>
-              <span className="sectorCardArrow" />
+          <article className="commercialCard commercialReveal commercialReveal--up isVisible">
+            <div className="commercialCardTop">
+              <span className="commercialCardNumber">02 / BUSINESS & RETAIL</span>
+              <span className="commercialCardArrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17L17 7M17 7H8M17 7V16" />
+                </svg>
+              </span>
             </div>
-            <div className="sectorCardGraphic" />
-            <div className="sectorCardBottom">
-              <span className="sectorCardLabel">WORKPLACES & CUSTOMER SPACES</span>
-              <h3 className="sectorCardTitle">Business & Retail</h3>
-              <p className="sectorCardDescription">
+            <div className="commercialCardGraphic">
+              <div className="commercialGraphicShape commercialGraphicShape--business" />
+              <div className="commercialGraphicLine" />
+              <div className="commercialGraphicDot" />
+            </div>
+            <div className="commercialCardBottom">
+              <span className="commercialCardLabel">WORKPLACES & CUSTOMER SPACES</span>
+              <h3 className="commercialCardTitle">Business & Retail</h3>
+              <p className="commercialCardDescription">
                 Planned services for offices, IT parks, malls, showrooms,
                 supermarkets and commercial complexes.
               </p>
-              <Link
-                href="#commercial-industries"
-                className="sectorCardExplore"
-              >
+              <Link href="#commercial-industries" className="commercialCardExplore">
                 Explore Categories <span>↗</span>
               </Link>
             </div>
           </article>
 
-          <article className="sectorCard sectorReveal sectorReveal--up isVisible">
-            <div className="sectorCardTop">
-              <span className="sectorCardNumber">03 / INSTITUTIONS</span>
-              <span className="sectorCardArrow" />
+          <article className="commercialCard commercialReveal commercialReveal--up isVisible">
+            <div className="commercialCardTop">
+              <span className="commercialCardNumber">03 / INSTITUTIONS</span>
+              <span className="commercialCardArrow">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17L17 7M17 7H8M17 7V16" />
+                </svg>
+              </span>
             </div>
-            <div className="sectorCardGraphic" />
-            <div className="sectorCardBottom">
-              <span className="sectorCardLabel">PUBLIC & PROFESSIONAL FACILITIES</span>
-              <h3 className="sectorCardTitle">Institutions & Healthcare</h3>
-              <p className="sectorCardDescription">
+            <div className="commercialCardGraphic">
+              <div className="commercialGraphicShape commercialGraphicShape--institutions" />
+              <div className="commercialGraphicLine" />
+              <div className="commercialGraphicDot" />
+            </div>
+            <div className="commercialCardBottom">
+              <span className="commercialCardLabel">PUBLIC & PROFESSIONAL FACILITIES</span>
+              <h3 className="commercialCardTitle">Institutions & Healthcare</h3>
+              <p className="commercialCardDescription">
                 Facility maintenance support for hospitals, clinics,
                 educational campuses, banks and institutions.
               </p>
-              <Link
-                href="#commercial-industries"
-                className="sectorCardExplore"
-              >
+              <Link href="#commercial-industries" className="commercialCardExplore">
                 Explore Categories <span>↗</span>
               </Link>
             </div>
@@ -691,10 +709,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* COMMERCIAL INDUSTRY DIRECTORY */}
-      <section className="sectorIndustries" id="commercial-industries">
-        <div className="sectorIndustriesHeader sectorReveal sectorReveal--up isVisible">
+      <section className="commercialIndustries" id="commercial-industries">
+        <div className="commercialIndustriesHeader commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               COMMERCIAL SECTORS WE SUPPORT
             </div>
@@ -709,17 +727,20 @@ export default function CommercialSectorPage() {
               frequency.
             </p>
           </div>
-          <Link href="/contact" className="sectorPrimaryBtn">
+          <Link href="/contact" className="commercialPrimaryBtn">
             Discuss Your Property
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 17L17 7M17 7H8M17 7V16" />
+            </svg>
           </Link>
         </div>
 
-        <div className="sectorDetail sectorReveal sectorReveal--clip isVisible">
-          <div className="sectorDetailIntro">
-            <span className="sectorDetailKicker">
+        <div className="commercialDetail commercialReveal commercialReveal--clip isVisible">
+          <div className="commercialDetailIntro">
+            <span className="commercialDetailKicker">
               LIAISON BANK / COMMERCIAL
             </span>
-            <span className="sectorDetailBigNumber">14</span>
+            <span className="commercialDetailBigNumber">14</span>
             <h3>Commercial Property AMC</h3>
             <h4>One coordinated approach to essential maintenance.</h4>
             <p>
@@ -727,7 +748,7 @@ export default function CommercialSectorPage() {
               plan relevant maintenance services around your property
               requirements.
             </p>
-            <div className="sectorDetailStats">
+            <div className="commercialDetailStats">
               <strong>14</strong>
               <span>
                 Commercial
@@ -737,28 +758,32 @@ export default function CommercialSectorPage() {
             </div>
           </div>
 
-          <div className="sectorIndustryList">
-            <div className="sectorListHeading">
+          <div className="commercialIndustryList">
+            <div className="commercialListHeading">
               <div>
-                <span className="sectorListEyebrow">COMMERCIAL DIRECTORY</span>
+                <span className="commercialListEyebrow">COMMERCIAL DIRECTORY</span>
                 <strong>Business Categories</strong>
               </div>
-              <span className="sectorListCount">14 CATEGORIES</span>
+              <span className="commercialListCount">14 CATEGORIES</span>
             </div>
 
-            <div className="sectorListGrid">
+            <div className="commercialListGrid">
               {commercialPropertyTypes.map((item, index) => (
                 <Link
                   href={item.slug}
-                  className="sectorListItem"
+                  className="commercialListItem"
                   key={item.name}
                   style={{ "--item-index": index }}
                 >
-                  <span className="sectorListNumber">
+                  <span className="commercialListNumber">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span className="sectorListName">{item.name}</span>
-                  <span className="sectorListArrow" />
+                  <span className="commercialListName">{item.name}</span>
+                  <span className="commercialListArrow">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M7 17L17 7M17 7H8M17 7V16" />
+                    </svg>
+                  </span>
                 </Link>
               ))}
             </div>
@@ -766,14 +791,14 @@ export default function CommercialSectorPage() {
         </div>
 
         {/* Detailed property breakdown */}
-        <div className="sectorPropertyDetails">
+        <div className="commercialPropertyDetails">
           {commercialPropertyTypes.map((item, index) => (
             <article
-              className="sectorPropertyDetail sectorReveal sectorReveal--up isVisible"
+              className="commercialPropertyDetail commercialReveal commercialReveal--up isVisible"
               key={item.name}
             >
-              <div className="sectorPropertyDetailHeader">
-                <span className="sectorPropertyDetailNumber">
+              <div className="commercialPropertyDetailHeader">
+                <span className="commercialPropertyDetailNumber">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <div>
@@ -781,15 +806,15 @@ export default function CommercialSectorPage() {
                   <p>{item.description}</p>
                 </div>
               </div>
-              <ul className="sectorPropertyServices">
+              <ul className="commercialPropertyServices">
                 {item.services.map((service) => (
                   <li key={service}>{service}</li>
                 ))}
               </ul>
-              <p className="sectorPropertyIdeal">
+              <p className="commercialPropertyIdeal">
                 <strong>Ideal for:</strong> {item.idealFor}
               </p>
-              <Link href="/contact" className="sectorPropertyLink">
+              <Link href="/contact" className="commercialPropertyLink">
                 Discuss This Category <span>↗</span>
               </Link>
             </article>
@@ -798,10 +823,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* SERVICE SOLUTIONS */}
-      <section className="sectorSolutions">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialSolutions">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               OUR COMMERCIAL AMC SERVICE SOLUTIONS
             </div>
@@ -818,13 +843,13 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <div className="sectorSolutionsGrid">
+        <div className="commercialSolutionsGrid">
           {serviceSolutions.map((solution) => (
             <article
-              className="sectorSolutionCard sectorReveal sectorReveal--up isVisible"
+              className="commercialSolutionCard commercialReveal commercialReveal--up isVisible"
               key={solution.title}
             >
-              <span className="sectorSolutionNumber">{solution.number}</span>
+              <span className="commercialSolutionNumber">{solution.number}</span>
               <h3>{solution.title}</h3>
               <p>{solution.description}</p>
               <ul>
@@ -836,17 +861,17 @@ export default function CommercialSectorPage() {
           ))}
         </div>
 
-        <p className="sectorSolutionsNote">
+        <p className="commercialSolutionsNote">
           Service availability and scope depend on property type, site
           assessment, applicable requirements and selected AMC package.
         </p>
       </section>
 
       {/* WHY CHOOSE LIAISON BANK */}
-      <section className="sectorWhy">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialWhy">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               WHY LIAISON BANK AMC
             </div>
@@ -863,13 +888,13 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <div className="sectorWhyGrid">
+        <div className="commercialWhyGrid">
           {whyChooseUs.map((item, index) => (
             <article
-              className="sectorWhyCard sectorReveal sectorReveal--up isVisible"
+              className="commercialWhyCard commercialReveal commercialReveal--up isVisible"
               key={item.title}
             >
-              <span className="sectorWhyNumber">
+              <span className="commercialWhyNumber">
                 {String(index + 1).padStart(2, "0")} / BENEFIT
               </span>
               <h3>{item.title}</h3>
@@ -880,10 +905,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* PROCESS */}
-      <section className="sectorProcess">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialProcess">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               OUR COMMERCIAL AMC WORKING PROCESS
             </div>
@@ -898,11 +923,11 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <ol className="sectorProcessTrack">
+        <ol className="commercialProcessTrack">
           {processSteps.map((step) => (
-            <li className="sectorProcessStep" key={step.number}>
-              <span className="sectorProcessDot" />
-              <span className="sectorProcessStepNumber">{step.number}</span>
+            <li className="commercialProcessStep" key={step.number}>
+              <span className="commercialProcessDot" />
+              <span className="commercialProcessStepNumber">{step.number}</span>
               <h3>{step.title}</h3>
               <p>{step.description}</p>
             </li>
@@ -911,10 +936,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* INDUSTRIES WE SUPPORT */}
-      <section className="sectorIndustriesSupported">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialIndustriesSupported">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               INDUSTRIES WE SUPPORT
             </div>
@@ -929,9 +954,9 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <div className="sectorIndustryTags">
+        <div className="commercialIndustryTags">
           {industriesSupported.map((industry) => (
-            <span className="sectorIndustryTag" key={industry}>
+            <span className="commercialIndustryTag" key={industry}>
               {industry}
             </span>
           ))}
@@ -939,10 +964,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* FAQ */}
-      <section className="sectorFAQ">
-        <div className="sectorSectionHeading sectorReveal sectorReveal--up isVisible">
+      <section className="commercialFAQ">
+        <div className="commercialSectionHeading commercialReveal commercialReveal--up isVisible">
           <div>
-            <div className="sectorEyebrow">
+            <div className="commercialEyebrow">
               <span />
               FREQUENTLY ASKED QUESTIONS
             </div>
@@ -957,14 +982,14 @@ export default function CommercialSectorPage() {
           </p>
         </div>
 
-        <div className="sectorFAQList">
+        <div className="commercialFAQList">
           {faqs.map((faq, index) => (
-            <details className="sectorFAQItem" key={faq.question}>
+            <details className="commercialFAQItem" key={faq.question}>
               <summary>
                 <span>
                   {String(index + 1).padStart(2, "0")}. {faq.question}
                 </span>
-                <span className="sectorFAQIcon" aria-hidden="true" />
+                <span className="commercialFAQIcon" aria-hidden="true" />
               </summary>
               <p>{faq.answer}</p>
             </details>
@@ -973,10 +998,10 @@ export default function CommercialSectorPage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="sectorCTA">
-        <div className="sectorCTAGlow" />
-        <div className="sectorCTAContent">
-          <div className="sectorEyebrow">
+      <section className="commercialCTA">
+        <div className="commercialCTAGlow" />
+        <div className="commercialCTAContent">
+          <div className="commercialEyebrow">
             <span />
             LET'S PLAN YOUR AMC
           </div>
@@ -993,8 +1018,11 @@ export default function CommercialSectorPage() {
             next steps.
           </p>
         </div>
-        <Link href="/contact" className="sectorPrimaryBtn light">
+        <Link href="/contact" className="commercialPrimaryBtn light">
           Request an AMC Consultation
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17L17 7M17 7H8M17 7V16" />
+          </svg>
         </Link>
       </section>
     </main>

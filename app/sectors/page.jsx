@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";                       // ← ADDED
 import "./sectors.scss";
 
 const sectors = [
@@ -302,37 +303,43 @@ export default function SectorsWeServe() {
           {sectors.map((sector, index) => {
             const isActive = activeSector === sector.id;
             return (
-              <button
+              // ← WRAPPED with Link — everything inside stays identical
+              <Link
                 key={sector.id}
-                type="button"
-                className={`sectorCard ${isActive ? "active" : ""}`}
-                onClick={() => selectSector(sector.id)}
-                aria-pressed={isActive}
-                aria-controls="sector-detail-panel"
-                data-reveal
-                style={{ "--delay": `${index * 110}ms` }}
+                href={`/sectors/${sector.id}`}
+                className="sectorCardLink"
+                onMouseEnter={() => selectSector(sector.id)}
               >
-                <span className="sectorCardTop">
-                  <span className="sectorCardNumber">{sector.number}</span>
-                  <span className="sectorCardArrow"><ArrowIcon /></span>
-                </span>
-
-                <span className="sectorCardGraphic" aria-hidden="true">
-                  <span className={`sectorGraphicShape sectorGraphicShape--${sector.id}`} />
-                  <span className="sectorGraphicLine" />
-                  <span className="sectorGraphicDot" />
-                </span>
-
-                <span className="sectorCardBottom">
-                  <span className="sectorCardLabel">AMC SECTOR</span>
-                  <span className="sectorCardTitle">{sector.shortName}</span>
-                  <span className="sectorCardDescription">{sector.tagline}</span>
-                  <span className="sectorCardExplore">
-                    {isActive ? "Currently exploring" : "Explore sector"}
-                    <span>↗</span>
+                <button
+                  type="button"
+                  className={`sectorCard ${isActive ? "active" : ""}`}
+                  aria-pressed={isActive}
+                  aria-controls="sector-detail-panel"
+                  data-reveal
+                  style={{ "--delay": `${index * 110}ms` }}
+                >
+                  <span className="sectorCardTop">
+                    <span className="sectorCardNumber">{sector.number}</span>
+                    <span className="sectorCardArrow"><ArrowIcon /></span>
                   </span>
-                </span>
-              </button>
+
+                  <span className="sectorCardGraphic" aria-hidden="true">
+                    <span className={`sectorGraphicShape sectorGraphicShape--${sector.id}`} />
+                    <span className="sectorGraphicLine" />
+                    <span className="sectorGraphicDot" />
+                  </span>
+
+                  <span className="sectorCardBottom">
+                    <span className="sectorCardLabel">AMC SECTOR</span>
+                    <span className="sectorCardTitle">{sector.shortName}</span>
+                    <span className="sectorCardDescription">{sector.tagline}</span>
+                    <span className="sectorCardExplore">
+                      {isActive ? "Currently exploring" : "Explore sector"}
+                      <span>↗</span>
+                    </span>
+                  </span>
+                </button>
+              </Link>
             );
           })}
         </div>
