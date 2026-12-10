@@ -5,6 +5,7 @@ import Footer from "@/components/Footer/Footer";
 import Navbar from "@/components/Navbar/Navbar";
 import FirstVisitEnquiryModal from "@/components/FirstVisitEnquiryModal.jsx";
 import { ToastProvider } from "@/components/providers/ToastProvider"; // ← ADD
+import WhatsAppEnquiry from "@/components/WhatsAppEnquiry";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,8 @@ export default function RootLayout({ children }) {
           <main className="flex-1">{children}</main>
           <Footer />
           <FirstVisitEnquiryModal />
+          <WhatsAppEnquiry variant="floating" />
+
         </ToastProvider>
       </body>
     </html>

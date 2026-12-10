@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Head from 'next/head';
 import styles from './Login.module.scss';
 import AMCNavbar from '@/components/Navbar/Navbar';
-
+import { saveAuth } from "@/lib/auth";
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,52 +12,64 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false); // 👈 NEW
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const bodyString = new URLSearchParams({
-        usr: email.trim(),
-        pwd: password,
-      }).toString();
+  if (isLoading) return;
 
-      console.log('Body string:', bodyString);
+  if (!email.trim() || !password) {
+    alert("Please enter email and password.");
+    return;
+  }
 
-      const res = await fetch('/api/frappe/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        credentials: 'include',
-        body: bodyString,
-      });
+  if (password.length < 8) {
+    alert("Password must be at least 8 characters.");
+    return;
+  }
 
-      const result = await res.json().catch(() => null);
+  const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-      const isFailure =
-        !res.ok ||
-        !result ||
-        (typeof result.message === 'string' &&
-          /invalid|failed|error|incorrect/i.test(result.message)) ||
-        result.exc;
+  if (!API_URL) {
+    alert("Backend URL is not configured.");
+    return;
+  }
 
-      if (isFailure) {
-        alert(result?.message || `Login failed (${res.status})`);
-        return;
-      }
+  setIsLoading(true);
 
-      localStorage.setItem('user_email', email.trim());
-      localStorage.setItem('full_name', (result.full_name || '').trim());
+  try {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email: email.trim(),
+        password,
+      }),
+    });
 
-      window.location.href = '/';
-    } catch (error) {
-      console.error('Login error:', error);
-      alert('Network error. Please try again later.');
-    } finally {
-      setIsLoading(false);
+    const result = await response.json();
+
+    if (!response.ok || !result.access_token) {
+      throw new Error(
+        Array.isArray(result.message)
+          ? result.message.join(", ")
+          : result.message || "Login failed"
+      );
     }
-  };
+
+    // Store only access token
+    saveAuth(result, rememberMe);
+
+    // Redirect to homepage
+    window.location.href = "/";
+
+  } catch (error) {
+    alert(error.message || "Login failed");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <>
