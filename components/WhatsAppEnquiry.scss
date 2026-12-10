@@ -1,0 +1,83 @@
+
+.whatsapp-enquiry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #25d366;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: "Barlow", sans-serif;
+  font-weight: 600;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #1ebe5d;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(37, 211, 102, 0.3);
+  }
+
+  .whatsapp-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+}
+
+/* Floating button */
+.whatsapp-floating {
+  position: fixed;
+  right: 25px;
+  bottom: 125px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  z-index: 9999;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.18);
+  animation: whatsappPulse 2s infinite;
+
+  .whatsapp-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Inline enquiry button */
+.whatsapp-inline {
+  padding: 13px 24px;
+  border-radius: 50px;
+  font-size: 16px;
+}
+
+@keyframes whatsappPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.4);
+  }
+
+  70% {
+    box-shadow: 0 0 0 12px rgba(37, 211, 102, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .whatsapp-floating {
+    right: 16px;
+    bottom: 18px;
+    width: 54px;
+    height: 54px;
+
+    .whatsapp-icon {
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  .whatsapp-inline {
+    padding: 11px 18px;
+    font-size: 14px;
+  }
+}

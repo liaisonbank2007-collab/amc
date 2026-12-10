@@ -1,108 +1,276 @@
+
 "use client";
 
 import { useState } from "react";
 
 export default function PasswordResetPage() {
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
+  const API_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
+  // STEP 1: SEND RESET OTP
+  async function handleForgotPassword(event) {
+    event.preventDefault();
 
-async function handleSubmit(event) {
-  event.preventDefault();
-  if (!email.trim()) return;
+    if (!email.trim()) {
+      setError("Please enter your email address.");
+      return;
+    }
 
-  setLoading(true);
+    setLoading(true);
+    setError("");
+    setSuccess("");
 
-  try {
-    // ✅ Proxied through next.config.js rewrite → no CORS
-    const url = `/api/frappe/frappe.core.doctype.user.user.reset_password?user=${encodeURIComponent(
-      email.trim()
-    )}`;
+    try {
+      const res = await fetch(
+        `${API_URL}/users/forgot-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+          }),
+        }
+      );
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-    });
+      const data = await res.json().catch(() => ({}));
 
-    // Optional debug — remove after confirming it works
-    const text = await res.text().catch(() => '');
-    console.log('[reset] proxy status:', res.status, 'body:', text);
-  } catch (err) {
-    console.warn('Reset request network issue:', err);
-  } finally {
-    setLoading(false);
-    setSubmitted(true);
+      if (!res.ok) {
+        throw new Error(
+          data.message || "Failed to send reset OTP."
+        );
+      }
+
+      // Directly move to OTP verification.
+      // No email-sent confirmation screen.
+      setStep(2);
+      setSuccess("");
+    } catch (err) {
+      console.error("Forgot password error:", err);
+
+      setError(
+        err.message ||
+          "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
-}
+
+  // STEP 2: VERIFY RESET OTP
+  async function handleVerifyOtp(event) {
+    event.preventDefault();
+
+    if (!otp.trim()) {
+      setError("Please enter the OTP.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch(
+        `${API_URL}/users/verify-reset-otp`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+            otp: otp.trim(),
+          }),
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(
+          data.message || "Invalid or expired OTP."
+        );
+      }
+
+      if (
+        data.success === false ||
+        data.verified === false ||
+        data.valid === false
+      ) {
+        throw new Error(
+          data.message || "Invalid or expired OTP."
+        );
+      }
+
+      // OTP verified successfully.
+      setStep(3);
+      setSuccess("");
+    } catch (err) {
+      console.error("OTP verification error:", err);
+
+      setError(
+        err.message || "OTP verification failed."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // STEP 3: RESET PASSWORD
+  async function handleResetPassword(event) {
+    event.preventDefault();
+
+    if (!newPassword || !confirmPassword) {
+      setError("Please enter and confirm your new password.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch(
+        `${API_URL}/users/reset-password`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            email: email.trim(),
+            newPassword: newPassword,
+          }),
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(
+          data.message || "Failed to reset password."
+        );
+      }
+
+      if (data.success === false) {
+        throw new Error(
+          data.message || "Failed to reset password."
+        );
+      }
+
+      setSuccess(
+        "Your password has been reset successfully."
+      );
+
+      // Clear sensitive values.
+      setOtp("");
+      setNewPassword("");
+      setConfirmPassword("");
+
+      // Show success screen.
+      setStep(4);
+    } catch (err) {
+      console.error("Reset password error:", err);
+
+      setError(
+        err.message || "Unable to reset password."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // COMMON INPUT STYLES
+  const inputClass =
+    "w-full rounded-full border-[1.5px] border-[#ede8e2] bg-[#fefcf9] px-5 py-3.5 text-[0.95rem] text-[#1e1e1e] placeholder:text-[#b7aea5] outline-none transition focus:border-[#f57c00] focus:bg-white focus:shadow-[0_0_0_4px_rgba(245,124,0,0.12)] disabled:opacity-60";
+
+  const buttonClass =
+    "flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#f57c00] to-[#e06b00] px-6 py-3.5 text-base font-semibold text-white shadow-[0_12px_18px_-8px_rgba(245,124,0,0.45)] transition hover:-translate-y-0.5 hover:from-[#ff8a1f] hover:to-[#f57c00] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70";
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#faf7f2] px-4 py-12 font-sans antialiased">
-      <section
-        className="w-full max-w-[460px] rounded-[32px] bg-white p-8 sm:p-10 shadow-[0_20px_40px_-12px_rgba(245,124,0,0.18),0_8px_24px_-6px_rgba(0,0,0,0.06),0_0_0_1px_rgba(245,124,0,0.08)]"
-      >
-        {/* Premium modern orange logo mark */}
+      <section className="w-full max-w-[460px] rounded-[32px] bg-white p-6 sm:p-10 shadow-[0_20px_40px_-12px_rgba(245,124,0,0.18),0_8px_24px_-6px_rgba(0,0,0,0.06),0_0_0_1px_rgba(245,124,0,0.08)]">
+
+        {/* LOGO */}
         <div className="flex justify-center mb-7">
-          <div
-            aria-label="Premium reset logo"
-            className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#ff9f4b] via-[#f57c00] to-[#e06b00] shadow-[0_12px_20px_-8px_rgba(245,124,0,0.4),inset_0_1px_2px_rgba(255,255,255,0.3)]"
-          >
+          <div className="flex h-16 w-16 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#ff9f4b] via-[#f57c00] to-[#e06b00] shadow-[0_12px_20px_-8px_rgba(245,124,0,0.4)]">
             <span
               className="text-[2.9rem] leading-none text-white"
-              style={{ textShadow: "0 3px 6px rgba(0,0,0,0.15)", transform: "scale(1.1)" }}
+              style={{
+                textShadow: "0 3px 6px rgba(0,0,0,0.15)",
+              }}
             >
               ↻
             </span>
           </div>
         </div>
 
-        <h1 className="text-center text-[1.9rem] font-semibold tracking-[-0.02em] text-[#1e1e1e]">
-          Reset password
-        </h1>
-        <p className="mt-2 mb-8 px-1 text-center text-[0.95rem] leading-relaxed text-[#5e5e5e]">
-          Enter the email associated with your account and we’ll send a reset link.
-        </p>
-
-        {submitted ? (
-          <div
-            role="status"
-            className="mt-6 flex items-start gap-3 rounded-2xl border-l-[5px] border-[#f57c00] bg-[#fef7ed] px-5 py-5 text-[0.95rem] leading-relaxed text-[#42403e] shadow-[0_4px_10px_-6px_rgba(245,124,0,0.2)]"
-          >
-            <span className="mt-[1px] text-[1.3rem] text-[#f57c00]">✓</span>
-            <div>
-              If an account exists for{" "}
-              <span className="font-semibold break-all text-[#f57c00]">{email}</span>,
-              you’ll receive password reset instructions shortly.
-            </div>
+        {/* STEP INDICATOR */}
+        {step !== 4 && (
+          <div className="mb-8 flex items-center justify-center gap-2">
+            {[1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  step >= item
+                    ? "w-12 bg-[#f57c00]"
+                    : "w-8 bg-[#ede8e2]"
+                }`}
+              />
+            ))}
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-[0.85rem] font-medium uppercase tracking-[0.3px] text-[#3d3d3d]"
-              >
-                Email address
-              </label>
-              <div className="relative flex items-center">
-                <svg
-                  className="pointer-events-none absolute left-4 h-4 w-4 text-[#b0a8a0]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
+        )}
+
+        {/* STEP 1 */}
+        {step === 1 && (
+          <>
+            <h1 className="text-center text-[1.9rem] font-semibold tracking-[-0.02em] text-[#1e1e1e]">
+              Forgot password?
+            </h1>
+
+            <p className="mt-2 mb-8 text-center text-[0.95rem] leading-relaxed text-[#5e5e5e]">
+              Enter your registered email address to receive
+              a password reset OTP.
+            </p>
+
+            <form
+              onSubmit={handleForgotPassword}
+              className="space-y-6"
+            >
+              <div>
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-[0.85rem] font-medium uppercase tracking-[0.3px] text-[#3d3d3d]"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
+                  Email address
+                </label>
+
                 <input
                   id="email"
-                  name="email"
                   type="email"
                   autoComplete="email"
                   required
@@ -110,94 +278,255 @@ async function handleSubmit(event) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={loading}
-                  className="w-full rounded-full border-[1.5px] border-[#ede8e2] bg-[#fefcf9] px-4 py-3.5 pl-11 text-[0.95rem] font-[450] text-[#1e1e1e] placeholder:text-[0.9rem] placeholder:font-normal placeholder:text-[#b7aea5] outline-none transition focus:border-[#f57c00] focus:bg-white focus:shadow-[0_0_0_4px_rgba(245,124,0,0.12)]"
+                  className={inputClass}
                 />
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2.5 rounded-full border border-white/20 bg-gradient-to-br from-[#f57c00] to-[#e06b00] px-6 py-3.5 text-base font-semibold tracking-[0.2px] text-white shadow-[0_12px_18px_-8px_rgba(245,124,0,0.45),0_4px_8px_-4px_rgba(0,0,0,0.05)] transition hover:-translate-y-0.5 hover:bg-gradient-to-br hover:from-[#ff8a1f] hover:to-[#f57c00] hover:shadow-[0_20px_24px_-10px_rgba(245,124,0,0.55),0_6px_12px_-4px_rgba(0,0,0,0.08)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {loading ? (
-                <>
-                  <svg
-                    className="h-4 w-4 animate-spin"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-90"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    />
-                  </svg>
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <span>Send reset link</span>
-                  <svg
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M14 5l7 7m0 0l-7 7m7-7H3"
-                    />
-                  </svg>
-                </>
-              )}
-            </button>
-          </form>
+              {error && <ErrorMessage message={error} />}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={buttonClass}
+              >
+                {loading ? "Sending OTP..." : "Send Reset OTP"}
+              </button>
+            </form>
+          </>
         )}
 
-        {/* Subtle divider */}
-        <div className="mt-6 flex items-center text-xs text-[#ddd5cc]">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ede8e2] to-transparent" />
-          <span className="px-3">or</span>
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ede8e2] to-transparent" />
-        </div>
+        {/* STEP 2 */}
+        {step === 2 && (
+          <>
+            <h1 className="text-center text-[1.9rem] font-semibold tracking-[-0.02em] text-[#1e1e1e]">
+              Verify OTP
+            </h1>
 
-        {/* Back link */}
-        <div className="mt-7 text-center text-[0.9rem]">
-          <a
-            href="login"
-            className="inline-flex items-center gap-1.5 font-medium text-[#f57c00] transition hover:text-[#d45f00] hover:underline hover:underline-offset-[3px]"
-          >
-            <svg
-              className="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              aria-hidden="true"
+            <p className="mt-2 mb-8 text-center text-[0.95rem] leading-relaxed text-[#5e5e5e]">
+              Enter the OTP sent to{" "}
+              <span className="font-semibold break-all text-[#f57c00]">
+                {email}
+              </span>
+            </p>
+
+            <form
+              onSubmit={handleVerifyOtp}
+              className="space-y-6"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to sign in
-          </a>
-        </div>
+              <div>
+                <label
+                  htmlFor="otp"
+                  className="mb-2 block text-[0.85rem] font-medium uppercase tracking-[0.3px] text-[#3d3d3d]"
+                >
+                  Reset OTP
+                </label>
 
-        <p className="mt-2 text-center text-xs text-[#aaa29a]">
-          Secure reset powered by liaisonbank
+                <input
+                  id="otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  required
+                  maxLength={6}
+                  pattern="[0-9]{6}"
+                  placeholder="Enter 6-digit OTP"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                  }
+                  disabled={loading}
+                  className={`${inputClass} text-center text-2xl font-semibold tracking-[0.5rem]`}
+                />
+              </div>
+
+              {error && <ErrorMessage message={error} />}
+
+              <button
+                type="submit"
+                disabled={loading || otp.length !== 6}
+                className={buttonClass}
+              >
+                {loading ? "Verifying..." : "Verify OTP"}
+              </button>
+
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setStep(1);
+                  setOtp("");
+                  setError("");
+                }}
+                className="w-full text-sm font-medium text-[#f57c00] hover:text-[#d45f00]"
+              >
+                Change email address
+              </button>
+            </form>
+          </>
+        )}
+
+        {/* STEP 3 */}
+        {step === 3 && (
+          <>
+            <h1 className="text-center text-[1.9rem] font-semibold tracking-[-0.02em] text-[#1e1e1e]">
+              Create new password
+            </h1>
+
+            <p className="mt-2 mb-8 text-center text-[0.95rem] leading-relaxed text-[#5e5e5e]">
+              Your OTP has been verified. Create a new secure password.
+            </p>
+
+            <form
+              onSubmit={handleResetPassword}
+              className="space-y-6"
+            >
+              <div>
+                <label
+                  htmlFor="newPassword"
+                  className="mb-2 block text-[0.85rem] font-medium uppercase tracking-[0.3px] text-[#3d3d3d]"
+                >
+                  New password
+                </label>
+
+                <input
+                  id="newPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  placeholder="Enter new password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  disabled={loading}
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="mb-2 block text-[0.85rem] font-medium uppercase tracking-[0.3px] text-[#3d3d3d]"
+                >
+                  Confirm password
+                </label>
+
+                <input
+                  id="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) =>
+                    setConfirmPassword(e.target.value)
+                  }
+                  disabled={loading}
+                  className={inputClass}
+                />
+              </div>
+
+              {error && <ErrorMessage message={error} />}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={buttonClass}
+              >
+                {loading ? "Resetting password..." : "Reset Password"}
+              </button>
+            </form>
+          </>
+        )}
+
+        {/* STEP 4: SUCCESS */}
+        {step === 4 && (
+          <div className="py-4 text-center">
+            <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#fef7ed]">
+              <svg
+                className="h-10 w-10 text-[#f57c00]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+
+            <h1 className="text-center text-[1.9rem] font-semibold text-[#1e1e1e]">
+              Password reset!
+            </h1>
+
+            <p className="mt-3 mb-8 text-[0.95rem] leading-relaxed text-[#5e5e5e]">
+              {success}
+              <br />
+              You can now sign in using your new password.
+            </p>
+
+            <a
+              href="/login"
+              className={`${buttonClass} no-underline`}
+            >
+              Back to Sign In
+            </a>
+          </div>
+        )}
+
+        {/* FOOTER */}
+        {step !== 4 && (
+          <>
+            <div className="mt-8 flex items-center text-xs text-[#ddd5cc]">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ede8e2] to-transparent" />
+              <span className="px-3">or</span>
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#ede8e2] to-transparent" />
+            </div>
+
+            <div className="mt-7 text-center text-[0.9rem]">
+              <a
+                href="/login"
+                className="inline-flex items-center gap-1.5 font-medium text-[#f57c00] transition hover:text-[#d45f00] hover:underline hover:underline-offset-[3px]"
+              >
+                <svg
+                  className="h-3 w-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+
+                Back to sign in
+              </a>
+            </div>
+          </>
+        )}
+
+        <p className="mt-4 text-center text-xs text-[#aaa29a]">
+          Secure password reset powered by LiaisonBank
         </p>
       </section>
     </main>
+  );
+}
+
+// ERROR MESSAGE COMPONENT
+function ErrorMessage({ message }) {
+  return (
+    <p
+      role="alert"
+      className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-600"
+    >
+      {message}
+    </p>
   );
 }

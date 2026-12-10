@@ -1,165 +1,35 @@
-
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import services, {
-  commonIndustries,
-  commonBenefits,
-} from "@/data/amcServiceDetails";
+import {
+  getAMCServiceBySlug as getService,
+  getAMCServices as getServices,
+  getServiceImage as imageUrl,
+  SITE_URL as SITE,
+  SERVICES_PATH as PATH,
+} from "../amc-api";
 import "./AMCServiceDetail.scss";
-
-const SITE_URL = "https://liaisonbank.com";
-
-export function generateStaticParams() {
-  return Object.keys(services).map((slug) => ({ slug }));
+const arr = v => Array.isArray(v) ? v : [];
+const safeHref = v => typeof v === "string" && v.startsWith("/") && !v.startsWith("//") && !/[\\\s]/.test(v) ? v : null;
+const visible = page => arr(page.sections).filter(s => s.isVisible !== false).sort((a,b) => a.sortOrder-b.sortOrder);
+const faqItems = c => arr(c.items).filter(x => x?.question && x?.answer).map(x => ({q:x.question,a:x.answer}));
+export async function generateMetadata({params}) {
+ const {slug} = await params; const s = await getService(slug);
+ if (!s?.page) return {title:"Service Not Found",robots:{index:false,follow:false}};
+ const p=s.page, url=p.canonicalUrl || `${SITE}${PATH}/${slug}`, image=imageUrl(p.ogImage || s.serviceImage);
+ const title=p.seoTitle || s.amcType, description=p.seoDescription || s.description;
+ const images=image ? [new URL(image,SITE).href] : [];
+ return {title,description,keywords:p.seoKeywords || [],alternates:{canonical:url},robots:{index:p.robotsIndex!==false,follow:p.robotsFollow!==false},openGraph:{title:p.ogTitle||title,description:p.ogDescription||description,url,images,type:"website",siteName:"Liaison Bank"},twitter:{card:"summary_large_image",title:p.ogTitle||title,description:p.ogDescription||description,images}};
 }
-
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const service = services[slug];
-
-  if (!service) {
-    return {
-      title: "Service Not Found | Liaison Bank",
-      robots: { index: false, follow: false },
-    };
-  }
-
-  const url = `${SITE_URL}/our-services/amc/${slug}`;
-
-  return {
-    title: service.seoTitle,
-    description: service.seoDescription,
-    keywords: service.keywords,
-
-    alternates: {
-      canonical: url,
-    },
-
-    openGraph: {
-      title: service.seoTitle,
-      description: service.seoDescription,
-      url,
-      siteName: "Liaison Bank",
-      locale: "en_IN",
-      type: "website",
-      images: [
-        {
-          url: `${SITE_URL}${service.icon}`,
-          alt: service.title,
-        },
-      ],
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title: service.seoTitle,
-      description: service.seoDescription,
-      images: [`${SITE_URL}${service.icon}`],
-    },
-  };
-}
-
-function StructuredData({ data }) {
-  const json = JSON.stringify(data).replace(/</g, "\\u003c");
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: json }}
-    />
-  );
-}
-
-export default async function AMCServiceDetailPage({ params }) {
-  const { slug } = await params;
-  const service = services[slug];
-
-  if (!service) notFound();
-
-  const currentUrl = `${SITE_URL}/our-services/amc/${slug}`;
-
-  const relatedServices = Object.entries(services)
-    .filter(([serviceSlug]) => serviceSlug !== slug)
-    .slice(0, 3);
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: service.title,
-    description: service.seoDescription,
-    serviceType: service.category,
-    url: currentUrl,
-    image: `${SITE_URL}${service.icon}`,
-    provider: {
-      "@type": "Organization",
-      name: "Liaison Bank",
-      url: SITE_URL,
-    },
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "AMC Services",
-        item: `${SITE_URL}/our-services/amc`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: service.title,
-        item: currentUrl,
-      },
-    ],
-  };
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: service.faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.a,
-      },
-    })),
-  };
-
-  return (
-    <main className="amc-detail-page">
-
-      <StructuredData data={serviceSchema} />
-      <StructuredData data={breadcrumbSchema} />
-      <StructuredData data={faqSchema} />
-
-      {/* BREADCRUMB */}
-
-      <nav className="amc-detail-breadcrumb" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span>/</span>
-        <Link href="/services">AMC Services</Link>
-        <span>/</span>
-        <span aria-current="page">{service.title}</span>
-      </nav>
-
-      {/* HERO */}
-
-      <section className="amc-detail-hero">
+function Schema({data}) { return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}} />; }
+function Section({section,data,all}) {
+ const c=section.content || {};
+ const service={title:data.amcType,shortTitle:data.shortTitle||data.amcType,heroTitle:c.heroTitle||data.amcType,heroHighlight:c.heroHighlight,heroDescription:c.heroDescription||data.description,icon:imageUrl(c.image||data.serviceImage),introTitle:c.title,intro:arr(c.paragraphs),challenges:arr(c.items),scope:arr(c.items),processDescription:c.description,faqs:faqItems(c)};
+ const commonIndustries=arr(c.items), commonBenefits=arr(c.items);
+ const relatedServices=arr(c.serviceIds).map(id=>all.find(x=>x.id===id && x.id!==data.id)).filter(Boolean).map(x=>[x.slug,{title:x.amcType,category:x.tag||"AMC Service",icon:imageUrl(x.serviceImage)}]);
+ switch(section.sectionType) {
+case "HERO":
+return (
+<section className="amc-detail-hero">
 
         <div className="amc-detail-hero-content">
 
@@ -175,15 +45,7 @@ export default async function AMCServiceDetailPage({ params }) {
 
           <p>{service.heroDescription}</p>
 
-          <div className="amc-detail-actions">
-            <Link href="/quote-cart" className="amc-detail-primary">
-              Get Service Quote <span>↗</span>
-            </Link>
-
-            <Link href="/contact" className="amc-detail-secondary">
-              Talk to Our Team <span>→</span>
-            </Link>
-          </div>
+          <div className="amc-detail-actions">{arr(c.buttons).map((button, i) => safeHref(button.href) && <Link key={i} href={safeHref(button.href)} className={i === 0 ? "amc-detail-primary" : "amc-detail-secondary"}>{button.label} <span>↗</span></Link>)}</div>
 
           <div className="amc-detail-trust">
             <span>PLANNED MAINTENANCE</span>
@@ -202,13 +64,7 @@ export default async function AMCServiceDetailPage({ params }) {
 
           <div className="amc-detail-icon-card">
             <div className="amc-detail-icon">
-              <Image
-                src={service.icon}
-                alt={service.title}
-                width={110}
-                height={110}
-                priority
-              />
+              {service.icon && <img src={service.icon} alt={service.title} width={110} height={110} />}
             </div>
 
             <span>AMC SERVICE</span>
@@ -235,10 +91,11 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* INTRODUCTION */}
-
-      <section className="amc-detail-intro">
+);
+case "INTRODUCTION":
+if (!service.intro.length) return null;
+return (
+<section className="amc-detail-intro">
 
         <div className="amc-detail-section-label">
           01 / ABOUT THIS SERVICE
@@ -263,24 +120,18 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* CHALLENGES */}
-
-      <section className="amc-detail-challenges">
+);
+case "CHALLENGES":
+if (!service.challenges.length) return null;
+return (
+<section className="amc-detail-challenges">
 
         <div className="amc-detail-heading">
           <span>02 / BUSINESS CHALLENGES</span>
 
-          <h2>
-            Why Does This Service
-            <strong> Matter to Your Business?</strong>
-          </h2>
+          <h2>{c.title}</h2>
 
-          <p>
-            Managing essential business infrastructure requires
-            attention to recurring maintenance, inspections and
-            operational requirements.
-          </p>
+          {c.description && <p>{c.description}</p>}
         </div>
 
         <div className="amc-detail-challenge-grid">
@@ -296,10 +147,11 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* SERVICE SCOPE */}
-
-      <section className="amc-detail-scope">
+);
+case "SERVICE_SCOPE":
+if (!service.scope.length) return null;
+return (
+<section className="amc-detail-scope">
 
         <div className="amc-detail-scope-heading">
 
@@ -307,17 +159,9 @@ export default async function AMCServiceDetailPage({ params }) {
             03 / SERVICE SCOPE
           </span>
 
-          <h2>
-            What Our
-            <strong> {service.title} </strong>
-            Service Covers.
-          </h2>
+          <h2>{c.title}</h2>
 
-          <p>
-            Service activities are planned according to the
-            establishment, infrastructure and mutually agreed
-            maintenance requirements.
-          </p>
+          {c.description && <p>{c.description}</p>}
 
         </div>
 
@@ -334,23 +178,18 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* INDUSTRIES */}
-
-      <section className="amc-detail-industries">
+);
+case "INDUSTRIES":
+if (!commonIndustries.length) return null;
+return (
+<section className="amc-detail-industries">
 
         <div className="amc-detail-heading">
           <span>04 / INDUSTRIES WE SERVE</span>
 
-          <h2>
-            Supporting Different
-            <strong> Business Environments.</strong>
-          </h2>
+          <h2>{c.title}</h2>
 
-          <p>
-            Our service coordination approach can support
-            different commercial and industrial establishments.
-          </p>
+          {c.description && <p>{c.description}</p>}
         </div>
 
         <div className="amc-detail-industry-grid">
@@ -365,18 +204,16 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* WHY LIAISON BANK */}
-
-      <section className="amc-detail-benefits">
+);
+case "BENEFITS":
+if (!commonBenefits.length) return null;
+return (
+<section className="amc-detail-benefits">
 
         <div className="amc-detail-heading">
           <span>05 / WHY LIAISON BANK</span>
 
-          <h2>
-            One Partner.
-            <strong> Better Maintenance Coordination.</strong>
-          </h2>
+          <h2>{c.title}</h2>
         </div>
 
         <div className="amc-detail-benefit-grid">
@@ -392,53 +229,44 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* PROCESS */}
-
-      <section className="amc-detail-process">
+);
+case "PROCESS":
+if (!arr(c.items).length) return null;
+return (
+<section className="amc-detail-process">
 
         <div className="amc-detail-heading">
           <span>06 / OUR PROCESS</span>
 
-          <h2>
-            From Assessment
-            <strong> to Ongoing Support.</strong>
-          </h2>
+          <h2>{c.title}</h2>
 
           <p>{service.processDescription}</p>
         </div>
 
         <div className="amc-detail-process-grid">
 
-          {[
-            ["01", "Site Assessment", "Understand your premises and service requirements."],
-            ["02", "AMC Planning", "Identify the appropriate service scope and schedule."],
-            ["03", "Service Coordination", "Coordinate agreed inspections and maintenance activities."],
-            ["04", "Reports & Support", "Maintain relevant records and provide follow-up assistance."],
-          ].map((step) => (
-            <article key={step[0]}>
-              <span>{step[0]}</span>
+          {arr(c.items).map((item, index) => (
+            <article key={String(index + 1).padStart(2, "0")}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
               <div />
-              <h3>{step[1]}</h3>
-              <p>{step[2]}</p>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
             </article>
           ))}
 
         </div>
 
       </section>
-
-      {/* RELATED SERVICES */}
-
-      <section className="amc-detail-related">
+);
+case "RELATED_SERVICES":
+if (!relatedServices.length) return null;
+return (
+<section className="amc-detail-related">
 
         <div className="amc-detail-heading">
           <span>07 / EXPLORE MORE SERVICES</span>
 
-          <h2>
-            More Ways We
-            <strong> Support Your Business.</strong>
-          </h2>
+          <h2>{c.title}</h2>
         </div>
 
         <div className="amc-related-grid">
@@ -450,12 +278,7 @@ export default async function AMCServiceDetailPage({ params }) {
               key={relatedSlug}
             >
               <div className="amc-related-icon">
-                <Image
-                  src={related.icon}
-                  alt=""
-                  width={48}
-                  height={48}
-                />
+                {related.icon && <img src={related.icon} alt="" width={48} height={48} />}
               </div>
 
               <span>{related.category}</span>
@@ -466,29 +289,24 @@ export default async function AMCServiceDetailPage({ params }) {
 
         </div>
 
-        <Link href="/our-services/amc" className="amc-all-services">
+        <Link href="/services" className="amc-all-services">
           View All AMC Services <span>↗</span>
         </Link>
 
       </section>
-
-      {/* FAQ */}
-
-      <section className="amc-detail-faq">
+);
+case "FAQ":
+if (!service.faqs.length) return null;
+return (
+<section className="amc-detail-faq">
 
         <div className="amc-detail-faq-heading">
 
           <span>08 / FREQUENTLY ASKED QUESTIONS</span>
 
-          <h2>
-            Everything You
-            <strong> Need to Know.</strong>
-          </h2>
+          <h2>{c.title}</h2>
 
-          <p>
-            Find answers to common questions about {service.title.toLowerCase()}
-            and our AMC service support.
-          </p>
+          {c.description && <p>{c.description}</p>}
 
         </div>
 
@@ -511,10 +329,11 @@ export default async function AMCServiceDetailPage({ params }) {
         </div>
 
       </section>
-
-      {/* FINAL CTA */}
-
-      <section className="amc-detail-cta">
+);
+case "CTA":
+if (!c.title) return null;
+return (
+<section className="amc-detail-cta">
 
         <div className="amc-detail-cta-watermark">AMC</div>
 
@@ -522,24 +341,29 @@ export default async function AMCServiceDetailPage({ params }) {
 
           <span>YOUR BUSINESS. OUR SERVICE SUPPORT.</span>
 
-          <h2>
-            Let's Plan Your
-            <strong> {service.title} Requirements.</strong>
-          </h2>
+          <h2>{c.title}</h2>
 
-          <p>
-            Connect with Liaison Bank to discuss your premises,
-            maintenance requirements and a suitable AMC service plan.
-          </p>
+          <p>{c.description}</p>
 
-          <Link href="/quote-cart">
-            Request a Service Quote <span>↗</span>
-          </Link>
+          {safeHref(c.button?.href) && <Link href={safeHref(c.button.href)}>{c.button.label} <span>↗</span></Link>}
 
         </div>
 
       </section>
-
-    </main>
-  );
+);
+default: return null;
+ }
+}
+export default async function Page({params}) {
+ const {slug}=await params; const data=await getService(slug); if(!data?.page) notFound();
+ const sections=visible(data.page), url=`${SITE}${PATH}/${slug}`;
+ const all=sections.some(s=>s.sectionType==="RELATED_SERVICES" && arr(s.content?.serviceIds).length) ? await getServices() : [];
+ const faqs=sections.filter(s=>s.sectionType==="FAQ").flatMap(s=>faqItems(s.content||{}));
+ return <main className="amc-detail-page">
+ <Schema data={{"@context":"https://schema.org","@type":"Service",name:data.amcType,description:data.page.seoDescription||data.description,url,provider:{"@type":"Organization",name:"Liaison Bank",url:SITE}}}/>
+ <Schema data={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[["Home",SITE],["AMC Services",SITE+PATH],[data.amcType,url]].map(([name,item],i)=>({"@type":"ListItem",position:i+1,name,item}))}}/>
+ {faqs.length>0 && <Schema data={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))}}/>}
+ <nav className="amc-detail-breadcrumb" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={PATH}>AMC Services</Link><span>/</span><span aria-current="page">{data.amcType}</span></nav>
+ {sections.map(section=><Section key={section.id||section.sectionKey} section={section} data={data} all={all}/>)}
+ </main>;
 }

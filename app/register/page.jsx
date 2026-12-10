@@ -5,80 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import styles from './register.module.scss';
 
-// 👇 Helper: Extract a readable message from Frappe's messy error format
-// 👇 Add this helper ABOVE your component
-function parseFrappeError(result, status) {
-  if (!result) {
-    return {
-      message: `Registration failed (${status}). Please try again.`,
-      field: null,
-    };
-  }
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
 
-  // 1️⃣ Frappe's clean user-facing message
-  let cleanMessage = null;
-  if (result._server_messages) {
-    try {
-      const arr = JSON.parse(result._server_messages);
-      const parsed = arr
-        .map((m) => {
-          try {
-            return JSON.parse(m).message;
-          } catch {
-            return m;
-          }
-        })
-        .filter(Boolean);
-      if (parsed.length) cleanMessage = parsed.join(' ');
-    } catch {
-      /* ignore */
-    }
-  }
-
-  // 2️⃣ Detect which field caused the error from the exception string
-  let field = null;
-  let friendlyMessage = cleanMessage;
-
-  const raw = `${result.exception || ''} ${result.exc_type || ''}`;
-
-  // Match: Duplicate entry '9137940360' for key 'mobile_no'
-  const dupMatch = raw.match(
-    /Duplicate entry '([^']+)' for key '([^']+)'/
-  );
-
-  if (dupMatch) {
-    const [, value, key] = dupMatch;
-    if (key.includes('mobile')) {
-      field = 'mobile_number';
-      friendlyMessage = `Mobile number ${value} is already registered. Please use a different one.`;
-    } else if (key.includes('email') || key.includes('name')) {
-      field = 'email';
-      friendlyMessage = `Email ${value} is already registered. Please sign in instead.`;
-    } else {
-      friendlyMessage = `${value} is already registered.`;
-    }
-  } else if (result.exc_type === 'UniqueValidationError') {
-    // Fallback: use clean message + guess field from it
-    if (/mobile/i.test(cleanMessage || '')) {
-      field = 'mobile_number';
-      friendlyMessage = 'This mobile number is already registered.';
-    } else if (/email/i.test(cleanMessage || '')) {
-      field = 'email';
-      friendlyMessage = 'This email is already registered.';
-    }
-  }
-
-  // 3️⃣ Final fallback
-  if (!friendlyMessage) {
-    friendlyMessage =
-      result.data?.message ||
-      result.message ||
-      `Registration failed (${status}). Please try again.`;
-  }
-
-  return { message: friendlyMessage, field };
+function apiError(result, fallback) {
+  const message = result?.message;
+  if (Array.isArray(message)) return message.join(', ');
+  return typeof message === 'string' ? message : fallback;
 }
-
 
 function isApiSuccess(result, response) {
   if (!response.ok || result?.exception) return false;
@@ -103,9 +36,10 @@ export default function RegistrationPage() {
   const [showOtpModal, setShowOtpModal] = useState(false);
 const [otp, setOtp] = useState("");
 const [otpLoading, setOtpLoading] = useState(false);
+const [resendingOtp, setResendingOtp] = useState(false);
 const [otpMessage, setOtpMessage] = useState(null);
 const [pendingRegistration, setPendingRegistration] = useState(null);
-const [resendingOtp, setResendingOtp] = useState(false);
+
 
   const {
     register,
@@ -113,14 +47,14 @@ const [resendingOtp, setResendingOtp] = useState(false);
     formState: { errors },
     reset,
     watch,
-    setError, // 👈 NEW: for mapping backend errors to fields
+    setError,
   } = useForm({
     defaultValues: {
       email: '',
       password: '',
-      first_name: '',
-      last_name: '',
-      mobile_number: '',
+      name: '',
+      lastName: '',
+      terms: false,
       location: '',
     },
   });
@@ -128,45 +62,73 @@ const [resendingOtp, setResendingOtp] = useState(false);
   const password = watch('password', '');
 
 const onSubmit = async (data) => {
+  if (pendingRegistration?.email === (data.email ?? "").trim()) {
+    setShowOtpModal(true);
+    return;
+  }
+
   setIsSubmitting(true);
   setApiMessage(null);
 
   try {
-    const response = await fetch("/api/frappe/register_user", {
+    const payload = {
+      name: (data.name ?? "").trim(),
+      lastName: (data.lastName ?? "").trim(),
+      email: (data.email ?? "").trim(),
+      location: (data.location ?? "").trim(),
+      password: data.password ?? "",
+    };
+
+    for (const [field, value] of Object.entries(payload)) {
+      if (!value) {
+        setError(field, { type: 'manual', message: 'This field is required' });
+        return;
+      }
+    }
+
+    const response = await fetch(`${API_BASE}/users`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
 
     const result = await response.json().catch(() => null);
 
     if (!isApiSuccess(result, response)) {
-      const { message, field } = parseFrappeError(
+      const message = apiError(
         result,
-        response.status
+        `Registration failed (${response.status}).`
       );
 
-      if (field) {
-        setError(field, { type: "server", message });
+      if (response.status === 409 && /email/i.test(message)) {
+        setError("email", {
+          type: "server",
+          message,
+        });
       }
 
       throw new Error(message);
     }
 
-    setPendingRegistration(data);
+    setPendingRegistration({
+      email: payload.email,
+    });
+
     setOtp("");
+
     setOtpMessage({
       type: "success",
       text: "OTP sent successfully. Please verify your email.",
     });
 
     setShowOtpModal(true);
+
   } catch (error) {
     setApiMessage({
       type: "error",
-      text: error.message || "Registration failed. Please try again.",
+      text: error.message || "Registration failed.",
     });
   } finally {
     setIsSubmitting(false);
@@ -175,6 +137,7 @@ const onSubmit = async (data) => {
 
 const handleVerifyOtp = async (e) => {
   e.preventDefault();
+  if (resendingOtp || otpLoading) return;
 
   if (!/^[0-9]{6}$/.test(otp)) {
     setOtpMessage({
@@ -184,14 +147,14 @@ const handleVerifyOtp = async (e) => {
     return;
   }
 
-  if (!pendingRegistration) return;
+  if (!pendingRegistration?.email) return;
 
   setOtpLoading(true);
   setOtpMessage(null);
 
   try {
     const response = await fetch(
-      "/api/frappe/verify_registration_otp",
+      `${API_BASE}/users/verify-otp`,
       {
         method: "POST",
         headers: {
@@ -208,16 +171,13 @@ const handleVerifyOtp = async (e) => {
 
     if (!isApiSuccess(result, response)) {
       throw new Error(
-        result?.message?.message ||
-        result?.message ||
-        result?.data?.message ||
-        "Invalid or expired OTP. Please try again."
+        apiError(result, "Invalid or expired OTP.")
       );
     }
 
     setOtpMessage({
       type: "success",
-      text: "Email verified and registration completed successfully!",
+      text: "Email verified successfully!",
     });
 
     setApiMessage({
@@ -243,45 +203,28 @@ const handleVerifyOtp = async (e) => {
 };
 
 const handleResendOtp = async () => {
-  if (!pendingRegistration?.email || resendingOtp) return;
-
+  if (!pendingRegistration?.email || resendingOtp || otpLoading) return;
   setResendingOtp(true);
   setOtpMessage(null);
-
   try {
-    const response = await fetch(
-      "/api/frappe/send_registration_otp",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: pendingRegistration.email,
-        }),
-      }
-    );
-
+    const response = await fetch(`${API_BASE}/users/resend-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: pendingRegistration.email }),
+    });
     const result = await response.json().catch(() => null);
-
     if (!isApiSuccess(result, response)) {
-      throw new Error(
-        result?.message?.message ||
-        result?.message ||
-        "Unable to resend OTP."
-      );
+      throw new Error(apiError(result, "Unable to resend OTP."));
     }
-
     setOtp("");
     setOtpMessage({
       type: "success",
-      text: "A new verification code has been sent.",
+      text: "A new verification code has been sent to your email.",
     });
-
   } catch (error) {
     setOtpMessage({
       type: "error",
-      text: error.message || "Unable to resend OTP.",
+      text: error.message || "Unable to resend OTP. Please try again.",
     });
   } finally {
     setResendingOtp(false);
@@ -379,62 +322,37 @@ const handleResendOtp = async () => {
             <div className={styles.row}>
               <div className={styles.field}>
                 <input
-                  id="first_name"
+                  id="name"
                   type="text"
                   autoComplete="given-name"
                   placeholder=" "
-                  {...register('first_name', {
+                  {...register('name', {
                     required: 'First name is required',
                     minLength: { value: 2, message: 'Too short' },
                     maxLength: { value: 50, message: 'Too long' },
                   })}
-                  className={`${styles.input} ${errors.first_name ? styles.inputError : ''}`}
+                  className={`${styles.input} ${errors.name ? styles.inputError : ''}`}
                 />
-                <label htmlFor="first_name" className={styles.label}>First name</label>
-                {errors.first_name && <p className={styles.error}>{errors.first_name.message}</p>}
+                <label htmlFor="name" className={styles.label}>First name</label>
+                {errors.name && <p className={styles.error}>{errors.name.message}</p>}
               </div>
 
               <div className={styles.field}>
                 <input
-                  id="last_name"
+                  id="lastName"
                   type="text"
                   autoComplete="family-name"
                   placeholder=" "
-                  {...register('last_name', {
+                  {...register('lastName', {
                     required: 'Last name is required',
                     minLength: { value: 2, message: 'Too short' },
                     maxLength: { value: 50, message: 'Too long' },
                   })}
-                  className={`${styles.input} ${errors.last_name ? styles.inputError : ''}`}
+                  className={`${styles.input} ${errors.lastName ? styles.inputError : ''}`}
                 />
-                <label htmlFor="last_name" className={styles.label}>Last name</label>
-                {errors.last_name && <p className={styles.error}>{errors.last_name.message}</p>}
+                <label htmlFor="lastName" className={styles.label}>Last name</label>
+                {errors.lastName && <p className={styles.error}>{errors.lastName.message}</p>}
               </div>
-            </div>
-
-            {/* Mobile */}
-            <div className={styles.field}>
-              <input
-                id="mobile_number"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel"
-                placeholder=" "
-                maxLength={10}
-                {...register('mobile_number', {
-                  required: 'Mobile number is required',
-                  pattern: {
-                    value: /^[6-9][0-9]{9}$/, // Indian mobile numbers starting 6-9
-                    message: 'Enter a valid 10-digit mobile number',
-                  },
-                  setValueAs: (v) => v.replace(/\D/g, ''), // strip non-digits
-                })}
-                className={`${styles.input} ${errors.mobile_number ? styles.inputError : ''}`}
-              />
-              <label htmlFor="mobile_number" className={styles.label}>Mobile number</label>
-              {errors.mobile_number && (
-                <p className={styles.error}>{errors.mobile_number.message}</p>
-              )}
             </div>
 
             {/* Location */}
@@ -516,7 +434,7 @@ const handleResendOtp = async () => {
             </div>
 
             <label className={styles.terms}>
-              <input type="checkbox" required className={styles.checkbox} />
+              <input type="checkbox" className={styles.checkbox} {...register("terms", { required: "Please accept the terms and conditions" })} />
               <span>
                 I agree to the{' '}
                 <a href="#" className={styles.link}>Terms</a>{' '}
@@ -524,6 +442,8 @@ const handleResendOtp = async () => {
                 <a href="#" className={styles.link}>Privacy Policy</a>
               </span>
             </label>
+
+            {errors.terms && <p className={styles.error}>{errors.terms.message}</p>}
 
             <button type="submit" disabled={isSubmitting} className={styles.submit}>
               <span className={styles.shimmer} />
@@ -551,7 +471,7 @@ const handleResendOtp = async () => {
   <div
     className={styles.otpOverlay}
     onMouseDown={(e) => {
-      if (e.target === e.currentTarget && !otpLoading) {
+      if (e.target === e.currentTarget && !otpLoading && !resendingOtp) {
         setShowOtpModal(false);
       }
     }}
@@ -566,7 +486,7 @@ const handleResendOtp = async () => {
         type="button"
         className={styles.otpClose}
         onClick={() => setShowOtpModal(false)}
-        disabled={otpLoading}
+        disabled={otpLoading || resendingOtp}
         aria-label="Close OTP verification"
       >
         &times;
@@ -619,7 +539,7 @@ const handleResendOtp = async () => {
             setOtpMessage(null);
           }}
           className={styles.otpInput}
-          disabled={otpLoading}
+          disabled={otpLoading || resendingOtp}
           autoFocus
           required
         />
@@ -640,7 +560,7 @@ const handleResendOtp = async () => {
         <button
           type="submit"
           className={styles.otpVerifyButton}
-          disabled={otpLoading || otp.length !== 6}
+          disabled={otpLoading || resendingOtp || otp.length !== 6}
         >
           {otpLoading ? (
             <>
@@ -649,7 +569,7 @@ const handleResendOtp = async () => {
             </>
           ) : (
             <>
-              Verify & Create Account
+              Verify Email
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M5 12h14m-7-7 7 7-7 7" />
               </svg>
@@ -660,7 +580,6 @@ const handleResendOtp = async () => {
 
       <div className={styles.otpResend}>
         Didn't receive the code?
-
         <button
           type="button"
           onClick={handleResendOtp}
