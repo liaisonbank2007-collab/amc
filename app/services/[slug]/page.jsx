@@ -11,21 +11,25 @@ import "./AMCServiceDetail.scss";
 const arr = v => Array.isArray(v) ? v : [];
 const safeHref = v => typeof v === "string" && v.startsWith("/") && !v.startsWith("//") && !/[\\\s]/.test(v) ? v : null;
 const visible = page => arr(page.sections).filter(s => s.isVisible !== false).sort((a,b) => a.sortOrder-b.sortOrder);
+const itemText = x => typeof x === "string" ? x : [x?.title, x?.description].filter(Boolean).join(" — ");
 const faqItems = c => arr(c.items).filter(x => x?.question && x?.answer).map(x => ({q:x.question,a:x.answer}));
 export async function generateMetadata({params}) {
  const {slug} = await params; const s = await getService(slug);
  if (!s?.page) return {title:"Service Not Found",robots:{index:false,follow:false}};
- const p=s.page, url=p.canonicalUrl || `${SITE}${PATH}/${slug}`, image=imageUrl(p.ogImage || s.serviceImage);
+ const p=s.page, url=new URL(p.canonicalUrl || `${PATH}/${slug}`, SITE).href, image=imageUrl(p.ogImage || s.serviceImage);
  const title=p.seoTitle || s.amcType, description=p.seoDescription || s.description;
  const images=image ? [new URL(image,SITE).href] : [];
  return {title,description,keywords:p.seoKeywords || [],alternates:{canonical:url},robots:{index:p.robotsIndex!==false,follow:p.robotsFollow!==false},openGraph:{title:p.ogTitle||title,description:p.ogDescription||description,url,images,type:"website",siteName:"Liaison Bank"},twitter:{card:"summary_large_image",title:p.ogTitle||title,description:p.ogDescription||description,images}};
 }
 function Schema({data}) { return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}} />; }
 function Section({section,data,all}) {
- const c=section.content || {};
- const service={title:data.amcType,shortTitle:data.shortTitle||data.amcType,heroTitle:c.heroTitle||data.amcType,heroHighlight:c.heroHighlight,heroDescription:c.heroDescription||data.description,icon:imageUrl(c.image||data.serviceImage),introTitle:c.title,intro:arr(c.paragraphs),challenges:arr(c.items),scope:arr(c.items),processDescription:c.description,faqs:faqItems(c)};
+ const raw=section.content || {};
+  const c={...raw, items:raw.items || raw.steps || [],
+    buttons:raw.buttons || (raw.primaryButtonText ? [{label:raw.primaryButtonText,href:"/contact"}, ...(raw.secondaryButtonText ? [{label:raw.secondaryButtonText,href:"/services"}] : [])] : []),
+    button:raw.button || {label:raw.buttonText,href:raw.buttonLink}};
+ const service={title:data.amcType,shortTitle:data.shortTitle||data.amcType,heroTitle:c.heroTitle||c.title||data.amcType,heroHighlight:c.heroHighlight,heroDescription:c.heroDescription||c.description||data.description,icon:imageUrl(c.image||data.serviceImage),introTitle:c.title,intro:arr(c.paragraphs),challenges:arr(c.items),scope:arr(c.items),processDescription:c.description,faqs:faqItems(c)};
  const commonIndustries=arr(c.items), commonBenefits=arr(c.items);
- const relatedServices=arr(c.serviceIds).map(id=>all.find(x=>x.id===id && x.id!==data.id)).filter(Boolean).map(x=>[x.slug,{title:x.amcType,category:x.tag||"AMC Service",icon:imageUrl(x.serviceImage)}]);
+ const relatedServices=(arr(c.serviceIds).length ? arr(c.serviceIds).map(id=>all.find(x=>x.id===id && x.id!==data.id)) : arr(c.items).map(item=>all.find(x=>item.href===`/services/${x.slug}` && x.id!==data.id))).filter(Boolean).map(x=>[x.slug,{title:x.amcType,category:x.tag||"AMC Service",icon:imageUrl(x.serviceImage)}]);
  switch(section.sectionType) {
 case "HERO":
 return (
@@ -40,10 +44,12 @@ return (
 
           <h1>
             {service.heroTitle}
-            <span>{service.heroHighlight}</span>
+            {service.heroHighlight && <span>{service.heroHighlight}</span>}
           </h1>
 
+          {c.subtitle && <h2>{c.subtitle}</h2>}
           <p>{service.heroDescription}</p>
+          {arr(c.highlights).length > 0 && <ul>{c.highlights.map((x,i)=><li key={i}>{itemText(x)}</li>)}</ul>}
 
           <div className="amc-detail-actions">{arr(c.buttons).map((button, i) => safeHref(button.href) && <Link key={i} href={safeHref(button.href)} className={i === 0 ? "amc-detail-primary" : "amc-detail-secondary"}>{button.label} <span>↗</span></Link>)}</div>
 
@@ -108,7 +114,8 @@ return (
           </h2>
 
           <div className="amc-detail-copy">
-            {service.intro.map((paragraph, index) => (
+            {c.description && <p>{c.description}</p>}
+             {service.intro.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
 
@@ -137,9 +144,9 @@ return (
         <div className="amc-detail-challenge-grid">
 
           {service.challenges.map((item, index) => (
-            <div className="amc-challenge-item" key={item}>
+            <div className="amc-challenge-item" key={index}>
               <span>{String(index + 1).padStart(2, "0")}</span>
-              <p>{item}</p>
+              <p>{itemText(item)}</p>
               <i>↗</i>
             </div>
           ))}
@@ -168,9 +175,9 @@ return (
         <div className="amc-detail-scope-list">
 
           {service.scope.map((item, index) => (
-            <div className="amc-scope-item" key={item}>
+            <div className="amc-scope-item" key={index}>
               <span>{String(index + 1).padStart(2, "0")}</span>
-              <p>{item}</p>
+              <p>{itemText(item)}</p>
               <i>✓</i>
             </div>
           ))}
@@ -195,9 +202,10 @@ return (
         <div className="amc-detail-industry-grid">
 
           {commonIndustries.map((industry, index) => (
-            <div key={industry} className="amc-detail-industry">
+            <div key={index} className="amc-detail-industry">
               <span>0{index + 1}</span>
-              <h3>{industry}</h3>
+              <h3>{typeof industry === "string" ? industry : industry.title}</h3>
+              {industry.description && <p>{industry.description}</p>}
             </div>
           ))}
 
@@ -351,13 +359,20 @@ return (
 
       </section>
 );
+case "RICH_TEXT":
+ return <section className="amc-detail-intro"><div className="amc-detail-two-column"><h2>{c.title}</h2><div className="amc-detail-copy">{c.description && <p>{c.description}</p>}{arr(c.paragraphs).map((x,i)=><p key={i}>{itemText(x)}</p>)}</div></div></section>;
+case "SERVICE_AREAS":
+ return <section className="amc-detail-benefits"><div className="amc-detail-heading"><h2>{c.title}</h2><p>{c.description}</p></div><div className="amc-detail-benefit-grid">{arr(c.items).map((x,i)=><article key={i}><h3>{typeof x === "string" ? x : x.title}</h3><p>{x.description}</p></article>)}</div></section>;
 default: return null;
  }
 }
 export default async function Page({params}) {
- const {slug}=await params; const data=await getService(slug); if(!data?.page) notFound();
+ const {slug}=await params;
+ console.log("[AMC ROUTE] Matched /services/[slug]:", slug);
+ const data=await getService(slug);
+ if(data === null) notFound();
  const sections=visible(data.page), url=`${SITE}${PATH}/${slug}`;
- const all=sections.some(s=>s.sectionType==="RELATED_SERVICES" && arr(s.content?.serviceIds).length) ? await getServices() : [];
+ const all=sections.some(s=>s.sectionType==="RELATED_SERVICES") ? await getServices() : [];
  const faqs=sections.filter(s=>s.sectionType==="FAQ").flatMap(s=>faqItems(s.content||{}));
  return <main className="amc-detail-page">
  <Schema data={{"@context":"https://schema.org","@type":"Service",name:data.amcType,description:data.page.seoDescription||data.description,url,provider:{"@type":"Organization",name:"Liaison Bank",url:SITE}}}/>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { commercialSectors as commercialPropertyTypes, commercialBase } from "./commercial-data";
 import "./commercial.scss";
 
 export const metadata = {
@@ -46,233 +47,6 @@ export const metadata = {
     images: ["https://amc.liaisonbank.com/images/sectors/commercial-hero.jpg"],
   },
 };
-
-const commercialPropertyTypes = [
-  {
-    name: "Restaurants, Cafés & QSRs",
-    slug: "/sectors/commercial/restaurants-cafes-qsrs",
-    description:
-      "Consistent attention to kitchen hygiene, fire safety, electrical infrastructure and water storage facilities.",
-    services: [
-      "Commercial kitchen pest control and preventive treatments.",
-      "Fire extinguisher inspection and refilling support.",
-      "Electrical inspections and maintenance support.",
-      "Commercial water tank cleaning.",
-      "Assistance with applicable food business licensing and renewals.",
-      "Scheduled maintenance planning.",
-    ],
-    idealFor:
-      "Restaurants, cafés, fast-food outlets, cloud kitchens, food courts, takeaway outlets and multi-outlet restaurant chains.",
-  },
-  {
-    name: "Hotels, Resorts & Hospitality",
-    slug: "/contact",
-    description:
-      "Regular maintenance to deliver a safe and comfortable guest experience.",
-    services: [
-      "Fire safety equipment maintenance.",
-      "Electrical inspection and maintenance.",
-      "Pest control for guest rooms, kitchens and common areas.",
-      "Water tank cleaning and hygiene maintenance.",
-      "Applicable licence renewal and documentation assistance.",
-      "Planned maintenance coordination.",
-    ],
-    idealFor:
-      "Hotels, resorts, boutique hotels, serviced apartments, guest houses and hospitality properties.",
-  },
-  {
-    name: "Banquet Halls & Convention Centres",
-    slug: "/contact",
-    description:
-      "Reliable maintenance and safety arrangements for large gatherings and events.",
-    services: [
-      "Fire extinguisher maintenance and refilling.",
-      "Fire safety inspection coordination.",
-      "Electrical audit and maintenance support.",
-      "Pest control for dining, kitchen and event spaces.",
-      "Water tank cleaning.",
-      "Applicable licensing and renewal assistance.",
-    ],
-    idealFor:
-      "Banquet halls, wedding venues, convention centres, event spaces, party halls and exhibition venues.",
-  },
-  {
-    name: "Hospitals, Clinics & Nursing Homes",
-    slug: "/contact",
-    description:
-      "Carefully planned maintenance for hygienic environments, safe infrastructure and uninterrupted operations.",
-    services: [
-      "Preventive pest control treatments.",
-      "Water tank cleaning and maintenance.",
-      "Electrical inspection and maintenance support.",
-      "Fire extinguisher maintenance.",
-      "Applicable fire safety documentation and renewal assistance.",
-      "Scheduled maintenance coordination.",
-    ],
-    idealFor:
-      "Hospitals, multispeciality hospitals, clinics, diagnostic centres, nursing homes, healthcare centres and medical facilities.",
-  },
-  {
-    name: "Corporate Offices & IT Parks",
-    slug: "/contact",
-    description:
-      "Reliable electrical infrastructure, safe working environments and properly maintained facilities.",
-    services: [
-      "Electrical inspection and maintenance.",
-      "Fire extinguisher inspection and refilling.",
-      "Pest control for offices and workspaces.",
-      "Water tank cleaning.",
-      "Applicable licence renewal assistance.",
-      "Preventive maintenance scheduling.",
-    ],
-    idealFor:
-      "Corporate offices, IT companies, technology parks, co-working spaces, business centres and commercial office buildings.",
-  },
-  {
-    name: "Shopping Malls & Retail Stores",
-    slug: "/contact",
-    description:
-      "Consistent maintenance across customer areas, stores, common facilities and service spaces.",
-    services: [
-      "Fire safety equipment maintenance.",
-      "Electrical inspection and maintenance.",
-      "Pest control for retail and common areas.",
-      "Water tank cleaning.",
-      "Applicable licensing assistance.",
-      "Planned maintenance coordination.",
-    ],
-    idealFor:
-      "Shopping malls, retail chains, shopping centres, department stores and large retail establishments.",
-  },
-  {
-    name: "Supermarkets & Showrooms",
-    slug: "/contact",
-    description:
-      "Reliable infrastructure to protect merchandise, support customer convenience and maintain daily operations.",
-    services: [
-      "Preventive pest management.",
-      "Electrical maintenance and inspection.",
-      "Fire extinguisher maintenance.",
-      "Water tank cleaning.",
-      "Applicable licence renewal assistance.",
-      "Scheduled facility maintenance.",
-    ],
-    idealFor:
-      "Supermarkets, grocery stores, automobile showrooms, electronics showrooms, furniture stores and branded retail outlets.",
-  },
-  {
-    name: "Schools, Colleges & Universities",
-    slug: "/contact",
-    description:
-      "Well-maintained buildings and essential safety infrastructure for students, staff and visitors.",
-    services: [
-      "Fire extinguisher inspection and refilling.",
-      "Electrical audit and maintenance support.",
-      "Pest control for classrooms and common areas.",
-      "Water tank cleaning.",
-      "Applicable licensing and documentation assistance.",
-      "Preventive maintenance planning.",
-    ],
-    idealFor:
-      "Schools, colleges, universities, coaching institutes, training centres and educational campuses.",
-  },
-  {
-    name: "Banks & Financial Institutions",
-    slug: "/contact",
-    description:
-      "Dependable infrastructure and well-maintained premises to support customer services and daily operations.",
-    services: [
-      "Fire safety equipment maintenance.",
-      "Electrical inspection and maintenance.",
-      "Pest control services.",
-      "Water tank cleaning where applicable.",
-      "Applicable licensing and renewal assistance.",
-      "Scheduled maintenance coordination.",
-    ],
-    idealFor:
-      "Banks, NBFCs, financial institutions, cooperative banks, credit societies and financial service offices.",
-  },
-  {
-    name: "Cinemas & Entertainment Centres",
-    slug: "/contact",
-    description:
-      "Regular maintenance of safety equipment and supporting infrastructure for large visitor numbers.",
-    services: [
-      "Fire extinguisher inspection and refilling.",
-      "Electrical maintenance and audit support.",
-      "Pest control for auditoriums and food service areas.",
-      "Water tank cleaning.",
-      "Applicable licensing assistance.",
-      "Preventive maintenance coordination.",
-    ],
-    idealFor:
-      "Multiplexes, cinemas, gaming zones, amusement centres, entertainment complexes and recreational venues.",
-  },
-  {
-    name: "Gyms, Clubs & Sports Facilities",
-    slug: "/contact",
-    description:
-      "Hygienic environments and dependable infrastructure to support members and visitors.",
-    services: [
-      "Pest control for fitness and common areas.",
-      "Electrical inspection and maintenance.",
-      "Fire extinguisher maintenance.",
-      "Water tank cleaning.",
-      "Applicable licence renewal assistance.",
-      "Planned facility maintenance.",
-    ],
-    idealFor:
-      "Gyms, fitness studios, health clubs, sports academies, swimming facilities and recreational clubs.",
-  },
-  {
-    name: "Commercial Complexes & Business Parks",
-    slug: "/contact",
-    description:
-      "Coordinated maintenance for multiple businesses, offices and service establishments.",
-    services: [
-      "Common-area fire safety equipment maintenance.",
-      "Electrical inspection and maintenance.",
-      "Pest control for common and service areas.",
-      "Water tank cleaning.",
-      "Applicable licensing and renewal assistance.",
-      "Integrated maintenance planning.",
-    ],
-    idealFor:
-      "Commercial buildings, business parks, IT campuses, office complexes, mixed-use commercial developments and managed business properties.",
-  },
-  {
-    name: "Sweet Shops & Bakeries",
-    slug: "/contact",
-    description:
-      "Hygienic production, storage and customer areas to maintain food quality and daily operations.",
-    services: [
-      "Preventive pest control for food preparation and storage areas.",
-      "Electrical inspection and maintenance.",
-      "Fire extinguisher maintenance.",
-      "Water tank cleaning.",
-      "Applicable food business licensing and renewal assistance.",
-      "Scheduled maintenance support.",
-    ],
-    idealFor:
-      "Sweet shops, bakeries, confectionery outlets, dessert shops, mithai stores, chocolate shops and commercial food production units.",
-  },
-  {
-    name: "Government & Institutional Buildings",
-    slug: "/contact",
-    description:
-      "Planned maintenance to support public services, workplace safety and building operations.",
-    services: [
-      "Fire safety equipment inspection and maintenance.",
-      "Electrical audit and maintenance support.",
-      "Pest control services.",
-      "Water tank cleaning.",
-      "Applicable licence and documentation assistance.",
-      "Preventive maintenance coordination.",
-    ],
-    idealFor:
-      "Government offices, public institutions, administrative buildings, public service facilities and institutional properties.",
-  },
-];
 
 const serviceSolutions = [
   {
@@ -770,7 +544,7 @@ export default function CommercialSectorPage() {
             <div className="commercialListGrid">
               {commercialPropertyTypes.map((item, index) => (
                 <Link
-                  href={item.slug}
+                  href={`${commercialBase}/${item.slug}`}
                   className="commercialListItem"
                   key={item.name}
                   style={{ "--item-index": index }}
@@ -814,8 +588,8 @@ export default function CommercialSectorPage() {
               <p className="commercialPropertyIdeal">
                 <strong>Ideal for:</strong> {item.idealFor}
               </p>
-              <Link href="/contact" className="commercialPropertyLink">
-                Discuss This Category <span>↗</span>
+              <Link href={`${commercialBase}/${item.slug}`} className="commercialPropertyLink">
+                Explore This Category <span>↗</span>
               </Link>
             </article>
           ))}
