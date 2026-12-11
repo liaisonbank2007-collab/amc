@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import "./AMCServicesPage.scss";
+import styles from "./AMCServicesPage.module.scss";
 
 const industries = [
   { icon: "🍽️", title: "Restaurants & F&B", desc: "Restaurants, cafes, cloud kitchens, bakeries and food establishments." },
@@ -59,12 +59,12 @@ const faqs = [
 export default function AMCServicesPage({ services = [] }) {
   useEffect(() => {
     const elements = document.querySelectorAll(
-      ".amc-services-page .amc-reveal"
+      `.${styles["amc-services-page"]} .${styles["amc-reveal"]}`
     );
 
     if (!("IntersectionObserver" in window)) {
       elements.forEach((element) =>
-        element.classList.add("amc-visible")
+        element.classList.add(styles["amc-visible"])
       );
       return;
     }
@@ -73,7 +73,7 @@ export default function AMCServicesPage({ services = [] }) {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("amc-visible");
+            entry.target.classList.add(styles["amc-visible"]);
             observer.unobserve(entry.target);
           }
         });
@@ -90,13 +90,13 @@ export default function AMCServicesPage({ services = [] }) {
   }, []);
 
   return (
-    <main className="amc-services-page">
+    <main className={styles["amc-services-page"]}>
 
       {/* HERO */}
-      <section className="amc-hero">
-        <div className="amc-hero-grid" />
+      <section className={styles["amc-hero"]}>
+        <div className={styles["amc-hero-grid"]} />
 
-        <div className="amc-hero-content amc-reveal amc-reveal--hero">
+        <div className={styles["amc-hero-content"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--hero"]}>
           <h1>
             Complete AMC Services
             <span> For Smarter Businesses.</span>
@@ -108,17 +108,17 @@ export default function AMCServicesPage({ services = [] }) {
             water tank cleaning and licensing assistance.
           </p>
 
-          <div className="amc-hero-actions">
-            <Link href="/quote-cart" className="amc-btn-primary">
+          <div className={styles["amc-hero-actions"]}>
+            <Link href="/quote-cart" className={styles["amc-btn-primary"]}>
               Get AMC Quote <span>↗</span>
             </Link>
 
-            <a href="#our-amc-services" className="amc-btn-outline">
+            <a href="#our-amc-services" className={styles["amc-btn-outline"]}>
               Explore Our Services <span>↓</span>
             </a>
           </div>
 
-          <div className="amc-hero-bottom">
+          <div className={styles["amc-hero-bottom"]}>
             <span>SAFETY</span>
             <i />
             <span>MAINTENANCE</span>
@@ -127,17 +127,17 @@ export default function AMCServicesPage({ services = [] }) {
           </div>
         </div>
 
-        <div className="amc-hero-visual amc-reveal amc-reveal--zoom">
-          <div className="amc-orbit orbit-one" />
-          <div className="amc-orbit orbit-two" />
+        <div className={styles["amc-hero-visual"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--zoom"]}>
+          <div className={styles["amc-orbit"] + " " + styles["orbit-one"]} />
+          <div className={styles["amc-orbit"] + " " + styles["orbit-two"]} />
 
-          <div className="amc-hero-center">
-            {/* <span className="amc-center-icon">LB</span> */}
+          <div className={styles["amc-hero-center"]}>
+            {/* <span className={styles["amc-center-icon"]}>LB</span> */}
             <strong>AMC</strong>
             <small>CARE FOR YOUR BUSINESS</small>
           </div>
 
-          <div className="amc-floating-card float-top">
+          <div className={styles["amc-floating-card"] + " " + styles["float-top"]}>
             <span>✳</span>
             <div>
               <strong>{services.length} Core Services</strong>
@@ -145,7 +145,7 @@ export default function AMCServicesPage({ services = [] }) {
             </div>
           </div>
 
-          <div className="amc-floating-card float-bottom">
+          <div className={styles["amc-floating-card"] + " " + styles["float-bottom"]}>
             <span>✓</span>
             <div>
               <strong>Planned Maintenance</strong>
@@ -156,18 +156,18 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* INTRODUCTION */}
-      <section className="amc-intro">
-        <div className="amc-section-label amc-reveal amc-reveal--fade">
+      <section className={styles["amc-intro"]}>
+        <div className={styles["amc-section-label"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--fade"]}>
           01 / ABOUT OUR AMC
         </div>
 
-        <div className="amc-intro-layout">
-          <h2 className="amc-reveal amc-reveal--left">
+        <div className={styles["amc-intro-layout"]}>
+          <h2 className={styles["amc-reveal"] + " " + styles["amc-reveal--left"]}>
             Your Business Deserves
             <span> Consistent Care.</span>
           </h2>
 
-          <div className="amc-intro-copy amc-reveal amc-reveal--right">
+          <div className={styles["amc-intro-copy"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--right"]}>
             <p>
               Managing multiple maintenance requirements should not
               distract you from running your business. Liaison Bank
@@ -183,7 +183,7 @@ export default function AMCServicesPage({ services = [] }) {
               coordination and help businesses maintain their facilities.
             </p>
 
-            <Link href="/about-us" className="amc-text-link">
+            <Link href="/about-us" className={styles["amc-text-link"]}>
               Discover Liaison Bank <span>↗</span>
             </Link>
           </div>
@@ -191,14 +191,14 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* SERVICES */}
-      <section className="amc-services-section" id="our-amc-services">
-        <div className="amc-section-label amc-reveal amc-reveal--fade">
+      <section className={styles["amc-services-section"]} id="our-amc-services">
+        <div className={styles["amc-section-label"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--fade"]}>
           02 / WHAT WE DO
         </div>
 
-        <div className="amc-section-heading amc-reveal amc-reveal--up">
+        <div className={styles["amc-section-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--up"]}>
           <div>
-            <span className="amc-orange-label">OUR EXPERTISE</span>
+            <span className={styles["amc-orange-label"]}>OUR EXPERTISE</span>
             <h2>
               Essential Services.
               <span> One Reliable Partner.</span>
@@ -212,31 +212,31 @@ export default function AMCServicesPage({ services = [] }) {
           </p>
         </div>
 
-        <div className="amc-service-list">
+        <div className={styles["amc-service-list"]}>
           {services.length === 0 && <p>No published AMC services are available.</p>}
           {services.map((service, index) => (
             <article
-              className="amc-service-row amc-reveal amc-reveal--service"
+              className={styles["amc-service-row"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--service"]}
               key={service.slug}
               style={{ "--delay": `${index * 100}ms` }}
             >
-              <span className="amc-service-number" aria-hidden="true">
+              <span className={styles["amc-service-number"]} aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
 
-              <div className="amc-service-icon">
+              <div className={styles["amc-service-icon"]}>
                 {service.icon && <img src={service.icon} alt="" loading="lazy" />}
               </div>
 
-              <div className="amc-service-copy">
-                <span className="amc-service-tag">{service.tag}</span>
+              <div className={styles["amc-service-copy"]}>
+                <span className={styles["amc-service-tag"]}>{service.tag}</span>
                 <h3>{service.title}</h3>
                 <p>{service.desc}</p>
               </div>
 
               <Link
                 href={`/services/${service.slug}`}
-                className="amc-service-link"
+                className={styles["amc-service-link"]}
                 aria-label={`Explore ${service.title}`}
               >
                 <span>Explore Service</span>
@@ -248,10 +248,10 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* INDUSTRIES */}
-      <section className="amc-industries">
-        <div className="amc-industries-heading amc-reveal amc-reveal--right">
+      <section className={styles["amc-industries"]}>
+        <div className={styles["amc-industries-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--right"]}>
           <div>
-            <div className="amc-section-label">
+            <div className={styles["amc-section-label"]}>
               03 / INDUSTRIES WE SERVE
             </div>
 
@@ -268,14 +268,14 @@ export default function AMCServicesPage({ services = [] }) {
           </p>
         </div>
 
-        <div className="amc-industry-grid">
+        <div className={styles["amc-industry-grid"]}>
           {industries.map((item, index) => (
             <div
-              className="amc-industry-card amc-reveal amc-reveal--flip"
+              className={styles["amc-industry-card"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--flip"]}
               key={item.title}
               style={{ "--delay": `${index * 120}ms` }}
             >
-              <span className="amc-industry-number">
+              <span className={styles["amc-industry-number"]}>
                 0{index + 1}
               </span>
               <h3>{item.title}</h3>
@@ -286,9 +286,9 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* WHY US */}
-      <section className="amc-why">
-        <div className="amc-why-heading amc-reveal amc-reveal--left">
-          <div className="amc-section-label">
+      <section className={styles["amc-why"]}>
+        <div className={styles["amc-why-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--left"]}>
+          <div className={styles["amc-section-label"]}>
             04 / WHY LIAISON BANK
           </div>
 
@@ -303,10 +303,10 @@ export default function AMCServicesPage({ services = [] }) {
           </p>
         </div>
 
-        <div className="amc-benefits-grid">
+        <div className={styles["amc-benefits-grid"]}>
           {benefits.map((item, index) => (
             <div
-              className="amc-benefit amc-reveal amc-reveal--blur"
+              className={styles["amc-benefit"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--blur"]}
               key={item[0]}
               style={{ "--delay": `${index * 110}ms` }}
             >
@@ -319,12 +319,12 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* PROCESS */}
-      <section className="amc-process">
-        <div className="amc-section-label amc-reveal amc-reveal--fade">
+      <section className={styles["amc-process"]}>
+        <div className={styles["amc-section-label"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--fade"]}>
           05 / HOW WE WORK
         </div>
 
-        <div className="amc-process-heading amc-reveal amc-reveal--up">
+        <div className={styles["amc-process-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--up"]}>
           <h2>
             A Clear Process.
             <span> Consistent Support.</span>
@@ -336,16 +336,16 @@ export default function AMCServicesPage({ services = [] }) {
           </p>
         </div>
 
-        <div className="amc-process-grid">
+        <div className={styles["amc-process-grid"]}>
           {process.map((step, index) => (
             <div
-              className="amc-process-step amc-reveal amc-reveal--process"
+              className={styles["amc-process-step"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--process"]}
               key={step.no}
               style={{ "--delay": `${index * 150}ms` }}
             >
-              <span className="amc-process-number">{step.no}</span>
+              <span className={styles["amc-process-number"]}>{step.no}</span>
 
-              <div className="amc-process-line">
+              <div className={styles["amc-process-line"]}>
                 <span />
               </div>
 
@@ -357,9 +357,9 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* FAQ */}
-      <section className="amc-faq">
-        <div className="amc-faq-heading amc-reveal amc-reveal--left">
-          <div className="amc-section-label">
+      <section className={styles["amc-faq"]}>
+        <div className={styles["amc-faq-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--left"]}>
+          <div className={styles["amc-section-label"]}>
             06 / COMMON QUESTIONS
           </div>
 
@@ -374,19 +374,19 @@ export default function AMCServicesPage({ services = [] }) {
           </p>
         </div>
 
-        <div className="amc-faq-list">
+        <div className={styles["amc-faq-list"]}>
           {faqs.map((faq, index) => (
             <details
-              className="amc-faq-item amc-reveal amc-reveal--faq"
+              className={styles["amc-faq-item"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--faq"]}
               key={faq.q}
               style={{ "--delay": `${index * 100}ms` }}
             >
               <summary>
-                <span className="amc-faq-index">
+                <span className={styles["amc-faq-index"]}>
                   0{index + 1}
                 </span>
                 <strong>{faq.q}</strong>
-                <span className="amc-faq-toggle">+</span>
+                <span className={styles["amc-faq-toggle"]}>+</span>
               </summary>
 
               <p>{faq.a}</p>
@@ -396,8 +396,8 @@ export default function AMCServicesPage({ services = [] }) {
       </section>
 
       {/* FINAL CTA */}
-      <section className="amc-final-cta">
-        <div className="amc-cta-content amc-reveal amc-reveal--clip">
+      <section className={styles["amc-final-cta"]}>
+        <div className={styles["amc-cta-content"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--clip"]}>
           <span>LET'S TAKE CARE OF YOUR BUSINESS</span>
 
           <h2>
@@ -411,12 +411,12 @@ export default function AMCServicesPage({ services = [] }) {
             and explore a suitable AMC service plan for your business.
           </p>
 
-          <Link href="/contact" className="amc-cta-button">
+          <Link href="/contact" className={styles["amc-cta-button"]}>
             Get Your AMC Quote <span>↗</span>
           </Link>
         </div>
 
-        <div className="amc-cta-watermark amc-reveal amc-reveal--zoom">
+        <div className={styles["amc-cta-watermark"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--zoom"]}>
           AMC
         </div>
       </section>
