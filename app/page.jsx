@@ -9,7 +9,9 @@ import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 import styles from "../app/quote-cart/cart.module.scss";
 import { useRouter } from "next/navigation";
 import { isUserLoggedIn } from "@/lib/auth";
-import AddItemsModal from "@/components/modals/AddItemsModal.jsx";
+import AddItemsModal from "@/components/modals/AddItemsModal";
+import LineAddModal from "@/components/modals/LineAddModal";
+import { monthsToDurationValue } from "@/lib/calculations";
 import { FlyToCartItem, useFlyToCart } from "@/lib/flyToCart";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -17,12 +19,11 @@ import {
   getCart,
   addToCart,
   appendToCartItem,
-  setSubItemQty,
   removeSubItem,
   removeFromCart,
 } from "@/lib/cart";
 
-const process = [
+const maintenanceProcess = [
   { number: "01", title: "Site Assessment", text: "We inspect your existing systems and understand your maintenance requirements." },
   { number: "02", title: "AMC Planning", text: "A maintenance plan is prepared based on equipment, usage and site requirements." },
   { number: "03", title: "Scheduled Maintenance", text: "Our team performs regular inspections, testing and preventive maintenance." },
@@ -40,7 +41,7 @@ const getServiceIcon = (title = "") => {
   if (/electr|audit/.test(t))            return iconByTitle("electrical");
   if (/pest/.test(t))                    return iconByTitle("pest");
   if (/water|tank/.test(t))              return iconByTitle("water");
-  return genericServiceIcon;
+  return coreDivisions[0]?.icon;
 };
 
 const benefits = [
@@ -102,20 +103,6 @@ const benefits = [
 
 const slugify = (str = "") =>
   String(str).toLowerCase().trim().replace(/\u00a0/g, " ").replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "");
-
-const inr = (n, currency = "INR") =>
-  `${currency} ${Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-const lineTotal = (it) => {
-  if (!it) return { total: 0, hasPayable: false };
-  let total = 0;
-  let hasPayable = false;
-  if (it.rate && it.rate > 0) { total += it.rate * (it.qty || 1); hasPayable = true; }
-  (it.subItems || []).forEach((s) => {
-    if (s.rate && s.rate > 0) { total += s.rate * (s.qty || 1); hasPayable = true; }
-  });
-  return { total, hasPayable };
-};
 
 const coreDivisions = [
   {
@@ -432,49 +419,92 @@ export default function Page() {
     return () => window.removeEventListener("amc-cart-updated", handler);
   }, []);
 
-  useEffect(() => {
-    const fetchAmcTypes = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        const res = await fetch("/api/frappe/get_amc_types", { method: "GET", headers: { "Content-Type": "application/json" } });
-        if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
-        const json = await res.json();
-        const raw = Array.isArray(json.data) ? json.data : Array.isArray(json.message) ? json.message : [];
+useEffect(() => {
+  const fetchAmcTypes = async () => {
+    try {
+      setLoading(true);
+      setError(null);
 
-        const mapped = raw.map((item) => {
-            if (typeof item === "string") return { title: item, description: "", images: [] };
-            return {
-              title: item?.name || item?.id || item?.title || "",
-              description: item?.description || item?.amc_type_description || item?.short_description || "",
-              images: Array.isArray(item?.images)
-                ? item.images
-                : item?.image
-                  ? [item.image]
-                  : [],
-            };
-          }).filter((s) => Boolean(s.title)).map((s, index) => {
-            const slug = slugify(s.title);
-            return {
-              id: slug, slug, href: `/amc/${slug}`,
-              number: String(index + 1).padStart(2, "0"),
-              title: s.title,
-              images: s.images,
-              description: s.description || `Annual maintenance contract covering ${s.title.toLowerCase()} with scheduled inspections, preventive servicing and priority support.`,
-              items: ["Scheduled inspections", "Preventive servicing", "Priority support"],
-            };
-          }).filter((s) => Boolean(s.slug));
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/services`
+      );
 
-        setAmcServices(mapped);
-      } catch (err) {
-        console.error("Failed to fetch AMC types:", err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
+      if (!res.ok) {
+        throw new Error(`Request failed: ${res.status}`);
       }
-    };
-    fetchAmcTypes();
-  }, []);
+
+      const json = await res.json();
+
+      console.log("Services API Response:", json);
+
+      const raw = [
+        json,
+        json?.data,
+        json?.message,
+        json?.data?.services,
+        json?.message?.services,
+      ].find(Array.isArray) || [];
+
+      const mapped = raw
+        .map((item, index) => {
+          const title =
+            typeof item === "string"
+              ? item
+              : item.amc_type ||
+                item.amcType ||
+                item.name ||
+                item.title ||
+                "";
+
+          const slug = item?.slug || slugify(title);
+
+          const image =
+            item?.serviceImage ||
+            item?.service_image ||
+            item?.image ||
+            "";
+
+          return {
+            id: slug,
+            slug,
+            href: `/amc/${slug}`,
+
+            number: String(index + 1).padStart(2, "0"),
+
+            title,
+
+            description:
+              item?.description ||
+              item?.amc_type_description ||
+              item?.short_description ||
+              `Annual maintenance contract covering ${title.toLowerCase()} with scheduled inspections, preventive servicing and priority support.`,
+
+            images: Array.isArray(item?.images)
+              ? item.images
+              : image
+                ? [image]
+                : [],
+
+            items: [
+              "Scheduled inspections",
+              "Preventive servicing",
+              "Priority support",
+            ],
+          };
+        })
+        .filter((service) => service.title && service.slug);
+
+      setAmcServices(mapped);
+    } catch (err) {
+      console.error("Failed to fetch AMC services:", err);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchAmcTypes();
+}, []);
 
   useEffect(() => {
     if (!addOpen && !lineAddOpen) return;
@@ -500,21 +530,64 @@ export default function Page() {
     return () => window.removeEventListener("keydown", onKey);
   }, [addOpen, lineAddOpen]);
 
-  const shouldFetch = (addOpen || lineAddOpen) && catalog.length === 0;
+  const [catalogRetry, setCatalogRetry] = useState(0);
+  const shouldFetchCatalog = (addOpen || lineAddOpen) && catalog.length === 0;
+
   useEffect(() => {
-    if (!shouldFetch) return;
+    if (!shouldFetchCatalog) return;
     let cancelled = false;
     setCatalogLoading(true);
     setCatalogError("");
-    fetch("/api/frappe/get_amc_items").then((r) => r.json()).then((data) => {
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/items`, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
         if (cancelled) return;
-        setCatalog(data?.message?.items || []);
-      }).catch((err) => {
-        console.error(err);
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid items API response: expected an array");
+        }
+        setCatalog(data.map((item) => ({
+          ...item,
+          item_code: item.itemCode,
+          item_name: item.itemName,
+          stock_uom: item.uom,
+          custom_unit: item.customUnit,
+          custom_visit: item.customVisit,
+          custom_type: item.customType,
+          sector_type: item.sectorType,
+          custom_is_view_website: item.customIsViewWebsite,
+          amc_type: item.amcType,
+          amc_type_name: item.amcTypeName,
+          amc_sub_type: item.amcSubType,
+          amc_sub_type_name: item.amcSubTypeName,
+          price_list: item.priceList,
+          rate: Number(item.rate) || 0,
+          custom_min_amount: Number(item.customMinAmount) || 0,
+          custom_certification_charge: Number(item.customCertificationCharge) || 0,
+          currency: item.currency,
+          price_uom: item.priceUom,
+          custom_max_visit: item.customMaxVisit,
+          custom_duration_months: item.customDurationMonths,
+          custom_discount_percentage: Number(item.customDiscountPercentage) || 0,
+          item_value_cost: item.itemValueCost || [],
+        })));
+      })
+      .catch((err) => {
+        console.error("[AMCPage] catalog fetch failed:", err);
         if (!cancelled) setCatalogError("Could not load items. Please retry.");
-      }).finally(() => { if (!cancelled) setCatalogLoading(false); });
-    return () => { cancelled = true; };
-  }, [shouldFetch]);
+      })
+      .finally(() => {
+        if (!cancelled) setCatalogLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldFetchCatalog, catalogRetry]);
 
   const catalogTypes = useMemo(() => {
     const map = new Map();
@@ -586,7 +659,16 @@ const flashToast = useCallback(
 
   const handleAddFromCatalog = useCallback(
     (item, sourceEl) => {
-      addToCart([{ ...item, qty: 1 }]);
+      const { custom_duration_months, ...rest } = item;
+      const rawMaxVisit = Number(item.custom_max_visit);
+      addToCart([{
+        ...rest,
+        visits: Number.isFinite(rawMaxVisit) && rawMaxVisit > 0 ? rawMaxVisit : 1,
+        units: Number(item.custom_unit) || 1,
+        selectedDuration: monthsToDurationValue(custom_duration_months),
+        _base_months: Number(custom_duration_months) || 1,
+        certification_selected: true,
+      }]);
       setCart(getCart());
       flashToast(`Added: ${item.item_name || item.item_code}`);
       maybeFly(item, sourceEl);
@@ -599,7 +681,7 @@ const flashToast = useCallback(
     if (typeof removeFromCart === "function") removeFromCart(item.item_code);
     else {
       const next = getCart().filter((c) => c.item_code !== item.item_code);
-      localStorage.setItem("amc-cart", JSON.stringify(next));
+      localStorage.setItem("amc_cart", JSON.stringify(next));
       window.dispatchEvent(new Event("amc-cart-updated"));
     }
     setCart(getCart());
@@ -612,7 +694,7 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
   const handleClearAllCart = useCallback(() => {
     const current = getCart();
     current.forEach((line) => { if (typeof removeFromCart === "function") removeFromCart(line.item_code); });
-    localStorage.setItem("amc-cart", JSON.stringify([]));
+    localStorage.setItem("amc_cart", JSON.stringify([]));
     window.dispatchEvent(new Event("amc-cart-updated"));
     setCart(getCart());
     flashToast("Cart cleared", "info");
@@ -625,7 +707,12 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
   const handleAddSubItem = useCallback(
     (item, sourceEl) => {
       if (!lineAddParent) return;
-      appendToCartItem(lineAddParent.item_code, { ...item, qty: 1 });
+      appendToCartItem(lineAddParent.item_code, {
+        ...item,
+        visits: Number(item.custom_max_visit) > 0 ? Number(item.custom_max_visit) : 1,
+        units: Number(item.custom_unit) || 1,
+        certification_selected: true,
+      });
       const next = getCart();
       setCart(next);
       const refreshed = next.find((c) => c.item_code === lineAddParent.item_code);
@@ -647,8 +734,7 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
 
   }, [lineAddParent]);
 
-  const retryCatalog = useCallback(() => { setCatalog([]); setCatalogError(""); }, []);
-  const lineAddParentTotal = lineAddParent ? lineTotal(lineAddParent).total : 0;
+  const retryCatalog = useCallback(() => { setCatalog([]); setCatalogError(""); setCatalogRetry((n) => n + 1); }, []);
 
   if (!mounted) return null;
 
@@ -962,7 +1048,7 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
               <p>A structured four-step process that keeps your systems reliable, compliant and running at peak performance.</p>
             </header>
             <ol className="amcProcess__grid">
-              {process.map((p) => (
+              {maintenanceProcess.map((p) => (
                 <li key={p.number} className="amcStep">
                   <span className="amcStep__num">{p.number}</span>
                   <h3>{p.title}</h3>
@@ -996,6 +1082,9 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
             styles={styles}
             search={search}
             setSearch={setSearch}
+            catalogTypes={catalogTypes}
+            activeTypes={activeTypes}
+            setActiveTypes={setActiveTypes}
             catalogLoading={catalogLoading}
             catalogError={catalogError}
             filteredCatalog={filteredCatalog}
@@ -1014,51 +1103,25 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
         )}
 
         {lineAddOpen && lineAddParent && (
-          <div className={styles.cartModal} role="dialog" aria-modal="true" onClick={() => setLineAddOpen(false)}>
-            <div className={`${styles.cartModal__panel} ${styles["cartModal__panel--wide"]}`} onClick={(e) => e.stopPropagation()}>
-              <button type="button" className={styles.cartModal__close} aria-label="Close" onClick={() => setLineAddOpen(false)}>×</button>
-              <div className={styles.cartModal__head}>
-                <span className={styles.cartModal__eyebrow}>ADD TO THIS CART LINE</span>
-                <h2>Adding to <span>{lineAddParent.item_name || lineAddParent.item_code}</span></h2>
-                <p>Selected items will appear as sub-items under this line. They share the same quote request.</p>
-              </div>
-              <div className={styles.lineAddParent}>
-                <div className={styles.lineAddParent__thumb}>{(lineAddParent.item_name || lineAddParent.item_code).slice(0, 2).toUpperCase()}</div>
-                <div className={styles.lineAddParent__info}>
-                  <strong>{lineAddParent.item_name || lineAddParent.item_code}</strong>
-                  <span>Qty {lineAddParent.qty || 1} · {lineAddParent.uom || "Nos"}{(lineAddParent.subItems || []).length > 0 && ` · ${lineAddParent.subItems.length} add-on${lineAddParent.subItems.length > 1 ? "s" : ""}`}</span>
-                </div>
-                <div className={styles.lineAddParent__priceWrap}>
-                  <span>Running total</span>
-                  <strong>{lineTotal(lineAddParent).hasPayable ? inr(lineAddParentTotal, lineAddParent.currency) : "On request"}</strong>
-                </div>
-              </div>
-
-              {/* line-add version of CatalogBody needs the same signature */}
-              <CatalogBodyWrapper
-                styles={styles}
-                search={search}
-                setSearch={setSearch}
-                catalogLoading={catalogLoading}
-                catalogError={catalogError}
-                filteredCatalog={filteredCatalog}
-                onAdd={handleAddSubItem}
-                onRemove={handleRemoveSubItem}
-                isAdded={(code) => isSubInParent(lineAddParent.item_code, code)}
-                retry={retryCatalog}
-                addLabel={(added) => (added ? "Add again" : "Add")}
-                selectedLines={lineAddParent.subItems || []}
-                sectors={["Commercial", "Residential", "Industrial"]}
-                activeSector={activeSector}
-                setActiveSector={setActiveSector}
-                allItems={catalog}
-              />
-
-              <div className={styles.cartModal__actions}>
-                <button type="button" className={`${styles.btn} ${styles["btn--primary"]}`} onClick={() => setLineAddOpen(false)}>Done</button>
-              </div>
-            </div>
-          </div>
+          <LineAddModal
+            styles={styles}
+            parent={lineAddParent}
+            search={search}
+            setSearch={setSearch}
+            catalogTypes={catalogTypes}
+            activeTypes={activeTypes}
+            setActiveTypes={setActiveTypes}
+            catalogLoading={catalogLoading}
+            catalogError={catalogError}
+            filteredCatalog={filteredCatalog}
+            onAdd={handleAddSubItem}
+            onRemove={handleRemoveSubItem}
+            isAdded={(code) =>
+              isSubInParent(lineAddParent.item_code, code)
+            }
+            retry={retryCatalog}
+            onClose={() => setLineAddOpen(false)}
+          />
         )}
 
         {/* ── flying clones overlay ── */}
@@ -1116,11 +1179,4 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
       </main>
     </>
   );
-}
-
-/* ── Local re-export so the line-add modal can reuse CatalogBody
-       without importing it twice at the top ── */
-import CatalogBody from "@/components/CatalogBody";
-function CatalogBodyWrapper(props) {
-  return <CatalogBody {...props} />;
 }

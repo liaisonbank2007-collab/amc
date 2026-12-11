@@ -38,7 +38,7 @@ import AddItemsModal from "../../components/modals/AddItemsModal";
 import LineAddModal from "../../components/modals/LineAddModal";
 import QuoteModal from "../../components/modals/QuoteModal";
 
-const API_URL = "/api/frappe/get_amc_items";
+const API_URL = `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/items`;
 const QUOTE_API = "/api/method/create_amc_quotation";
 const SALES_ORDER_API = "/api/method/create_sales_order_from_quotation";
 const RAZORPAY_CHECKOUT_API = "/api/method/get_razorpay_checkout_details";
@@ -406,11 +406,44 @@ const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
     let cancelled = false;
     setCatalogLoading(true);
     setCatalogError("");
-    fetch(API_URL)
-      .then((r) => r.json())
+    fetch(API_URL, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
         if (cancelled) return;
-        setCatalog(data?.message?.items || []);
+        if (!Array.isArray(data)) {
+          throw new Error("Invalid items API response: expected an array");
+        }
+        setCatalog(data.map((item) => ({
+          ...item,
+          item_code: item.itemCode,
+          item_name: item.itemName,
+          stock_uom: item.uom,
+          custom_unit: item.customUnit,
+          custom_visit: item.customVisit,
+          custom_type: item.customType,
+          sector_type: item.sectorType,
+          custom_is_view_website: item.customIsViewWebsite,
+          amc_type: item.amcType,
+          amc_type_name: item.amcTypeName,
+          amc_sub_type: item.amcSubType,
+          amc_sub_type_name: item.amcSubTypeName,
+          price_list: item.priceList,
+          rate: Number(item.rate) || 0,
+          custom_min_amount: Number(item.customMinAmount) || 0,
+          custom_certification_charge: Number(item.customCertificationCharge) || 0,
+          currency: item.currency,
+          price_uom: item.priceUom,
+          custom_max_visit: item.customMaxVisit,
+          custom_duration_months: item.customDurationMonths,
+          custom_discount_percentage: Number(item.customDiscountPercentage) || 0,
+          item_value_cost: item.itemValueCost || [],
+        })));
       })
       .catch((err) => {
         console.error("[QuoteCartPage] catalog fetch failed:", err);
