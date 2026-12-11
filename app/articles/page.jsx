@@ -1,10 +1,125 @@
 
-"use client";
+import ArticlesClient from "./ArticlesClient";
 
-import Link from "next/link";
-import Image from "next/image";
-import { useMemo, useState } from "react";
-import "./articles.scss";
+// ==========================================
+// PAGE SEO CONFIGURATION
+// ==========================================
+
+const siteUrl = "https://amc.liaisonbank.com";
+
+const pageUrl = `${siteUrl}/articles`;
+
+const siteName = "Liaison Bank AMC";
+
+const seoTitle =
+  "AMC Articles, Maintenance Guides & Safety Insights";
+
+const seoDescription =
+  "Explore expert AMC articles, maintenance guides and safety insights on fire safety, electrical audits, pest control, water tank cleaning and facility maintenance in Mumbai, Navi Mumbai and India.";
+
+const ogImage = `${siteUrl}/images/amc-og-image.png`;
+
+// ==========================================
+// PAGE METADATA
+// ==========================================
+
+export const metadata = {
+  title: seoTitle,
+
+  description: seoDescription,
+
+  keywords: [
+    "Liaison Bank AMC",
+    "AMC Articles",
+    "Annual Maintenance Contract Articles",
+    "AMC Maintenance Guides",
+    "Facility Maintenance Articles",
+    "Building Maintenance Tips",
+    "Commercial Maintenance Services",
+    "Preventive Maintenance Guide",
+    "Industrial Maintenance Articles",
+    "Business Maintenance Tips",
+    "Fire Safety Articles",
+    "Fire Extinguisher Maintenance",
+    "Fire Extinguisher Refilling Guide",
+    "Electrical Audit Articles",
+    "Electrical Safety Guidelines",
+    "Pest Control Articles",
+    "Commercial Kitchen Pest Control",
+    "Restaurant Pest Control",
+    "Water Tank Cleaning Guide",
+    "Commercial Water Tank Cleaning",
+    "Restaurant AMC Services",
+    "Restaurant Maintenance Guide",
+    "Commercial Building Maintenance",
+    "Facility Management Insights",
+    "Maintenance Safety Guidelines",
+    "AMC Services Mumbai",
+    "AMC Services Navi Mumbai",
+    "AMC Services Maharashtra",
+    "AMC Services India",
+    "Annual Maintenance Contract India",
+  ],
+
+  authors: [
+    {
+      name: siteName,
+      url: siteUrl,
+    },
+  ],
+
+  creator: siteName,
+
+  publisher: siteName,
+
+  category: "Annual Maintenance and Facility Management",
+
+  alternates: {
+    canonical: pageUrl,
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+
+  openGraph: {
+    title: `${seoTitle} | ${siteName}`,
+    description: seoDescription,
+    url: pageUrl,
+    siteName: siteName,
+    locale: "en_IN",
+    type: "website",
+
+    images: [
+      {
+        url: ogImage,
+        width: 1200,
+        height: 630,
+        alt: "Liaison Bank AMC Articles and Maintenance Insights",
+      },
+    ],
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: `${seoTitle} | ${siteName}`,
+    description: seoDescription,
+    images: [ogImage],
+  },
+};
+
+// ==========================================
+// ARTICLES STRUCTURED DATA
+// ==========================================
 
 const articles = [
   {
@@ -49,134 +164,141 @@ const articles = [
   },
 ];
 
-export default function AMCArticlesPage() {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
+// ==========================================
+// JSON-LD SCHEMA
+// ==========================================
 
-  const categories = [
-    "All",
-    ...new Set(articles.map((item) => item.category)),
-  ];
+const jsonLd = {
+  "@context": "https://schema.org",
 
-  const filteredArticles = useMemo(() => {
-    return articles.filter((article) => {
-      const matchesSearch =
-        article.title.toLowerCase().includes(search.toLowerCase()) ||
-        article.description.toLowerCase().includes(search.toLowerCase());
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: seoTitle,
+      description: seoDescription,
+      inLanguage: "en-IN",
 
-      const matchesCategory =
-        category === "All" || article.category === category;
+      isPartOf: {
+        "@id": `${siteUrl}/#website`,
+      },
 
-      return matchesSearch && matchesCategory;
-    });
-  }, [search, category]);
+      publisher: {
+        "@id": `${siteUrl}/#organization`,
+      },
 
+      breadcrumb: {
+        "@id": `${pageUrl}#breadcrumb`,
+      },
+
+      mainEntity: {
+        "@id": `${pageUrl}#article-list`,
+      },
+
+      about: [
+        {
+          "@type": "Thing",
+          name: "Annual Maintenance Contracts",
+        },
+        {
+          "@type": "Thing",
+          name: "Fire Safety",
+        },
+        {
+          "@type": "Thing",
+          name: "Electrical Audits",
+        },
+        {
+          "@type": "Thing",
+          name: "Pest Control",
+        },
+        {
+          "@type": "Thing",
+          name: "Water Tank Cleaning",
+        },
+        {
+          "@type": "Thing",
+          name: "Facility Maintenance",
+        },
+      ],
+    },
+
+    // ======================================
+    // BREADCRUMB SCHEMA
+    // ======================================
+
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: siteUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Articles",
+          item: pageUrl,
+        },
+      ],
+    },
+
+    // ======================================
+    // ARTICLE LIST SCHEMA
+    // ======================================
+
+    {
+      "@type": "ItemList",
+      "@id": `${pageUrl}#article-list`,
+      name: "AMC Articles and Maintenance Guides",
+      numberOfItems: articles.length,
+
+      itemListElement: articles.map((article, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+
+        item: {
+          "@type": "Article",
+          "@id": `${pageUrl}/${article.slug}#article`,
+          url: `${pageUrl}/${article.slug}`,
+          headline: article.title,
+          description: article.description,
+          image: `${siteUrl}${article.image}`,
+          articleSection: article.category,
+          inLanguage: "en-IN",
+
+          publisher: {
+            "@id": `${siteUrl}/#organization`,
+          },
+        },
+      })),
+    },
+  ],
+};
+
+// ==========================================
+// ARTICLES PAGE
+// ==========================================
+
+export default function ArticlesPage() {
   return (
-    <main className="amcArticles">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(
+            /</g,
+            "\\u003c"
+          ),
+        }}
+      />
 
-      <section className="articlesHero">
-        <div className="articlesHeroContent">
-          <span className="heroLabel">LIAISON BANK / AMC INSIGHTS</span>
-
-          <h1>
-            Insights & <span>Articles</span>
-          </h1>
-
-          <p>
-            Expert guidance, practical knowledge and maintenance
-            insights to help businesses operate safely and efficiently.
-          </p>
-        </div>
-      </section>
-
-      <section className="articlesSection">
-
-        <div className="articlesHeading">
-          <div>
-            <span className="sectionLabel">KNOWLEDGE CENTRE</span>
-            <h2>Explore Our Latest Articles</h2>
-            <p>
-              Explore useful insights about AMC, fire safety,
-              electrical audits and business maintenance.
-            </p>
-          </div>
-
-          {/* <span className="articleCount">
-            {filteredArticles.length} Articles
-          </span> */}
-        </div>
-
-        <div className="articleFilters">
-          <div className="articleSearch">
-            <i className="bi bi-search" />
-            <input
-              type="text"
-              placeholder="Search articles..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="articlesGrid">
-          {filteredArticles.map((article) => (
-            <article className="articleCard" key={article.slug}>
-              <Link
-                href={`/articles/${article.slug}`}
-                className="articleImage"
-              >
-                <Image
-                  src={article.image}
-                  alt={article.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <span className="articleCategory">
-                  {article.category}
-                </span>
-              </Link>
-
-              <div className="articleContent">
-                <h3>
-                  <Link href={`/articles/${article.slug}`}>
-                    {article.title}
-                  </Link>
-                </h3>
-
-                <p>{article.description}</p>
-
-                <Link
-                  href={`/articles/${article.slug}`}
-                  className="readArticle"
-                >
-                  Read Full Article
-                  <i className="bi bi-arrow-up-right" />
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {filteredArticles.length === 0 && (
-          <div className="noArticles">
-            <i className="bi bi-journal-x" />
-            <h3>No Articles Found</h3>
-            <p>Try searching with a different keyword.</p>
-          </div>
-        )}
-
-      </section>
-    </main>
+      <ArticlesClient />
+    </>
   );
 }
