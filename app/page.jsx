@@ -467,7 +467,7 @@ useEffect(() => {
           return {
             id: slug,
             slug,
-            href: `/amc/${slug}`,
+            href: `/services/${slug}`,
 
             number: String(index + 1).padStart(2, "0"),
 
@@ -783,7 +783,7 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
             <a href="#services" className="amcNav__link amcNav__link--static">All Services</a>
             <div className="amcNav__viewport">
               <div className="amcNav__track">
-                {[...amcServices, ...amcServices].map((s, i) => (<a key={`${s.id}-${i}`} href={`#${s.id}`} className="amcNav__link" title={s.title}>{s.title}</a>))}
+                {[...amcServices, ...amcServices].map((s, i) => (<Link key={`${s.id}-${i}`} href={s.href} className="amcNav__link" title={s.title}>{s.title}</Link>))}
               </div>
             </div>
             <a href="#process" className="amcNav__link amcNav__link--end amcNav__link--static">Process</a>

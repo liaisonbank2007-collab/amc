@@ -8,15 +8,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { isUserLoggedIn } from "@/lib/auth";
 import "./Navbar.scss";
 
-const services = [
-  { slug: "fire-extinguisher-refilling", icon: "/images/FireExtinguisherandFlameShieldIcon.png", name: "Fire Extinguisher Refilling", desc: "Maintenance and refilling services for commercial fire extinguishers." },
-  { slug: "fire-safety-audit",           icon: "/images/GovernmentCertifiedAuthorityicon.png", name: "Fire Safety Audit", desc: "Fire safety inspection, audit and maintenance-related support." },
-  { slug: "electrical-audit",            icon: "/images/HandheldMultimeterwithLightningProbe.png", name: "Electrical Audit", desc: "Electrical inspection and audit-related maintenance services." },
-  { slug: "png-infrastructure-audit",    icon: "/images/OrangeHandledPipelineValveIcon.png", name: "PNG Infrastructure Audit", desc: "Gas pipeline inspection and infrastructure maintenance support." },
-  { slug: "pest-control",                icon: "/images/OrangeShieldBugEmblem.png", name: "Pest Control", desc: "Preventive pest management for commercial establishments." },
-  { slug: "water-tank-cleaning",         icon: "/images/WaterDropandTestTubeIcon.png", name: "Water Tank Cleaning", desc: "Scheduled cleaning and maintenance of water storage tanks." },
-  { slug: "license-renewal-assistance",  icon: "/images/CharcoalChecklistDocumentIcon.png", name: "License Renewal Assistance", desc: "Support for license renewal and related maintenance requirements." },
-];
+
 
 /* External links must NOT use next/link */
 function SmartLink({ href, external, children, className, onClick, ...rest }) {
@@ -60,6 +52,43 @@ export default function AMCNavbar() {
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [services, setServices] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const fetchServices = async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_BACKEND_URL}/services`,
+          { signal: controller.signal }
+        );
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const json = await response.json();
+        const raw = [json, json?.data, json?.message,
+          json?.data?.services, json?.message?.services].find(Array.isArray) || [];
+        const mapped = raw.map((item) => {
+          const name = typeof item === "string" ? item :
+            item.amc_type || item.amcType || item.name || item.title || "";
+          const slug = item?.slug || String(name).toLowerCase().trim()
+            .replace(/\u00a0/g, " ").replace(/\s+/g, "-")
+            .replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-")
+            .replace(/^-|-$/g, "");
+          return {
+            name, slug,
+            href: `/services/${slug}`,
+            desc: item?.description || item?.amc_type_description ||
+              item?.short_description || `Annual maintenance contract covering ${name.toLowerCase()}.`,
+          };
+        }).filter((service) => service.name && service.slug);
+        if (!controller.signal.aborted) setServices(mapped);
+      } catch (error) {
+        if (!controller.signal.aborted) console.error("Failed to fetch navbar services:", error);
+      }
+    };
+    fetchServices();
+    return () => controller.abort();
+  }, []);
+
 
   const lastScrollY = useRef(0);
   const closeTimer = useRef(null);
@@ -258,7 +287,7 @@ export default function AMCNavbar() {
             {services.map((s) => (
               <SmartLink
                 key={s.slug}
-                href={`/services/${s.slug}`}
+                href={s.href}
                 onClick={closeAll}
               >
                 {s.name}
@@ -363,7 +392,6 @@ export default function AMCNavbar() {
                     </p>
                     <SmartLink
                       href="/services"
-                      external
                       className="an__megaCta"
                       onClick={closeAll}
                     >
@@ -375,7 +403,7 @@ export default function AMCNavbar() {
                     {services.map((s, i) => (
                       <SmartLink
                         key={s.slug}
-                        href={`/services/${s.slug}`}
+                        href={s.href}
                         className="an__megaItem"
                         onClick={closeAll}
                       >
