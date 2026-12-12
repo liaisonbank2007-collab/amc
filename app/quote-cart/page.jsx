@@ -94,71 +94,81 @@ function parseFrappeError(raw, status) {
 
 async function createSalesOrderFromQuotation(quotationId) {
   if (!quotationId) {
-    return { ok: false, error: "Quotation ID is missing." };
+    return {
+      ok: false,
+      error: "Quotation ID is missing.",
+    };
   }
 
   try {
     const res = await fetch(SALES_ORDER_API, {
       method: "POST",
+
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
+
       body: JSON.stringify({
         quotation: quotationId,
         share_key: DEFAULT_SHARE_KEY,
       }),
+
+      cache: "no-store",
     });
 
-    const ct = res.headers.get("content-type") || "";
     const raw = await res.text();
 
-    if (!ct.includes("application/json")) {
-      console.error(
-        "[QuoteCartPage] Sales Order: non-JSON response (likely 404 route).\n" +
-          `status=${res.status} content-type=${ct}\n` +
-          `body=${raw.slice(0, 300)}`
-      );
+    if (!res.ok) {
       return {
         ok: false,
-        error: `Sales Order endpoint returned ${res.status} (non-JSON).`,
+        error: parseFrappeError(raw, res.status),
       };
     }
 
-    let data = {};
-    try {
-      data = raw ? JSON.parse(raw) : {};
-    } catch {
-      return { ok: false, error: "Sales Order response was not valid JSON." };
-    }
+    let data;
 
-    if (!res.ok) {
-      return { ok: false, error: parseFrappeError(raw, res.status) };
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return {
+        ok: false,
+        error: "Invalid Sales Order API response.",
+      };
     }
 
     const msg = data?.message || {};
 
-    const soName = msg.sales_order || msg.name || data?.name || null;
-    const paymentUrl = msg.payment_url || null;
-    const paymentToken = msg.payment_token || null;
-    const paymentRequest = msg.payment_request || null;
-    const paymentStatus = msg.payment_status || null;
-    const grandTotal = msg.grand_total || null;
-    const currency = msg.currency || "INR";
+    const soName =
+      msg.sales_order ||
+      msg.name ||
+      msg.data?.name ||
+      data?.name ||
+      null;
+
+    if (!soName) {
+      return {
+        ok: false,
+        error: "Sales Order ID was not returned.",
+      };
+    }
 
     return {
       ok: true,
       name: soName,
-      paymentUrl,
-      paymentToken,
-      paymentRequest,
-      paymentStatus,
-      grandTotal,
-      currency,
+      paymentUrl: msg.payment_url || null,
+      paymentToken: msg.payment_token || null,
+      paymentRequest: msg.payment_request || null,
+      paymentStatus: msg.payment_status || "Pending",
+      grandTotal: msg.grand_total ?? null,
+      currency: msg.currency || "INR",
       raw: data,
     };
   } catch (err) {
-    return { ok: false, error: String(err?.message || err) };
+    return {
+      ok: false,
+      error: String(err?.message || err),
+    };
   }
 }
 
