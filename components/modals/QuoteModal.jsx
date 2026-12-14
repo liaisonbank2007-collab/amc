@@ -69,7 +69,20 @@ function LocalityLookup({ onSelect, disabled }) {
     const timer = setTimeout(async () => {
       setStatus("Searching postal areas…");
       try {
-        const response = await fetch(`/api/postal-locality?q=${encodeURIComponent(term)}`, { signal: controller.signal });
+        const apiBase = (process.env.NEXT_PUBLIC_BACKEND_URL || "")
+          .trim().replace(/\/+$/, "");
+        if (!apiBase) throw new Error("Backend API URL is not configured");
+        const apiUrl = `${apiBase}/postal-locality?q=${encodeURIComponent(term)}`;
+        const response = await fetch(apiUrl, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+          throw new Error(`Incorrect API endpoint (${response.status}). Expected JSON`);
+        }
         const data = await response.json();
         if (!response.ok || data?.success === false) {
           throw new Error(data?.message || `Lookup failed (${response.status})`);
