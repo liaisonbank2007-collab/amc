@@ -54,6 +54,70 @@ async function fetchPincodeDetails(pincode) {
   }
 }
 
+// Search postal offices by locality, without sending the full street address.
+function LocalityLookup({ onSelect, disabled }) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [status, setStatus] = useState("");
+  const selected = useRef("");
+  useEffect(() => {
+    const term = query.trim();
+    setResults([]);
+    setStatus("");
+    if (disabled || term.length < 3 || selected.current === term) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setStatus("Searching postal areas…");
+      try {
+        const response = await fetch(`/api/postal-locality?q=${encodeURIComponent(term)}`, { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok || data?.success === false) {
+          throw new Error(data?.message || `Lookup failed (${response.status})`);
+        }
+        const rows = (Array.isArray(data) ? data : Array.isArray(data?.results) ? data.results : []).map((row) => ({
+          ...row,
+          pin: String(row.pin || row.pincode || ""),
+        }));
+        if (controller.signal.aborted) return;
+        setResults(rows);
+        setStatus(rows.length ? "Select your exact postal area" : "No matching postal area. Enter PIN manually.");
+      } catch (error) {
+        if (!controller.signal.aborted) setStatus(`${error.message || "Lookup unavailable"}. Enter PIN manually.`);
+      }
+    }, 450);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query, disabled]);
+  const choose = (row) => {
+    selected.current = row.name;
+    setQuery(row.name);
+    setResults([]);
+    setStatus("");
+    onSelect(row);
+  };
+  return (
+    <div style={{ gridColumn: "1 / -1" }}>
+      <label>
+        <span>Search Area / Locality</span>
+        <input type="search" value={query} disabled={disabled}
+          placeholder="e.g. Khar, Bandra West, Airoli"
+          autoComplete="off" onChange={(e) => { selected.current = ""; setQuery(e.target.value); }} />
+      </label>
+      <small role="status">{status}</small>
+      <small style={{ display: "block" }}>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
+      {results.length > 0 && !disabled && (
+        <div style={{ maxHeight: 200, overflowY: "auto", border: "1px solid #ddd", borderRadius: 8 }}>
+          {results.map((row) => (
+            <button type="button" key={`${row.name}-${row.pin}-${row.city}`}
+              onClick={() => choose(row)} style={{ display: "block", width: "100%", padding: 10, textAlign: "left", background: "white", color: "#222", border: 0, borderBottom: "1px solid #eee", cursor: "pointer" }}>
+              {row.name} — {row.pin || "PIN unavailable"}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ *
  * Number to Words (Indian System)
  * ------------------------------------------------------------------ */
@@ -192,7 +256,9 @@ useEffect(() => {
   if (isViewMode) return;
   if (!onChange) return;
 
+  let cancelled = false;
   const run = async (which, pincode, prefix) => {
+    if (which === "shipping" && shippingLocked) return;
     const pin = String(pincode || "").trim();
 
     // Reset if not a valid 6-digit pin
@@ -208,6 +274,7 @@ useEffect(() => {
     setPinLookup((s) => ({ ...s, [which]: { loading: true, error: "" } }));
 
     const result = await fetchPincodeDetails(pin);
+    if (cancelled || lastPinRef.current[which] === pin) return;
 
     if (!result.ok) {
       setPinLookup((s) => ({
@@ -262,9 +329,9 @@ if (!manual.state && result.state) {
     run("shipping", form.shipping_pincode, "shipping_");
   }, 500); // debounce
 
-  return () => window.clearTimeout(t);
+  return () => { cancelled = true; window.clearTimeout(t); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [form.pincode, form.shipping_pincode, isViewMode]);
+}, [form.pincode, form.shipping_pincode, isViewMode, shippingLocked]);
 
   /* ------------------------------------------------------------------ *
    * 1. Focus management + body scroll lock
@@ -495,6 +562,17 @@ if (!manual.state && result.state) {
   },
   [guardViewMode, onChange]
 );
+
+  const applyLocality = (which, row) => {
+    if (isViewMode || (which === "shipping" && shippingLocked)) return;
+    const prefix = which === "shipping" ? "shipping_" : "";
+    lastPinRef.current[which] = row.pin;
+    manualCityStateRef.current[which] = { city: false, state: false };
+    for (const [field, value] of Object.entries({ pincode: row.pin, city: row.city, state: row.state })) {
+      onChange?.({ target: { name: `${prefix}${field}`, value } });
+    }
+    setPinLookup((old) => ({ ...old, [which]: { loading: false, error: "" } }));
+  };
 
   const handleSameAsSiteToggle = useCallback(
     (e) => {
@@ -965,6 +1043,8 @@ if (!manual.state && result.state) {
     />
   </label>
 
+  <LocalityLookup onSelect={(row) => applyLocality("billing", row)} disabled={isViewMode} />
+
   {/* Pincode FIRST — triggers auto-fetch of City & State */}
   <label>
     <span>
@@ -981,7 +1061,7 @@ if (!manual.state && result.state) {
       placeholder="400069"
       inputMode="numeric"
       autoComplete="postal-code"
-      pattern="[0-9]{4,10}"
+      pattern="[1-9][0-9]{5}"
       maxLength={6}
       required
       suppressHydrationWarning
@@ -1082,6 +1162,8 @@ if (!manual.state && result.state) {
     />
   </label>
 
+  <LocalityLookup onSelect={(row) => applyLocality("shipping", row)} disabled={shippingLocked || isViewMode} />
+
   {/* Pincode FIRST — triggers auto-fetch of City & State */}
   <label>
     <span>
@@ -1098,7 +1180,7 @@ if (!manual.state && result.state) {
       placeholder="400069"
       inputMode="numeric"
       autoComplete="shipping postal-code"
-      pattern="[0-9]{4,10}"
+      pattern="[1-9][0-9]{5}"
       maxLength={6}
       required
       disabled={shippingLocked}
