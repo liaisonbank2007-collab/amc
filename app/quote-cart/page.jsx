@@ -39,8 +39,9 @@ import LineAddModal from "../../components/modals/LineAddModal";
 import QuoteModal from "../../components/modals/QuoteModal";
 
 const API_URL = `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/items`;
-const QUOTE_API = "/api/method/create_amc_quotation";
-const SALES_ORDER_API = "/api/method/create_sales_order_from_quotation";
+const QUOTE_API = `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/amc/quotation`;
+const SALES_ORDER_API =
+  `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/amc/sales-order-payment-request`;
 const RAZORPAY_CHECKOUT_API = "/api/method/get_razorpay_checkout_details";
 const DEFAULT_SHARE_KEY = "592d628310f9ca4:669d8384d3f1ef5";
 const CART_STORAGE_KEY = "amc_cart";
@@ -92,66 +93,76 @@ function parseFrappeError(raw, status) {
   return detail;
 }
 
+
 async function createSalesOrderFromQuotation(quotationId) {
+  console.log("========== SALES ORDER START ==========");
+  console.log("Quotation ID:", quotationId);
+  console.log("Sales Order API URL:", SALES_ORDER_API);
+
   if (!quotationId) {
-    return {
-      ok: false,
-      error: "Quotation ID is missing.",
-    };
+    console.error("Quotation ID is missing");
+    return { ok: false, error: "Quotation ID is missing." };
   }
 
   try {
+    const payload = {
+      quotation: quotationId,
+      share_key: DEFAULT_SHARE_KEY,
+    };
+
+    console.log("Sales Order Payload:", payload);
+
     const res = await fetch(SALES_ORDER_API, {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-
-      body: JSON.stringify({
-        quotation: quotationId,
-        share_key: DEFAULT_SHARE_KEY,
-      }),
-
+      body: JSON.stringify(payload),
       cache: "no-store",
     });
 
     const raw = await res.text();
 
-    if (!res.ok) {
-      return {
-        ok: false,
-        error: parseFrappeError(raw, res.status),
-      };
-    }
+    console.log("Sales Order HTTP Status:", res.status);
+    console.log("Sales Order Raw Response:", raw);
 
     let data;
-
     try {
       data = JSON.parse(raw);
     } catch {
       return {
         ok: false,
-        error: "Invalid Sales Order API response.",
+        error: `Invalid response from Sales Order API: ${raw}`,
       };
     }
 
-    const msg = data?.message || {};
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.message || data.error || raw,
+      };
+    }
+
+    const msg = data.message || data;
 
     const soName =
       msg.sales_order ||
       msg.name ||
       msg.data?.name ||
-      data?.name ||
+      data.name ||
       null;
 
     if (!soName) {
       return {
         ok: false,
-        error: "Sales Order ID was not returned.",
+        error: "API responded, but Sales Order ID was not returned.",
+        raw: data,
       };
     }
+
+    console.log("Sales Order Created:", soName);
+    console.log("========== SALES ORDER SUCCESS ==========");
 
     return {
       ok: true,
@@ -159,18 +170,18 @@ async function createSalesOrderFromQuotation(quotationId) {
       paymentUrl: msg.payment_url || null,
       paymentToken: msg.payment_token || null,
       paymentRequest: msg.payment_request || null,
-      paymentStatus: msg.payment_status || "Pending",
-      grandTotal: msg.grand_total ?? null,
-      currency: msg.currency || "INR",
       raw: data,
     };
-  } catch (err) {
+  } catch (error) {
+    console.error("Sales Order Fetch Error:", error);
+
     return {
       ok: false,
-      error: String(err?.message || err),
+      error: error.message || String(error),
     };
   }
 }
+
 
 // ---------- Razorpay helpers ----------
 
@@ -324,7 +335,7 @@ export default function QuoteCartPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [authed, setAuthed] = useState(false);
   const [bankPaymentOpen, setBankPaymentOpen] = useState(false);
-const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
+  const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
 
   useEffect(() => {
     if (isUserLoggedIn()) {
@@ -1042,13 +1053,13 @@ const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
 
 
 
-// =========================Bank transfer flow (new)=========================
-    const handleSubmit = useCallback(
+  // =========================Bank transfer flow (new)=========================
+  const handleSubmit = useCallback(
     async (e) => {
       e.preventDefault();
       if (!activeQuoteItems.length) return;
 
-   
+
 
       setSubmitting(true);
       try {
@@ -1136,41 +1147,41 @@ const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
           shareKey: msg.share_key,
         };
 
-  // Create Sales Order from quotation
-const soResult = await createSalesOrderFromQuotation(quotationId);
+        // Create Sales Order from quotation
+        const soResult = await createSalesOrderFromQuotation(quotationId);
 
-if (!soResult.ok) {
-  console.error(
-    "[QuoteCartPage] Sales Order creation failed:",
-    soResult.error
-  );
+        if (!soResult.ok) {
+          console.error(
+            "[QuoteCartPage] Sales Order creation failed:",
+            soResult.error
+          );
 
-  quoteInfo.paymentStatus = "Pending";
-} else {
-  quoteInfo.salesOrder = soResult.name;
-  quoteInfo.paymentRequest = soResult.paymentRequest;
-  quoteInfo.paymentToken = soResult.paymentToken;
-  quoteInfo.paymentStatus = "Pending";
-}
+          quoteInfo.paymentStatus = "Pending";
+        } else {
+          quoteInfo.salesOrder = soResult.name;
+          quoteInfo.paymentRequest = soResult.paymentRequest;
+          quoteInfo.paymentToken = soResult.paymentToken;
+          quoteInfo.paymentStatus = "Pending";
+        }
 
-// DO NOT OPEN RAZORPAY
-// Show Bank Account Payment Modal instead
+        // DO NOT OPEN RAZORPAY
+        // Show Bank Account Payment Modal instead
 
-setBankPaymentDetails({
-  number: quotationId,
-  salesOrder: soResult.ok ? soResult.name : null,
-  grandTotal: msg.grand_total,
-  currency: msg.currency || "INR",
-  customerName: form.name.trim(),
-  companyName: form.company_name.trim(),
-  mobile: form.phone.trim(),
-  email: form.email.trim(),
-  duration: msg.duration || form.duration,
-  pdfUrl,
-  paymentStatus: "Pending",
-});
+        setBankPaymentDetails({
+          number: quotationId,
+          salesOrder: soResult.ok ? soResult.name : null,
+          grandTotal: msg.grand_total,
+          currency: msg.currency || "INR",
+          customerName: form.name.trim(),
+          companyName: form.company_name.trim(),
+          mobile: form.phone.trim(),
+          email: form.email.trim(),
+          duration: msg.duration || form.duration,
+          pdfUrl,
+          paymentStatus: "Pending",
+        });
 
-setBankPaymentOpen(true);
+        setBankPaymentOpen(true);
         setCreatedQuote(quoteInfo);
 
         if (quoteItems === null) {
@@ -1345,9 +1356,8 @@ setBankPaymentOpen(true);
                 </div>
 
                 <ul
-                  className={`${styles.cartList} ${
-                    refreshing ? styles["cartList--refreshing"] : ""
-                  }`}
+                  className={`${styles.cartList} ${refreshing ? styles["cartList--refreshing"] : ""
+                    }`}
                   aria-busy={refreshing}
                 >
                   {cart.map((it) => (
@@ -1450,13 +1460,13 @@ setBankPaymentOpen(true);
             onClose={() => !submitting && setQuoteOpen(false)}
           />
         )}
-       {bankPaymentOpen && (
-  <BankAccountPaymentModal
-    isOpen={bankPaymentOpen}
-    onClose={() => setBankPaymentOpen(false)}
-    createdQuote={bankPaymentDetails}
-  />
-)}
+        {bankPaymentOpen && (
+          <BankAccountPaymentModal
+            isOpen={bankPaymentOpen}
+            onClose={() => setBankPaymentOpen(false)}
+            createdQuote={bankPaymentDetails}
+          />
+        )}
       </main>
     </>
   );

@@ -32,6 +32,7 @@ const BANK_DETAILS = {
   upiId: "amc@idfcbank",
 };
 
+const SALES_ORDER_API = `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/amc/update-quotation-payment`;
 const getToday = () => {
   const today = new Date();
   const offset = today.getTimezoneOffset();
@@ -119,66 +120,92 @@ export default function BankAccountPaymentModal({
     setError("");
   };
 
-  const submitPayment = async (e) => {
-    e.preventDefault();
-    setError("");
+ 
+const submitPayment = async (e) => {
+  e.preventDefault();
+  setError("");
 
-    if (!quotationId) {
-      setError("Quotation ID is missing.");
-      return;
+  if (!quotationId) {
+    setError("Quotation ID is missing.");
+    return;
+  }
+
+  if (!paymentData.utr_no.trim()) {
+    setError("Please enter your UTR / Transaction Reference Number.");
+    return;
+  }
+
+  if (
+    !paymentData.amount ||
+    !Number.isFinite(Number(paymentData.amount)) ||
+    Number(paymentData.amount) <= 0
+  ) {
+    setError("Please enter a valid payment amount.");
+    return;
+  }
+
+  if (!paymentData.date) {
+    setError("Please select the payment date.");
+    return;
+  }
+
+  try {
+    setSubmitting(true);
+
+    const response = await fetch(SALES_ORDER_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        quotation_id: quotationId,
+        utr_no: paymentData.utr_no.trim(),
+        amount: Number(paymentData.amount),
+        date: paymentData.date,
+      }),
+    });
+
+    const result = await response.json();
+
+    console.log("Payment API Status:", response.status);
+    console.log("Payment API Response:", result);
+
+    if (!response.ok) {
+      const errorMessage =
+        typeof result.message === "string"
+          ? result.message
+          : result.message?.message ||
+            result.message?.frappeResponse?.message ||
+            result.message?.frappeResponse?.exception ||
+            result.error ||
+            "Unable to submit payment details.";
+
+      throw new Error(errorMessage);
     }
 
-    if (!paymentData.utr_no.trim()) {
-      setError("Please enter your UTR / Transaction Reference Number.");
-      return;
+    // Check for Frappe-level errors if returned in the response.
+    if (result.exception || result.exc) {
+      throw new Error(
+        result.message?.message ||
+        result.message ||
+        "Frappe could not process the payment."
+      );
     }
 
-    if (
-      !paymentData.amount ||
-      !Number.isFinite(Number(paymentData.amount)) ||
-      Number(paymentData.amount) <= 0
-    ) {
-      setError("Please enter a valid payment amount.");
-      return;
-    }
+    // API succeeded
+    setSubmitted(true);
+    setShowPaymentForm(false);
 
-    if (!paymentData.date) {
-      setError("Please select the payment date.");
-      return;
-    }
+  } catch (err) {
+    console.error("Payment Submission Error:", err);
+    setError(
+      err.message || "Something went wrong. Please try again."
+    );
+  } finally {
+    setSubmitting(false);
+  }
+};
 
-    try {
-      setSubmitting(true);
-
-      const response = await fetch("/api/method/update_quotation_payment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          quotation_id: quotationId,
-          utr_no: paymentData.utr_no.trim(),
-          amount: Number(paymentData.amount),
-          date: paymentData.date,
-        }),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok || !result.success) {
-        throw new Error(
-          result.message || "Unable to submit payment details."
-        );
-      }
-
-      setSubmitted(true);
-      setShowPaymentForm(false);
-    } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const handleClose = () => {
     if (submitting) return;
