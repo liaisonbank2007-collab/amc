@@ -208,6 +208,35 @@ const handleSubmit = async (event) => {
 
   setLoading(true);
   setError("");
+  setSuccess(false);
+  setSupplierId(null);
+
+  // Convert API messages into readable text.
+  const getErrorMessage = (value) => {
+    if (!value) return "";
+
+    if (typeof value === "string") {
+      return value === "[object Object]" ? "" : value;
+    }
+
+    if (Array.isArray(value)) {
+      return value
+        .map(getErrorMessage)
+        .filter(Boolean)
+        .join(", ");
+    }
+
+    if (typeof value === "object") {
+      return (
+        getErrorMessage(value.message) ||
+        getErrorMessage(value.error) ||
+        getErrorMessage(value.exception) ||
+        ""
+      );
+    }
+
+    return String(value);
+  };
 
   try {
     const backendUrl =
@@ -217,27 +246,46 @@ const handleSubmit = async (event) => {
       throw new Error("Backend URL is not configured.");
     }
 
-    // Required Frappe payload structure
+    // ==========================================
+    // SUPPLIER PAYLOAD - UNCHANGED
+    // ==========================================
+
     const payload = {
       action: "create_supplier",
+
       data: {
         ...form,
-        address: { ...form.address },
+
+        address: {
+          ...form.address,
+        },
+
         contact: {
           ...form.contact,
-          emails: form.contact.emails.filter(row => row.email_id.trim()),
-          phones: form.contact.phones.filter(row => row.phone.trim()),
+
+          emails: form.contact.emails.filter(
+            (row) => row.email_id.trim()
+          ),
+
+          phones: form.contact.phones.filter(
+            (row) => row.phone.trim()
+          ),
         },
       },
     };
 
+    // ==========================================
+    // CALL BACKEND API
+    // ==========================================
+
     const response = await fetch(
-      `${backendUrl.replace(/\/$/, "")}/amc/supplier-registration`,
+      `${backendUrl.replace(/\/+$/, "")}/amc/supplier-registration`,
       {
         method: "POST",
 
         headers: {
           "Content-Type": "application/json",
+          Accept: "application/json",
         },
 
         body: JSON.stringify(payload),
@@ -246,23 +294,84 @@ const handleSubmit = async (event) => {
 
     const data = await response.json();
 
-    if (!response.ok || data.success !== true) {
-      throw new Error(
-        Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message || "Registration failed."
+    // ==========================================
+    // NORMALIZE FRAPPE RESPONSE
+    // ==========================================
+
+    const result =
+      data?.message &&
+      typeof data.message === "object" &&
+      !Array.isArray(data.message)
+        ? data.message
+        : data;
+
+    const finalResult =
+      result?.data &&
+      typeof result.data === "object"
+        ? result.data
+        : result;
+
+    // ==========================================
+    // CHECK SUCCESS STATUS
+    // ==========================================
+
+    const isSuccess =
+      response.ok &&
+      data?.success !== false &&
+      result?.success !== false &&
+      finalResult?.success !== false &&
+      (
+        data?.success === true ||
+        result?.success === true ||
+        finalResult?.success === true
       );
+
+    if (!isSuccess) {
+      const errorMessage =
+        getErrorMessage(finalResult?.message) ||
+        getErrorMessage(result?.message) ||
+        getErrorMessage(data?.message) ||
+        getErrorMessage(data?.error) ||
+        "Unable to confirm supplier registration. Please verify the registration before retrying.";
+
+      throw new Error(errorMessage);
     }
 
-    setSupplierId(data.supplier_id);
+    // ==========================================
+    // GET SUPPLIER REFERENCE ID
+    // ==========================================
+
+    const referenceId =
+      finalResult?.supplier_id ||
+      result?.supplier_id ||
+      data?.supplier_id ||
+      null;
+
+    setSupplierId(
+      typeof referenceId === "string" ||
+      typeof referenceId === "number"
+        ? referenceId
+        : null
+    );
+
+    // ==========================================
+    // SHOW SUCCESS SCREEN
+    // ==========================================
+
+    setError("");
     setSuccess(true);
+
+    // Reset form only after confirmed success.
     setForm(structuredClone(INITIAL_FORM));
 
   } catch (error) {
+    setSuccess(false);
+
     setError(
-      error.message ||
-        "Something went wrong. Please try again."
+      getErrorMessage(error) ||
+      "Something went wrong. Please try again."
     );
+
   } finally {
     setLoading(false);
   }
