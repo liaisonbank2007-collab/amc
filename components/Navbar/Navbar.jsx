@@ -7,8 +7,8 @@ import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { isUserLoggedIn } from "@/lib/auth";
 import "./Navbar.scss";
-
-
+import SupplierRegistration from "@/components/SupplierRegistration/SupplierRegistration";
+import AssociationRegistration from "@/components/AssociationRegistration/AssociationRegistration";
 
 /* External links must NOT use next/link */
 function SmartLink({ href, external, children, className, onClick, ...rest }) {
@@ -53,6 +53,13 @@ export default function AMCNavbar() {
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [services, setServices] = useState([]);
+const [supplierModalOpen, setSupplierModalOpen] =
+  useState(false);
+
+  const [associationModalOpen, setAssociationModalOpen] =
+  useState(false);
+
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -170,6 +177,34 @@ export default function AMCNavbar() {
     setServicesOpen(false);
     setMobileServicesOpen(false);
   }, []);
+
+
+const openSupplierModal = useCallback(() => {
+  closeAll();
+
+  setAssociationModalOpen(false);
+  setSupplierModalOpen(true);
+}, [closeAll]);
+
+const closeSupplierModal = useCallback(() => {
+  setSupplierModalOpen(false);
+}, []);
+
+// ==========================================
+// ASSOCIATION REGISTRATION MODAL
+// ==========================================
+
+const openAssociationModal = useCallback(() => {
+  closeAll();
+
+  setSupplierModalOpen(false);
+  setAssociationModalOpen(true);
+}, [closeAll]);
+
+const closeAssociationModal = useCallback(() => {
+  setAssociationModalOpen(false);
+}, []);
+
 
   const scrollToTop = () => {
     if (typeof window !== "undefined") {
@@ -304,6 +339,33 @@ export default function AMCNavbar() {
         >
           <span>04</span> Projects <b aria-hidden="true">↗</b>
         </SmartLink>
+<button
+  type="button"
+  className={`an__mobileCta an__mobileSupplierBtn ${supplierModalOpen ? "" : "an__mobileCta--ghost"}`}
+  onClick={openSupplierModal}
+  aria-haspopup="dialog"
+  aria-expanded={supplierModalOpen}
+  aria-label="Register as Supplier"
+>
+  Register as Supplier
+
+  <span aria-hidden="true">↗</span>
+</button>
+
+{/* MOBILE ASSOCIATION REGISTRATION */}
+
+<button
+  type="button"
+  className={`an__mobileCta an__mobileAssociationBtn ${associationModalOpen ? "" : "an__mobileCta--ghost"}`}
+  onClick={openAssociationModal}
+  aria-haspopup="dialog"
+  aria-expanded={associationModalOpen}
+  aria-label="Association Registration"
+>
+  Association Registration
+
+  <span aria-hidden="true">↗</span>
+</button>
 
         <a
           href="/quote-cart"
@@ -430,6 +492,79 @@ export default function AMCNavbar() {
           </nav>
 
           <div className="an__right">
+            <button
+  type="button"
+  className={`an__cta an__supplierBtn ${supplierModalOpen ? "" : "an__cta--ghost"}`}
+  onClick={openSupplierModal}
+  aria-haspopup="dialog"
+  aria-expanded={supplierModalOpen}
+  aria-label="Register as Supplier"
+>
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <rect
+      x="3"
+      y="7"
+      width="18"
+      height="14"
+      rx="2"
+    />
+
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+
+    <path d="M3 13h18" />
+    <path d="M12 11v4" />
+  </svg>
+
+  <span className="an__ctaText">
+    Register as Supplier
+  </span>
+</button>
+
+{/* ASSOCIATION REGISTRATION BUTTON */}
+
+<button
+  type="button"
+  className={`an__cta an__associationBtn ${associationModalOpen ? "" : "an__cta--ghost"}`}
+  onClick={openAssociationModal}
+  aria-haspopup="dialog"
+  aria-expanded={associationModalOpen}
+  aria-label="Association Registration"
+>
+  <svg
+    className="an__ctaIcon"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+
+    <circle cx="9" cy="7" r="4" />
+
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+
+  <span className="an__ctaText">
+    Association Registration
+  </span>
+</button>
             <a
               href="/quote-cart"
               className={`an__cta ${isCartActive ? "" : "an__cta--ghost"}`}
@@ -499,7 +634,28 @@ export default function AMCNavbar() {
         </div>
       </header>
 
-      {mounted && createPortal(mobileDrawer, document.body)}
+        {mounted &&
+        createPortal(
+          mobileDrawer,
+          document.body
+        )}
+
+      {/* SUPPLIER REGISTRATION MODAL */}
+
+      <SupplierRegistration
+        open={supplierModalOpen}
+        onClose={closeSupplierModal}
+        services={services}
+      />
+
+      {/* ASSOCIATION REGISTRATION MODAL */}
+
+      <AssociationRegistration
+        open={associationModalOpen}
+        onClose={closeAssociationModal}
+      />
+
     </>
   );
 }
+ 

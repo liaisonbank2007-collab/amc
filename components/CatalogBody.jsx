@@ -43,6 +43,7 @@ export default function CatalogBody({
   activeSector,
   setActiveSector,
   allItems,
+  hideFilters = false,
 }) {
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
   const dropdownRef = React.useRef(null);
@@ -102,6 +103,7 @@ export default function CatalogBody({
 
   const visibleCatalog = React.useMemo(() => {
     const base = Array.isArray(filteredCatalog) ? filteredCatalog : [];
+    if (hideFilters) return base;
     return base.filter((it) => {
       const matchSector =
         sectorValue === "All" || !sectorValue || getSector(it) === sectorValue;
@@ -110,7 +112,7 @@ export default function CatalogBody({
         typesValue.length === 0 || (key && typesValue.includes(key));
       return matchSector && matchType;
     });
-  }, [filteredCatalog, sectorValue, typesValue]);
+  }, [filteredCatalog, sectorValue, typesValue, hideFilters]);
 
   const isAll = typesValue.length === 0;
 
@@ -134,6 +136,7 @@ export default function CatalogBody({
 
   return (
     <>
+      {!hideFilters && (
       <div className={styles.catalogFilters}>
         {derivedSectors.length > 0 && (
           <div className={styles.catalogSectorButtons}>
@@ -246,7 +249,9 @@ export default function CatalogBody({
         </div>
       </div>
 
-      {typesValue.length > 0 && (
+      )}
+
+      {!hideFilters && typesValue.length > 0 && (
         <div className={styles.catalogChips}>
           {typesValue.map((key) => (
             <button
