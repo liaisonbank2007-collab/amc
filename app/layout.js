@@ -1,4 +1,3 @@
-
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -102,7 +101,7 @@ export const metadata = {
 
     images: [
       {
-        url: ogImage,
+        url: `${siteUrl}${ogImage}`,
         width: 1200,
         height: 630,
         alt: "Liaison Bank Annual Maintenance Contract Services",
@@ -122,7 +121,7 @@ export const metadata = {
 
     description: seoDescription,
 
-    images: [ogImage],
+    images: [`${siteUrl}${ogImage}`],
   },
 
   // ========================================
@@ -214,7 +213,7 @@ const organizationSchema = {
     "Liaison Bank Annual Maintenance Contract Services",
   ],
 
-  url: siteUrl,
+  url: `${siteUrl}/`,
 
   logo: {
     "@type": "ImageObject",
@@ -271,7 +270,7 @@ const websiteSchema = {
     "Liaison Bank Annual Maintenance Services",
   ],
 
-  url: siteUrl,
+  url: `${siteUrl}/`,
 
   description: seoDescription,
 
