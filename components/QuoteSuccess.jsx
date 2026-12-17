@@ -164,7 +164,7 @@ export default function QuoteSuccess({ styles, createdQuote }) {
               rel="noopener noreferrer"
               className={styles.quoteSuccess__cardCta}
             >
-              View Online
+              View  Quotation Pdf Online
               <span aria-hidden="true">
                 <svg
                   viewBox="0 0 16 16"
