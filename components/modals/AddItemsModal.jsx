@@ -71,7 +71,7 @@ function normalizeItem(item) {
 // ==========================================
 // MODAL
 // ==========================================
-
+import { useRouter, usePathname } from "next/navigation";
 export default function AddItemsModal({
   styles,
   onAdd,
@@ -80,8 +80,15 @@ export default function AddItemsModal({
   cart,
   onClearAll,
   onClose,
-}) {
+})
+ 
+{
+    const router = useRouter();
+
+      const pathname = usePathname();
+
   const [portalReady, setPortalReady] = useState(false);
+
   useEffect(() => setPortalReady(true), []);
 
   const [services, setServices] = useState([]);
@@ -394,6 +401,21 @@ export default function AddItemsModal({
     );
   }, [items]);
 
+
+  // ========================================
+// DONE - VIEW CART
+// ========================================
+
+function handleDoneViewCart() {
+  const hasItems = Array.isArray(cart) && cart.length > 0;
+
+  onClose?.();
+
+  if (hasItems && pathname === "/") {
+    router.push("/quote-cart");
+  }
+}
+
   // ========================================
   // RENDER
   // ========================================
@@ -427,7 +449,30 @@ export default function AddItemsModal({
             {filteredCatalog.length ? filteredCatalog.map(it=>{const added=isAdded(it.item_code);return <article className="asm-item" key={it.item_code}><div className="asm-item-icon">{(it.item_name||it.item_code).slice(0,2).toUpperCase()}</div><div className="asm-item-info"><strong>{it.item_name||it.item_code}</strong><small>{it.amc_sub_type_name || activeSector}</small><b>{money(it)}</b></div><button type="button" className={`asm-add ${added?"is-added":""}`} disabled={added&&!onRemove} onClick={e=>added?onRemove?.(it,e.currentTarget):onAdd(it,e.currentTarget)}>{added?"✓ Added · Remove":"+ Add"}</button></article>}) : <p>No matching items.</p>}</> }</> }</>}
           </main>
           <aside className="asm-summary"><h3>Your selection <span>{selected.length}</span></h3><p>Items added across all services.</p>{selected.length ? <>{selected.map(line=><div className="asm-selected" key={line.item_code}><div><strong>{line.item_name||line.item_code}</strong><small>{line.sector_type || "AMC item"}</small></div>{onRemove&&<button type="button" aria-label={`Remove ${line.item_name||line.item_code}`} onClick={e=>onRemove(line,e.currentTarget)}>×</button>}</div>)}{onClearAll&&<button className="asm-clear" onClick={onClearAll}>Clear all</button>}</> : <div className="asm-empty"><span>▤</span><p>No items added yet.</p></div>}</aside>
-        </div><footer className="asm-footer"><div><strong>{selected.length} {selected.length===1?"item":"items"} selected</strong><small>Configure quantities and visits in your cart.</small></div><button type="button" className="asm-done" onClick={onClose}>{selected.length?"Done · View cart":"Close catalogue"} →</button></footer>
+        </div>
+       <footer className="asm-footer">
+  <div>
+    <strong>
+      {selected.length}{" "}
+      {selected.length === 1 ? "item" : "items"} selected
+    </strong>
+
+    <small>
+      Configure quantities and visits in your cart.
+    </small>
+  </div>
+
+  <button
+    type="button"
+    className="asm-done"
+    onClick={handleDoneViewCart}
+  >
+    {selected.length
+      ? "Done · View cart"
+      : "Close catalogue"}{" "}
+    →
+  </button>
+</footer>
       </section>
     </div>, document.body
   );
