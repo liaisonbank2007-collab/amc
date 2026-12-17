@@ -1421,7 +1421,7 @@ if (!manual.state && result.state) {
                   onClick={onSubmit}
                   disabled={submitting}
                 >
-                  {submitting ? "Submitting…" : "Service Confirmation"}
+                  {submitting ? "Submitting…" : "Service Confirmation Request"}
                   {!submitting && <span>↗</span>}
                 </button>
               </React.Fragment>

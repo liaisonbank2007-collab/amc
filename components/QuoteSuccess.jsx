@@ -9,7 +9,9 @@ export default function QuoteSuccess({ styles, createdQuote }) {
   return (
     <section className={styles.cartSection}>
       <div className={styles.quoteSuccess}>
+        
         <div className={styles.quoteSuccess__hero}>
+          
           <div className={styles.quoteSuccess__check}>
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path

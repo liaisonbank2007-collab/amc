@@ -93,11 +93,14 @@ export default function Footer() {
           <div className="footer-col">
             <h5 className="footer-col-title">Navigate</h5>
             <ul className="footer-col-list">
-              <li><Link href="https://www.liaisonbank.com/about-us-liaison">About</Link></li>
-              <li><Link href="https://www.liaisonbank.com/our-services">Services</Link></li>
+              <li><Link href="/about-us">About</Link></li>
+              <li><Link href="/services">Services</Link></li>
+              <li><Link href="/contact">Contact</Link></li>
+              <li><Link href="/sectors">Sectors</Link></li>
+              <li><Link href="/articles">Articles</Link></li>
               <li><Link href="https://www.liaisonbank.com/projects">Projects</Link></li>
               <li><Link href="https://www.liaisonbank.com/client-liaison">Client Liaison</Link></li>
-              <li><Link href="/contact">Contact</Link></li>
+            
             </ul>
           </div>
 

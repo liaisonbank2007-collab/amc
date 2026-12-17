@@ -58,11 +58,32 @@ const handleSubmit = async (e) => {
       );
     }
 
-    // Store only access token
-    saveAuth(result, rememberMe);
+// Store access token and user information
+saveAuth(result, rememberMe);
 
-    // Redirect to homepage
-    window.location.href = "/";
+// Get requested redirect URL
+const redirect = new URLSearchParams(
+  window.location.search
+).get("redirect");
+
+let target = "/";
+
+if (redirect) {
+  try {
+    const url = new URL(
+      redirect,
+      window.location.origin
+    );
+
+    if (url.origin === window.location.origin) {
+      target = url.pathname + url.search + url.hash;
+    }
+  } catch {
+    target = "/";
+  }
+}
+
+window.location.href = target;
 
   } catch (error) {
     alert(error.message || "Login failed");

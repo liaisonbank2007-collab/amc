@@ -5,11 +5,16 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { isUserLoggedIn } from "@/lib/auth";
+import {
+  isUserLoggedIn,
+  getUser,
+  clearAuth,
+  AUTH_EVENT,
+} from "@/lib/auth";
 import "./Navbar.scss";
 import SupplierRegistration from "@/components/SupplierRegistration/SupplierRegistration";
 import AssociationRegistration from "@/components/AssociationRegistration/AssociationRegistration";
-
+import AccountDropdown from "@/components/CustomerDashboard/AccountDropdown";
 /* External links must NOT use next/link */
 function SmartLink({ href, external, children, className, onClick, ...rest }) {
   if (!href) {
@@ -52,6 +57,11 @@ export default function AMCNavbar() {
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  const [user, setUser] = useState(null);
+
+const [authReady, setAuthReady] = useState(false);
+
   const [services, setServices] = useState([]);
 const [supplierModalOpen, setSupplierModalOpen] =
   useState(false);
@@ -104,17 +114,36 @@ const [supplierModalOpen, setSupplierModalOpen] =
   /* ---------- bootstrap ---------- */
   useEffect(() => { setMounted(true); }, []);
 
-  useEffect(() => { setIsLoggedIn(isUserLoggedIn()); }, [pathname]);
+  // Synchronize authentication and session user.
+  const syncAuth = useCallback(() => {
+    try {
+      const loggedIn = Boolean(isUserLoggedIn());
+      setIsLoggedIn(loggedIn);
+      setUser(loggedIn ? getUser() || null : null);
+    } catch (error) {
+      console.error("Authentication sync failed:", error);
+      setIsLoggedIn(false);
+      setUser(null);
+    } finally {
+      setAuthReady(true);
+    }
+  }, []);
 
   useEffect(() => {
-    const sync = () => setIsLoggedIn(isUserLoggedIn());
-    window.addEventListener("storage", sync);
-    window.addEventListener("focus", sync);
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("focus", syncAuth);
+    window.addEventListener(AUTH_EVENT, syncAuth);
     return () => {
-      window.removeEventListener("storage", sync);
-      window.removeEventListener("focus", sync);
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("focus", syncAuth);
+      window.removeEventListener(AUTH_EVENT, syncAuth);
     };
-  }, []);
+  }, [syncAuth]);
+
+  useEffect(() => {
+    syncAuth();
+  }, [pathname, syncAuth]);
 
   /* ---------- scroll ---------- */
   useEffect(() => {
@@ -222,18 +251,19 @@ const closeAssociationModal = useCallback(() => {
     router.push("/quote-cart");
   };
 
-  const handleLogout = (e) => {
-    e.preventDefault();
-    closeAll();
-    try {
-      localStorage.removeItem("user_email");
-      localStorage.removeItem("full_name");
-    } catch { /* ignore */ }
-    setIsLoggedIn(false);
-    router.push("/");
-    router.refresh();
-  };
+const handleLogout = (event) => {
+  event?.preventDefault?.();
 
+  closeAll();
+
+  clearAuth();
+
+  setUser(null);
+  setIsLoggedIn(false);
+
+  router.replace("/");
+  router.refresh();
+};
   const loginHref = `/login?redirect=${encodeURIComponent("/quote-cart")}`;
 
   const isActive = (path) => {
@@ -375,19 +405,33 @@ const closeAssociationModal = useCallback(() => {
           Quote Cart <span aria-hidden="true">↗</span>
         </a>
 
-        {isLoggedIn ? (
-          <button type="button" className="an__mobileCta an__mobileCta--ghost" onClick={handleLogout}>
-            Logout <span aria-hidden="true">↗</span>
-          </button>
+        {authReady && (isLoggedIn ? (
+          <>
+            <Link href="/my-account?tab=dashboard" className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
+              My Dashboard <span aria-hidden="true">↗</span>
+            </Link>
+            <Link href="/my-account?tab=profile" className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
+              My Profile <span aria-hidden="true">↗</span>
+            </Link>
+            {[
+              ["quotations", "Quotation History"],
+              ["payments", "Payment History"],
+              ["contracts", "My AMC Services"],
+              ["invoices", "Invoices & Receipts"],
+            ].map(([tab, label]) => (
+              <Link key={tab} href={`/my-account?tab=${tab}`} className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
+                {label} <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+            <button type="button" className="an__mobileCta an__mobileCta--ghost" onClick={handleLogout}>
+              Logout <span aria-hidden="true">↗</span>
+            </button>
+          </>
         ) : (
-          <Link
-            href={loginHref}
-            className={`an__mobileCta ${isLoginActive ? "" : "an__mobileCta--ghost"}`}
-            onClick={closeAll}
-          >
+          <Link href={loginHref} className={`an__mobileCta ${isLoginActive ? "" : "an__mobileCta--ghost"}`} onClick={closeAll}>
             Sign in <span aria-hidden="true">↗</span>
           </Link>
-        )}
+        ))}
       </div>
     </div>
   );
@@ -482,13 +526,13 @@ const closeAssociationModal = useCallback(() => {
               </div>
             </div>
 
-           <Link href="/sectors" className={navClass("/sectors")}>
+           {/* <Link href="/sectors" className={navClass("/sectors")}>
               <span className="an__ctaText">sectors</span>
-            </Link>
+            </Link> */}
 
- <Link href="/articles" className={navClass("/articles")}>
+ {/* <Link href="/articles" className={navClass("/articles")}>
               <span className="an__ctaText">Articles</span>
-            </Link>
+            </Link> */}
           </nav>
 
           <div className="an__right">
@@ -565,6 +609,8 @@ const closeAssociationModal = useCallback(() => {
     Association Registration
   </span>
 </button>
+
+
             <a
               href="/quote-cart"
               className={`an__cta ${isCartActive ? "" : "an__cta--ghost"}`}
@@ -585,40 +631,29 @@ const closeAssociationModal = useCallback(() => {
               <span className="an__ctaArrow" aria-hidden="true">↗</span>
             </a>
 
-            {isLoggedIn ? (
-              <button type="button" className="an__cta an__cta--ghost" onClick={handleLogout} aria-label="Logout">
-                <svg
-                  className="an__ctaIcon"
-                  width="16" height="16" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                >
-                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                  <polyline points="16 17 21 12 16 7" />
-                  <line x1="21" y1="12" x2="9" y2="12" />
-                </svg>
-                <span className="an__ctaText">Logout</span>
-                <span className="an__ctaArrow" aria-hidden="true">↗</span>
-              </button>
+{/* ==========================================
+    USER ACCOUNT / SIGN IN
+========================================== */}
+
+            {authReady && (isLoggedIn ? (
+              <>
+                <div className="an__desktopAccount">
+                  <AccountDropdown user={user || {}} onLogout={handleLogout} />
+                </div>
+                <Link href="/my-account?tab=dashboard" className="an__mobileAccount" aria-label="My Account" onClick={closeAll}>
+                  {`${user?.name?.[0] || ""}${user?.lastName?.[0] || ""}`.toUpperCase() || "U"}
+                </Link>
+              </>
             ) : (
-              <Link
-                href={loginHref}
-                className={`an__cta ${isLoginActive ? "" : "an__cta--ghost"}`}
-                aria-label="Sign in"
-              >
-                <svg
-                  className="an__ctaIcon"
-                  width="16" height="16" viewBox="0 0 24 24"
-                  fill="none" stroke="currentColor" strokeWidth="1.8"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-                >
+              <Link href={loginHref} className={`an__cta ${isLoginActive ? "" : "an__cta--ghost"}`} aria-label="Sign in">
+                <svg className="an__ctaIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />
                 </svg>
                 <span className="an__ctaText">Sign in</span>
                 <span className="an__ctaArrow" aria-hidden="true">↗</span>
               </Link>
-            )}
+            ))}
 
             <button
               type="button"
