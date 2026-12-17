@@ -2,49 +2,51 @@ import Link from "next/link";
 import { commercialSectors as commercialPropertyTypes, commercialBase } from "./commercial-data";
 import "./commercial.scss";
 
+// ==========================================
+// COMMERCIAL SECTOR SEO
+// ==========================================
+
+const siteUrl = "https://amc.liaisonbank.com";
+const companyName = "AMC Services Private Limited";
+const pageUrl = `${siteUrl}/sectors/commercial`;
+const imageUrl = `${siteUrl}/images/sectors/commercial-hero.jpg`;
+const imageAlt = "Commercial AMC services for businesses and office buildings by AMC Services Private Limited";
+const title = "Commercial AMC Services in Mumbai | AMC Services Private Limited";
+const description = "AMC Services Private Limited provides commercial annual maintenance contracts for offices, hotels, restaurants, hospitals, malls and institutions in Mumbai and Navi Mumbai, including fire safety, electrical maintenance, pest control and water tank cleaning.";
+
 export const metadata = {
-  title: "Commercial AMC Services in Mumbai | Liaison Bank",
-  description:
-    "Explore professional commercial AMC services for restaurants, hotels, hospitals, offices, malls, schools and businesses. Get fire safety, electrical maintenance, pest control, water tank cleaning and licensing support.",
-  keywords: [
-    "Commercial AMC Services",
-    "Commercial Annual Maintenance Contract",
-    "Commercial Property Maintenance Services",
-    "Commercial Facility Management Services",
-    "Commercial Fire Safety AMC",
-    "Commercial Electrical Maintenance",
-    "Commercial Pest Control Services",
-    "Commercial Water Tank Cleaning",
-    "Commercial Licensing and Renewal Services",
-    "AMC Services for Restaurants and Hotels",
-    "Commercial Building Maintenance Services in Mumbai",
-    "AMC Services in Mumbai",
-  ],
-  alternates: {
-    canonical: "https://amc.liaisonbank.com/sectors/commercial",
+  title: { absolute: title },
+  description,
+  alternates: { canonical: pageUrl },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
-    title: "Commercial AMC Services | Liaison Bank",
-    description:
-      "Planned maintenance support for commercial properties, businesses and institutions.",
-    url: "https://amc.liaisonbank.com/sectors/commercial",
-    siteName: "Liaison Bank AMC",
     type: "website",
-    images: [
-      {
-        url: "https://amc.liaisonbank.com/images/sectors/commercial-hero.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Commercial property AMC services",
-      },
-    ],
+    locale: "en_IN",
+    siteName: companyName,
+    url: pageUrl,
+    title,
+    description,
+    images: [{
+      url: imageUrl,
+      type: "image/jpeg",
+      alt: imageAlt,
+    }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Commercial AMC Services | Liaison Bank",
-    description:
-      "Integrated maintenance solutions for commercial properties.",
-    images: ["https://amc.liaisonbank.com/images/sectors/commercial-hero.jpg"],
+    title,
+    description,
+    images: [{ url: imageUrl, alt: imageAlt }],
   },
 };
 
@@ -220,7 +222,7 @@ const faqs = [
       "Commercial AMC services are planned maintenance solutions for business properties. They may include fire safety, electrical maintenance, pest control, water tank cleaning, licensing assistance and other recurring facility maintenance requirements.",
   },
   {
-    question: "Which commercial properties can take AMC services from Liaison Bank?",
+    question: "Which commercial properties can take AMC services from AMC Services Private Limited?",
     answer:
       "We support restaurants, cafés, hotels, resorts, banquet halls, hospitals, offices, IT parks, shopping malls, retail stores, supermarkets, educational institutions, banks, cinemas, gyms, commercial complexes and government buildings.",
   },
@@ -257,61 +259,93 @@ const faqs = [
   {
     question: "How can I request a commercial AMC quotation?",
     answer:
-      "You can contact Liaison Bank AMC with your property details, business category and maintenance requirements. Our team can understand your needs and assist with a suitable AMC proposal.",
+      "You can contact AMC Services Private Limited with your property details, business category and maintenance requirements. Our team can understand your needs and assist with a suitable AMC proposal.",
   },
 ];
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: faq.answer,
-    },
-  })),
-};
+// ==========================================
+// COMMERCIAL SECTOR STRUCTURED DATA
+// ==========================================
 
-const breadcrumbSchema = {
+const schema = {
   "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
+  "@graph": [
     {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://amc.liaisonbank.com/",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      about: { "@id": `${pageUrl}#service` },
+      primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      mainEntity: { "@id": `${pageUrl}#commercial-categories` },
     },
     {
-      "@type": "ListItem",
-      position: 2,
-      name: "Sectors",
-      item: "https://amc.liaisonbank.com/sectors",
+      "@type": "ImageObject",
+      "@id": `${pageUrl}#primaryimage`,
+      url: imageUrl,
+      contentUrl: imageUrl,
+      encodingFormat: "image/jpeg",
+      caption: imageAlt,
     },
     {
-      "@type": "ListItem",
-      position: 3,
-      name: "Commercial",
-      item: "https://amc.liaisonbank.com/sectors/commercial",
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "Commercial Annual Maintenance Contract Services",
+      serviceType: "Commercial Property Maintenance",
+      url: pageUrl,
+      description,
+      provider: { "@id": `${siteUrl}/#organization` },
+      areaServed: [
+        { "@type": "City", name: "Mumbai" },
+        { "@type": "City", name: "Navi Mumbai" },
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
+        { "@type": "ListItem", position: 3, name: "Commercial", item: pageUrl },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${pageUrl}#commercial-categories`,
+      name: "Commercial Property Types We Serve",
+      numberOfItems: commercialPropertyTypes.length,
+      itemListElement: commercialPropertyTypes.map((category, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: category.name,
+        url: new URL(`${commercialBase}/${category.slug}`, siteUrl).href,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: faqs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
     },
   ],
 };
 
 export default function CommercialSectorPage() {
   return (
-    <main className="commercialPage">
+    <div className="commercialPage">
       <script
+        id="amc-commercial-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -333,7 +367,7 @@ export default function CommercialSectorPage() {
           <p>
             Keeping businesses running without interruption. From restaurants
             and hotels to hospitals, corporate offices, shopping malls and
-            educational institutions, Liaison Bank AMC provides integrated
+            educational institutions, AMC Services Private Limited provides integrated
             maintenance solutions designed to support commercial properties
             through planned maintenance, preventive services, technical
             inspections and essential facility support.
@@ -610,7 +644,7 @@ export default function CommercialSectorPage() {
             </h2>
           </div>
           <p>
-            Liaison Bank AMC brings essential commercial maintenance services
+            AMC Services Private Limited brings essential commercial maintenance services
             together through a coordinated approach. We help businesses
             organise recurring maintenance activities and address important
             infrastructure requirements.
@@ -787,7 +821,7 @@ export default function CommercialSectorPage() {
           <p>
             Your business deserves infrastructure that is maintained, organised
             and ready to support everyday operations. Tell us about your
-            commercial property and maintenance requirements — Liaison Bank can
+            commercial property and maintenance requirements — AMC Services Private Limited can
             help you identify a suitable combination of services and plan the
             next steps.
           </p>
@@ -799,6 +833,6 @@ export default function CommercialSectorPage() {
           </svg>
         </Link>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import ContactPage from "@/components/ContactPage/ContactPage";
 
 // ==========================================
@@ -7,23 +6,23 @@ import ContactPage from "@/components/ContactPage/ContactPage";
 
 const siteUrl = "https://amc.liaisonbank.com";
 
-const siteName = "Liaison Bank AMC";
+const siteName = "AMC Services Private Limited";
 
 const pageUrl = `${siteUrl}/contact`;
 
 const ogImage = `${siteUrl}/images/amc-og-image.png`;
 
-const organizationLogo = `${siteUrl}/organization-logo.png`;
+const imageAlt = "Annual maintenance contract enquiries by AMC Services Private Limited";
 
 // ==========================================
 // SEO CONFIGURATION
 // ==========================================
 
 const seoTitle =
-  "Contact Liaison Bank AMC | Maintenance Services Mumbai";
+  "Contact AMC Services Private Limited | AMC Enquiries in Mumbai";
 
 const seoDescription =
-  "Contact Liaison Bank AMC for fire safety, electrical audits, pest control, water tank cleaning, PNG and facility maintenance services in Mumbai and Navi Mumbai.";
+  "Contact AMC Services Private Limited for fire safety, electrical audits, pest control, water tank cleaning, PNG and facility maintenance services in Mumbai and Navi Mumbai.";
 
 // ==========================================
 // BUSINESS CONTACT INFORMATION
@@ -55,70 +54,6 @@ const googleMapsUrl =
   );
 
 // ==========================================
-// SEO KEYWORDS
-// ==========================================
-
-const keywords = [
-  "Contact Liaison Bank AMC",
-  "Liaison Bank AMC Contact Number",
-  "Liaison Bank AMC Mumbai",
-  "Liaison Bank AMC Office Address",
-  "Liaison Bank AMC Email",
-  "AMC Services Contact",
-  "AMC Company Contact Mumbai",
-  "AMC Service Enquiry",
-  "Annual Maintenance Contract Enquiry",
-  "Annual Maintenance Contract Quotation",
-  "Request AMC Quotation",
-  "AMC Consultation Mumbai",
-  "AMC Service Provider Mumbai",
-  "AMC Company Mumbai",
-  "AMC Company Navi Mumbai",
-  "Annual Maintenance Contract Mumbai",
-  "Annual Maintenance Contract Navi Mumbai",
-  "Business Maintenance Services Mumbai",
-  "Commercial Maintenance Services Mumbai",
-  "Industrial Maintenance Services Mumbai",
-  "Residential Maintenance Services Mumbai",
-  "Facility Maintenance Services Mumbai",
-  "Facility Maintenance Company Navi Mumbai",
-  "Preventive Maintenance Services",
-  "Integrated AMC Services",
-  "Property Maintenance Services",
-  "Building Maintenance Services",
-  "Fire Safety AMC Enquiry",
-  "Fire Extinguisher Refilling Enquiry",
-  "Fire Safety Maintenance Mumbai",
-  "Fire Audit Services Mumbai",
-  "Electrical Audit Services Mumbai",
-  "Electrical Safety Audit Enquiry",
-  "Electrical Maintenance Services",
-  "Pest Control AMC Enquiry",
-  "Commercial Pest Control Services",
-  "Water Tank Cleaning Enquiry",
-  "Water Tank Cleaning Mumbai",
-  "PNG Infrastructure Maintenance",
-  "PNG Services Enquiry",
-  "License Renewal Assistance",
-  "Restaurant AMC Services",
-  "Hotel AMC Services",
-  "Hospital AMC Services",
-  "Commercial Kitchen AMC",
-  "Office Maintenance Services",
-  "Housing Society AMC Services",
-  "Industrial AMC Services",
-  "AMC Services Khar West",
-  "AMC Services Bandra",
-  "AMC Services Mumbai",
-  "AMC Services Navi Mumbai",
-  "AMC Services Maharashtra",
-  "AMC Services India",
-  "Facility Maintenance Services India",
-  "Annual Maintenance Contract India",
-  "Liaison Bank AMC",
-];
-
-// ==========================================
 // PAGE METADATA
 // ==========================================
 
@@ -132,13 +67,11 @@ export const metadata = {
 
   description: seoDescription,
 
-  keywords,
-
   applicationName: siteName,
 
   authors: [
     {
-      name: "Liaison Bank",
+      name: siteName,
       url: siteUrl,
     },
   ],
@@ -197,7 +130,10 @@ export const metadata = {
       {
         url: ogImage,
 
-        alt: "Contact Liaison Bank AMC for annual maintenance contracts and facility maintenance services",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: imageAlt,
       },
     ],
   },
@@ -217,7 +153,7 @@ export const metadata = {
       {
         url: ogImage,
 
-        alt: "Liaison Bank AMC business maintenance and customer enquiry desk",
+        alt: imageAlt,
       },
     ],
   },
@@ -286,8 +222,10 @@ const structuredData = {
 
       contentUrl: ogImage,
 
-      caption:
-        "Liaison Bank AMC annual maintenance contracts and facility maintenance services",
+      width: 1200,
+      height: 630,
+      encodingFormat: "image/png",
+      caption: imageAlt,
 
       inLanguage: "en-IN",
     },
@@ -297,27 +235,7 @@ const structuredData = {
     // ======================================
 
     {
-      "@type": "Organization",
-
       "@id": `${siteUrl}/#organization`,
-
-      name: siteName,
-
-      url: siteUrl,
-
-      logo: {
-        "@type": "ImageObject",
-
-        "@id": `${siteUrl}/#logo`,
-
-        url: organizationLogo,
-      },
-
-      telephone: businessPhone,
-
-      email: businessEmail,
-
-      address: businessAddress,
 
       contactPoint: [
         {
@@ -358,14 +276,6 @@ const structuredData = {
         {
           "@type": "City",
           name: "Navi Mumbai",
-        },
-        {
-          "@type": "State",
-          name: "Maharashtra",
-        },
-        {
-          "@type": "Country",
-          name: "India",
         },
       ],
 
@@ -409,7 +319,7 @@ const structuredData = {
 
       "@id": `${siteUrl}/#mumbai-office`,
 
-      name: "Liaison Bank AMC - Mumbai Head Office",
+      name: "AMC Services Private Limited - Mumbai Head Office",
 
       address: businessAddress,
 
@@ -454,7 +364,7 @@ const structuredData = {
 
           name: "Home",
 
-          item: siteUrl,
+          item: `${siteUrl}/`,
         },
 
         {
@@ -481,6 +391,7 @@ export default function Page() {
       {/* Server-rendered SEO structured data */}
 
       <script
+        id="amc-contact-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(

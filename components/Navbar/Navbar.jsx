@@ -284,11 +284,11 @@ const handleLogout = (event) => {
       href="/"
       className={`an__logo ${className}`}
       onClick={() => { closeAll(); scrollToTop(); }}
-      aria-label="Liaison Bank — Home"
+      aria-label="AMC Services Private Limited — Home"
     >
       <Image
         src="/logo.png"
-        alt="Liaison Bank"
+        alt="AMC Services Private Limited"
         width={320}
         height={80}
         priority

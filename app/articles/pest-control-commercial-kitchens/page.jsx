@@ -1,4 +1,3 @@
-
 import PestControlCommercialKitchensArticle from "./PestControlCommercialKitchensArticle";
 
 // ==========================================
@@ -7,7 +6,7 @@ import PestControlCommercialKitchensArticle from "./PestControlCommercialKitchen
 
 const siteUrl = "https://amc.liaisonbank.com";
 
-const siteName = "Liaison Bank AMC";
+const siteName = "AMC Services Private Limited";
 
 const pageUrl =
   `${siteUrl}/articles/pest-control-commercial-kitchens`;
@@ -15,15 +14,12 @@ const pageUrl =
 const articleImage =
   `${siteUrl}/images/pest-control-for-commercial-kitchens1.jpg`;
 
-const organizationLogo =
-  `${siteUrl}/organization-logo.png`;
-
 // ==========================================
 // SEO CONFIGURATION
 // ==========================================
 
 const seoTitle =
-  "Pest Control for Commercial Kitchens | Liaison Bank";
+  "Pest Control for Commercial Kitchens | AMC Services Private Limited";
 
 const seoDescription =
   "Explore pest control AMC for commercial kitchens, restaurants, hotels and food businesses in Mumbai and Navi Mumbai. Learn preventive pest management.";
@@ -38,60 +34,6 @@ const imageAlt =
   "Professional pest control maintenance in a commercial restaurant kitchen";
 
 // ==========================================
-// TARGET KEYWORDS
-// ==========================================
-
-const keywords = [
-  "Pest Control for Commercial Kitchens",
-  "Commercial Kitchen Pest Control",
-  "Commercial Pest Control Services",
-  "Pest Control AMC",
-  "Pest Control AMC Services",
-  "Annual Pest Control Maintenance",
-  "Pest Control Annual Maintenance Contract",
-  "Commercial Pest Management",
-  "Preventive Pest Control",
-  "Restaurant Pest Control",
-  "Restaurant Pest Control Services",
-  "Hotel Pest Control Services",
-  "Commercial Kitchen Hygiene",
-  "Food Industry Pest Control",
-  "Food Safety Pest Management",
-  "Food Processing Pest Control",
-  "Kitchen Pest Management",
-  "Commercial Cockroach Control",
-  "Restaurant Cockroach Control",
-  "Commercial Rodent Control",
-  "Restaurant Rodent Control",
-  "Commercial Fly Control",
-  "Commercial Ant Control",
-  "Kitchen Pest Prevention",
-  "Pest Control Maintenance Schedule",
-  "Commercial Kitchen Pest Control Checklist",
-  "Integrated Pest Management",
-  "Pest Control for Restaurants",
-  "Pest Control for Hotels",
-  "Pest Control for Cafes",
-  "Pest Control for Bakeries",
-  "Pest Control for Catering Companies",
-  "Pest Control for Sweet Shops",
-  "Pest Control for Food Processing Units",
-  "Pest Control for Banquet Halls",
-  "Commercial Pest Control Mumbai",
-  "Restaurant Pest Control Mumbai",
-  "Kitchen Pest Control Mumbai",
-  "Pest Control AMC Mumbai",
-  "Pest Control Services Navi Mumbai",
-  "Commercial Pest Control Navi Mumbai",
-  "Restaurant Pest Control Navi Mumbai",
-  "Pest Control AMC Maharashtra",
-  "Commercial Pest Control India",
-  "Pest Control AMC India",
-  "Food Industry Maintenance Services",
-  "Liaison Bank AMC",
-];
-
-// ==========================================
 // PAGE METADATA
 // ==========================================
 
@@ -103,13 +45,11 @@ export const metadata = {
 
   description: seoDescription,
 
-  keywords,
-
   applicationName: siteName,
 
   authors: [
     {
-      name: "Liaison Bank",
+      name: siteName,
       url: siteUrl,
     },
   ],
@@ -183,6 +123,7 @@ export const metadata = {
     images: [
       {
         url: articleImage,
+        type: "image/jpeg",
         alt: imageAlt,
       },
     ],
@@ -266,6 +207,7 @@ const structuredData = {
       url: articleImage,
 
       contentUrl: articleImage,
+      encodingFormat: "image/jpeg",
 
       caption: imageAlt,
 
@@ -306,31 +248,11 @@ const structuredData = {
       },
 
       author: {
-        "@type": "Organization",
-
         "@id": `${siteUrl}/#organization`,
-
-        name: "Liaison Bank",
-
-        url: siteUrl,
       },
 
       publisher: {
-        "@type": "Organization",
-
         "@id": `${siteUrl}/#organization`,
-
-        name: siteName,
-
-        url: siteUrl,
-
-        logo: {
-          "@type": "ImageObject",
-
-          "@id": `${siteUrl}/#logo`,
-
-          url: organizationLogo,
-        },
       },
 
       articleSection: "Pest Control and Commercial Maintenance",
@@ -421,7 +343,7 @@ const structuredData = {
 
           name: "Home",
 
-          item: siteUrl,
+          item: `${siteUrl}/`,
         },
 
         {
@@ -458,6 +380,7 @@ export default function Page() {
       {/* Server-rendered SEO structured data */}
 
       <script
+        id="amc-pest-control-article-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(

@@ -1,6 +1,14 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import "./Residentialcategory.scss";
+
+const siteUrl = "https://amc.liaisonbank.com";
+const companyName = "AMC Services Private Limited";
+const residentialUrl = `${siteUrl}/sectors/residential`;
+const heroImage = `${siteUrl}/images/sectors/residential-hero.jpg`;
+const heroImageAlt = "Residential apartment society maintenance and property care";
+const imageWidth = 1200;
+const imageHeight = 630;
 
 /* =========================================================
    RESIDENTIAL CATEGORY DATA — SEO-RICH
@@ -51,9 +59,9 @@ const residentialCategories = [
       "Applicable licensing assistance included",
     ],
     seoTitle:
-      "Individual House & Apartment AMC Services in Mumbai | Liaison Bank",
+      "Individual House & Apartment AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Residential AMC services for individual houses and apartments in Mumbai. Electrical inspections, pest control, water tank cleaning, fire extinguisher refilling and licensing support on a fixed schedule.",
+      "Residential AMC services for individual houses and apartments in Mumbai and Navi Mumbai. Electrical inspections, pest control, water tank cleaning, fire extinguisher refilling and licensing support on a fixed schedule.",
     keywords: [
       "Individual house AMC Mumbai",
       "Apartment AMC services",
@@ -106,9 +114,9 @@ const residentialCategories = [
       "Scheduled water tank cleaning for shared storage",
       "Fire safety equipment kept inspection-ready",
     ],
-    seoTitle: "Housing Society AMC Services in Mumbai | Liaison Bank",
+    seoTitle: "Housing Society AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "AMC services for housing societies and residential associations in Mumbai. Common-area pest control, society water tank cleaning, electrical audits, fire safety maintenance and documentation support.",
+      "AMC services for housing societies and residential associations in Mumbai and Navi Mumbai. Common-area pest control, society water tank cleaning, electrical audits, fire safety maintenance and documentation support.",
     keywords: [
       "Housing society AMC Mumbai",
       "Society maintenance AMC",
@@ -161,9 +169,9 @@ const residentialCategories = [
       "Fire safety equipment inspection-ready",
       "Compliance documentation support included",
     ],
-    seoTitle: "High-Rise Building AMC Services in Mumbai | Liaison Bank",
+    seoTitle: "High-Rise Building AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "High-rise residential AMC services in Mumbai. Shared electrical infrastructure maintenance, fire safety inspection, water tank cleaning, common-area pest management and compliance documentation.",
+      "High-rise residential AMC services in Mumbai and Navi Mumbai. Shared electrical infrastructure maintenance, fire safety inspection, water tank cleaning, common-area pest management and compliance documentation.",
     keywords: [
       "High rise building AMC Mumbai",
       "Residential tower maintenance",
@@ -175,7 +183,7 @@ const residentialCategories = [
   },
   {
     name: "Gated Communities & Townships",
-    categorySlug: "gated-communities",
+    categorySlug: "gated-communities-townships",
     shortName: "Gated Communities",
     tagline: "Coordinated maintenance for larger residential developments.",
     h1: "AMC Services for Gated Communities & Residential Townships",
@@ -217,9 +225,9 @@ const residentialCategories = [
       "Licensing and documentation support included",
     ],
     seoTitle:
-      "Gated Community & Township AMC Services in Mumbai | Liaison Bank",
+      "Gated Community & Township AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Integrated AMC services for gated communities and townships in Mumbai. Multi-building electrical maintenance, fire safety coordination, pest control and water tank cleaning across the development.",
+      "Integrated AMC services for gated communities and townships in Mumbai and Navi Mumbai. Multi-building electrical maintenance, fire safety coordination, pest control and water tank cleaning across the development.",
     keywords: [
       "Gated community AMC Mumbai",
       "Township maintenance services",
@@ -272,9 +280,9 @@ const residentialCategories = [
       "Documented tank cleaning for private storage",
       "Fire extinguisher servicing included",
     ],
-    seoTitle: "Villa & Bungalow AMC Services in Mumbai | Liaison Bank",
+    seoTitle: "Villa & Bungalow AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Premium residential AMC services for villas and bungalows in Mumbai. Electrical audits, fire extinguisher maintenance, indoor and outdoor pest control and overhead and underground tank cleaning.",
+      "Premium residential AMC services for villas and bungalows in Mumbai and Navi Mumbai. Electrical audits, fire extinguisher maintenance, indoor and outdoor pest control and overhead and underground tank cleaning.",
     keywords: [
       "Villa AMC Mumbai",
       "Bungalow maintenance services",
@@ -327,9 +335,9 @@ const residentialCategories = [
       "Documented water tank cleaning",
       "Single point of coordination for the complex",
     ],
-    seoTitle: "Residential Complex AMC Services in Mumbai | Liaison Bank",
+    seoTitle: "Residential Complex AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "AMC services for multi-building residential complexes in Mumbai. Common-area fire safety, electrical inspection and maintenance, pest control for shared spaces and society water tank cleaning.",
+      "AMC services for multi-building residential complexes in Mumbai and Navi Mumbai. Common-area fire safety, electrical inspection and maintenance, pest control for shared spaces and society water tank cleaning.",
     keywords: [
       "Residential complex AMC Mumbai",
       "Multi building residential maintenance",
@@ -383,9 +391,9 @@ const residentialCategories = [
       "Reporting and follow-up support included",
     ],
     seoTitle:
-      "Property Management Company AMC Services in Mumbai | Liaison Bank",
+      "Property Management Company AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Multi-property AMC coordination for property management companies and facility managers in Mumbai. Electrical maintenance, fire safety, pest control, water tank cleaning and reporting across residential portfolios.",
+      "Multi-property AMC coordination for property management companies and facility managers in Mumbai and Navi Mumbai. Electrical maintenance, fire safety, pest control, water tank cleaning and reporting across residential portfolios.",
     keywords: [
       "Property management AMC Mumbai",
       "Facility management AMC",
@@ -438,9 +446,9 @@ const residentialCategories = [
       "Fire extinguishers kept inspection-ready",
       "Scheduled cleaning and maintenance included",
     ],
-    seoTitle: "Hostel & PG AMC Services in Mumbai | Liaison Bank",
+    seoTitle: "Hostel & PG AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "AMC services for hostels, PGs and student accommodation in Mumbai. Pest control for rooms and common areas, electrical inspection, water tank cleaning and fire extinguisher maintenance.",
+      "AMC services for hostels, PGs and student accommodation in Mumbai and Navi Mumbai. Pest control for rooms and common areas, electrical inspection, water tank cleaning and fire extinguisher maintenance.",
     keywords: [
       "Hostel AMC Mumbai",
       "PG maintenance services",
@@ -456,8 +464,14 @@ const residentialCategories = [
    HELPERS
    ========================================================= */
 
+const legacyCategorySlug = "gated-communities";
+const canonicalCategorySlug = "gated-communities-townships";
+
 const getCategory = (slug) =>
-  residentialCategories.find((c) => c.categorySlug === slug);
+  residentialCategories.find(
+    (c) => c.categorySlug ===
+      (slug === legacyCategorySlug ? canonicalCategorySlug : slug)
+  );
 
 const buildFaqs = (category) => {
   const serviceList = category.services
@@ -497,7 +511,7 @@ const buildFaqs = (category) => {
     {
       question: "How can I request an AMC quotation?",
       answer:
-        "Contact Liaison Bank with your property type, location, approximate area or number of units and the services you require. Our team will review your requirements and guide you toward a suitable AMC proposal.",
+        "Contact AMC Services Private Limited with your property type, location, approximate area or number of units and the services you require. Our team will review your requirements and guide you toward a suitable AMC proposal.",
     },
   ];
 };
@@ -507,7 +521,24 @@ const buildFaqs = (category) => {
    ========================================================= */
 
 export function generateStaticParams() {
-  return residentialCategories.map((c) => ({ category: c.categorySlug }));
+  return [
+    ...residentialCategories.map((c) => ({ category: c.categorySlug })),
+    { category: legacyCategorySlug },
+  ];
+}
+
+// Each known category is prerendered with its own metadata.
+export const dynamicParams = false;
+
+function getCategorySeo(category) {
+  const url = `${residentialUrl}/${category.categorySlug}`;
+  return {
+    url,
+    title: category.seoTitle,
+    description: category.seoDescription,
+    image: heroImage,
+    imageAlt: heroImageAlt,
+  };
 }
 
 export async function generateMetadata({ params }) {
@@ -515,44 +546,132 @@ export async function generateMetadata({ params }) {
   const category = getCategory(slug);
 
   if (!category) {
-    return { title: "Residential Category Not Found | Liaison Bank" };
+    return {
+      title: { absolute: `Residential Category Not Found | ${companyName}` },
+      robots: { index: false, follow: false },
+    };
   }
 
-  const url = `https://amc.liaisonbank.com/sectors/residential/${category.categorySlug}`;
-  const heroImage =
-    "https://amc.liaisonbank.com/images/sectors/residential-hero.jpg";
+  const { url, title, description, image, imageAlt } = getCategorySeo(category);
 
   return {
-    title: category.seoTitle,
-    description: category.seoDescription,
-    keywords: [
-      ...category.keywords,
-      "Residential AMC Services",
-      "AMC Services in Mumbai",
-      "Liaison Bank AMC",
-    ],
+    title: { absolute: title },
+    description,
     alternates: { canonical: url },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
-      title: category.seoTitle,
-      description: category.seoDescription,
-      url,
-      siteName: "Liaison Bank AMC",
       type: "website",
-      images: [
-        {
-          url: heroImage,
-          width: 1200,
-          height: 630,
-          alt: `${category.name} AMC services in Mumbai`,
-        },
-      ],
+      locale: "en_IN",
+      siteName: companyName,
+      url,
+      title,
+      description,
+      images: [{
+        url: image,
+        width: imageWidth,
+        height: imageHeight,
+        type: "image/jpeg",
+        alt: imageAlt,
+      }],
     },
     twitter: {
       card: "summary_large_image",
-      title: category.seoTitle,
-      description: category.seoDescription,
-      images: [heroImage],
+      title,
+      description,
+      images: [{ url: image, alt: imageAlt }],
     },
+  };
+}
+
+// ==========================================
+// CATEGORY-SPECIFIC STRUCTURED DATA
+// ==========================================
+
+function getCategorySchema(category, faqs) {
+  const { url, title, description, image, imageAlt } = getCategorySeo(category);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        publisher: { "@id": `${siteUrl}/#organization` },
+        about: { "@id": `${url}#service` },
+        mainEntity: { "@id": `${url}#service` },
+        primaryImageOfPage: { "@id": `${url}#primaryimage` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "ImageObject",
+        "@id": `${url}#primaryimage`,
+        url: image,
+        contentUrl: image,
+        width: imageWidth,
+        height: imageHeight,
+        encodingFormat: "image/jpeg",
+        caption: imageAlt,
+      },
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: `${category.name} AMC Services`,
+        serviceType: "Residential Annual Maintenance Contract",
+        description,
+        url,
+        provider: { "@id": `${siteUrl}/#organization` },
+        areaServed: [
+          { "@type": "City", name: "Mumbai" },
+          { "@type": "City", name: "Navi Mumbai" },
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: `${category.name} AMC Coverage`,
+          itemListElement: category.services.map((service) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: service,
+              provider: { "@id": `${siteUrl}/#organization` },
+            },
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
+          { "@type": "ListItem", position: 3, name: "Residential", item: residentialUrl },
+          { "@type": "ListItem", position: 4, name: category.name, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
   };
 }
 
@@ -562,91 +681,30 @@ export async function generateMetadata({ params }) {
 
 export default async function ResidentialCategoryPage({ params }) {
   const { category: slug } = await params;
+  if (slug === legacyCategorySlug) {
+    permanentRedirect(`${residentialUrl}/${canonicalCategorySlug}`);
+  }
   const category = getCategory(slug);
 
   if (!category) notFound();
 
   const faqs = buildFaqs(category);
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
-    })),
-  };
+  const schema = getCategorySchema(category, faqs);
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: "https://amc.liaisonbank.com/",
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Sectors",
-        item: "https://amc.liaisonbank.com/sectors",
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: "Residential",
-        item: "https://amc.liaisonbank.com/sectors/residential",
-      },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: category.name,
-        item: `https://amc.liaisonbank.com/sectors/residential/${category.categorySlug}`,
-      },
-    ],
-  };
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: `${category.name} AMC Services`,
-    serviceType: "Annual Maintenance Contract",
-    provider: {
-      "@type": "Organization",
-      name: "Liaison Bank AMC",
-      url: "https://amc.liaisonbank.com/",
-    },
-    areaServed: { "@type": "City", name: "Mumbai" },
-    description: category.seoDescription,
-    url: `https://amc.liaisonbank.com/sectors/residential/${category.categorySlug}`,
-  };
-
-  // Hero title: split into two lines
   const nameParts = category.name.split(" & ");
-  const heroLine1 = nameParts[0];
-  const heroLine2 = nameParts[1] ? nameParts[1] : "AMC Services";
+  const heroLine1 = nameParts.length > 1 ? `${nameParts[0]} &` : nameParts[0];
+  const heroLine2 = nameParts.length > 1
+    ? `${nameParts.slice(1).join(" & ")} AMC Services`
+    : "AMC Services";
 
   return (
-    <main className="resDetailPage">
+    <div className="resDetailPage">
       <script
+        id="amc-residential-category-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -890,6 +948,6 @@ export default async function ResidentialCategoryPage({ params }) {
         </div>
         <div className="rdCtaOrb" />
       </section>
-    </main>
+    </div>
   );
 }

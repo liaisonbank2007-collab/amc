@@ -13,15 +13,166 @@ const safeHref = v => typeof v === "string" && v.startsWith("/") && !v.startsWit
 const visible = page => arr(page.sections).filter(s => s.isVisible !== false).sort((a,b) => a.sortOrder-b.sortOrder);
 const itemText = x => typeof x === "string" ? x : [x?.title, x?.description].filter(Boolean).join(" — ");
 const faqItems = c => arr(c.items).filter(x => x?.question && x?.answer).map(x => ({q:x.question,a:x.answer}));
-export async function generateMetadata({params}) {
- const {slug} = await params; const s = await getService(slug);
- if (!s?.page) return {title:"Service Not Found",robots:{index:false,follow:false}};
- const p=s.page, url=new URL(p.canonicalUrl || `${PATH}/${slug}`, SITE).href, image=imageUrl(p.ogImage || s.serviceImage);
- const title=p.seoTitle || s.amcType, description=p.seoDescription || s.description;
- const images=image ? [new URL(image,SITE).href] : [];
- return {title,description,keywords:p.seoKeywords || [],alternates:{canonical:url},robots:{index:p.robotsIndex!==false,follow:p.robotsFollow!==false},openGraph:{title:p.ogTitle||title,description:p.ogDescription||description,url,images,type:"website",siteName:"Liaison Bank"},twitter:{card:"summary_large_image",title:p.ogTitle||title,description:p.ogDescription||description,images}};
+// ==========================================
+// SERVICE SEO CONFIGURATION
+// ==========================================
+const COMPANY = "AMC Services Private Limited";
+const DEFAULT_IMAGE = `${SITE}/images/amc-og-image.png`;
+const ORGANIZATION_ID = `${SITE}/#organization`;
+const WEBSITE_ID = `${SITE}/#website`;
+const areaServed = ["Mumbai", "Navi Mumbai"].map(name => ({
+  "@type": "City", name,
+}));
+
+function companyTitle(value, fallback) {
+  const title = String(value || fallback).trim()
+    .replace(/\s*[|–—-]\s*(?:Liaison Bank(?: AMC)?|AMC Services Private Limited|AMC Services Pvt Ltd)\s*$/i, "");
+  return `${title} | ${COMPANY}`;
 }
-function Schema({data}) { return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,"\\u003c")}} />; }
+
+// ==========================================
+// DYNAMIC SERVICE SEO
+// ==========================================
+
+function getSEO(service, slug) {
+  const p = service.page;
+
+  const name =
+    service.amcType ||
+    service.shortTitle ||
+    "AMC Service";
+
+  const url =
+    `${SITE}${PATH}/${encodeURIComponent(
+      service.slug || slug
+    )}`;
+
+  const title = companyTitle(
+    p.seoTitle,
+    `${name} in Mumbai`
+  );
+
+  const description =
+    p.seoDescription ||
+    service.description ||
+    `Explore ${name} services from ${COMPANY} in Mumbai and Navi Mumbai.`;
+
+  // ========================================
+  // GET PARTICULAR SERVICE HERO SECTION
+  // ========================================
+
+  const heroSection = visible(p).find(
+    (section) => section.sectionType === "HERO"
+  );
+
+  // ========================================
+  // DYNAMIC SERVICE IMAGE PRIORITY
+  // ========================================
+
+  const image =
+    imageUrl(service.serviceImage) ||
+    imageUrl(heroSection?.content?.image) ||
+    imageUrl(p.ogImage) ||
+    DEFAULT_IMAGE;
+
+  const absoluteImage = new URL(
+    image,
+    SITE
+  ).href;
+
+  return {
+    name,
+
+    url,
+
+    title,
+
+    description,
+
+    image: absoluteImage,
+
+    ogTitle: companyTitle(
+      p.ogTitle,
+      title
+    ),
+
+    ogDescription:
+      p.ogDescription || description,
+  };
+}
+
+
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const service = await getService(slug);
+  if (!service?.page) return {
+    title: "Service Not Found", robots: { index: false, follow: false },
+  };
+  const p = service.page;
+  const seo = getSEO(service, slug);
+  const index = p.robotsIndex !== false;
+  const follow = p.robotsFollow !== false;
+  return {
+    title: { absolute: seo.title },
+    description: seo.description,
+    alternates: { canonical: seo.url },
+    robots: { index, follow, googleBot: {
+      index, follow, "max-image-preview": "large",
+      "max-snippet": -1, "max-video-preview": -1,
+    } },
+    openGraph: {
+      type: "website", locale: "en_IN", siteName: COMPANY,
+      url: seo.url, title: seo.ogTitle, description: seo.ogDescription,
+      images: [{ url: seo.image, alt: `${seo.name} - ${COMPANY}`,
+        ...(seo.image === DEFAULT_IMAGE ? { width: 1200, height: 630 } : {}) }],
+    },
+    twitter: { card: "summary_large_image", title: seo.ogTitle,
+      description: seo.ogDescription, images: [seo.image] },
+  };
+}
+
+function Schema({ data }) {
+  return <script id="amc-service-detail-structured-data" type="application/ld+json"
+    dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
+function getServiceSchema(data, slug, faqs) {
+  const seo = getSEO(data, slug);
+  const { url, name, title, description, image } = seo;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage", "@id": `${url}#webpage`,
+        url, name: title, description, inLanguage: "en-IN",
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORGANIZATION_ID },
+        about: { "@id": `${url}#service` },
+        mainEntity: { "@id": `${url}#service` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        primaryImageOfPage: { "@type": "ImageObject", url: image },
+      },
+      {
+        "@type": "Service", "@id": `${url}#service`,
+        name, serviceType: name, description, url, image,
+        provider: { "@id": ORGANIZATION_ID }, areaServed,
+      },
+      {
+        "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+        itemListElement: [["Home", `${SITE}/`], ["AMC Services", `${SITE}${PATH}`], [name, url]]
+          .map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+      },
+      ...(faqs.length ? [{
+        "@type": "FAQPage", "@id": `${url}#faq`, url,
+        isPartOf: { "@id": `${url}#webpage` },
+        mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      }] : []),
+    ],
+  };
+}
+
 function Section({section,data,all}) {
  const raw=section.content || {};
   const c={...raw, items:arr(raw.items).length ? raw.items : arr(raw.steps),
@@ -72,7 +223,7 @@ return (
 
             <span>AMC SERVICE</span>
             <strong>{service.shortTitle}</strong>
-            <small>BY LIAISON BANK</small>
+            <small>BY AMC SERVICES PRIVATE LIMITED</small>
           </div>
 
           <div className={styles["amc-detail-floating"] + " " + styles["floating-a"]}>
@@ -117,7 +268,7 @@ return (
             ))}
 
             <Link href="/about-us">
-              Discover Liaison Bank <span>↗</span>
+              Discover AMC Services Private Limited <span>↗</span>
             </Link>
           </div>
 
@@ -216,7 +367,7 @@ return (
 <section className={styles["amc-detail-benefits"]}>
 
         <div className={styles["amc-detail-heading"]}>
-          <span>05 / WHY LIAISON BANK</span>
+          <span>05 / WHY AMC SERVICES PRIVATE LIMITED</span>
 
           <h2>{c.title}</h2>
         </div>
@@ -364,19 +515,33 @@ case "SERVICE_AREAS":
 default: return null;
  }
 }
-export default async function Page({params}) {
- const {slug}=await params;
- console.log("[AMC ROUTE] Matched /services/[slug]:", slug);
- const data=await getService(slug);
- if(!data?.page) notFound();
- const sections=visible(data.page), url=`${SITE}${PATH}/${slug}`;
- const all=sections.some(s=>s.sectionType==="RELATED_SERVICES") ? arr(await getServices()) : [];
- const faqs=sections.filter(s=>s.sectionType==="FAQ").flatMap(s=>faqItems(s.content||{}));
- return <main className={styles["amc-detail-page"]}>
- <Schema data={{"@context":"https://schema.org","@type":"Service",name:data.amcType,description:data.page.seoDescription||data.description,url,provider:{"@type":"Organization",name:"Liaison Bank",url:SITE}}}/>
- <Schema data={{"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[["Home",SITE],["AMC Services",SITE+PATH],[data.amcType,url]].map(([name,item],i)=>({"@type":"ListItem",position:i+1,name,item}))}}/>
- {faqs.length>0 && <Schema data={{"@context":"https://schema.org","@type":"FAQPage",mainEntity:faqs.map(f=>({"@type":"Question",name:f.q,acceptedAnswer:{"@type":"Answer",text:f.a}}))}}/>}
- <nav className={styles["amc-detail-breadcrumb"]} aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={PATH}>AMC Services</Link><span>/</span><span aria-current="page">{data.amcType}</span></nav>
- {sections.map(section=><Section key={section.id||section.sectionKey} section={section} data={data} all={all}/>)}
- </main>;
+// ==========================================
+// DYNAMIC SERVICE PAGE
+// ==========================================
+export default async function Page({ params }) {
+  const { slug } = await params;
+  const data = await getService(slug);
+  if (!data?.page) notFound();
+
+  const sections = visible(data.page);
+  const all = sections.some(s => s.sectionType === "RELATED_SERVICES")
+    ? arr(await getServices()) : [];
+  const faqs = sections.filter(s => s.sectionType === "FAQ")
+    .flatMap(s => faqItems(s.content || {}));
+  const structuredData = getServiceSchema(data, slug, faqs);
+
+  return (
+    <div className={styles["amc-detail-page"]}>
+      <Schema data={structuredData} />
+      <nav className={styles["amc-detail-breadcrumb"]} aria-label="Breadcrumb">
+        <Link href="/">Home</Link><span>/</span>
+        <Link href={PATH}>AMC Services</Link><span>/</span>
+        <span aria-current="page">{data.amcType}</span>
+      </nav>
+      {sections.map(section => (
+        <Section key={section.id || section.sectionKey}
+          section={section} data={data} all={all} />
+      ))}
+    </div>
+  );
 }

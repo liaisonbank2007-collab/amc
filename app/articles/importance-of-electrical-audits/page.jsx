@@ -1,4 +1,3 @@
-
 import ElectricalAuditArticle from "./ElectricalAuditArticle";
 
 // ==========================================
@@ -7,13 +6,11 @@ import ElectricalAuditArticle from "./ElectricalAuditArticle";
 
 const siteUrl = "https://amc.liaisonbank.com";
 
-const siteName = "Liaison Bank AMC";
+const siteName = "AMC Services Private Limited";
 
 const pageUrl = `${siteUrl}/articles/importance-of-electrical-audits`;
 
 const articleImage = `${siteUrl}/images/electrical-audit-article.jpg`;
-
-const organizationLogo = `${siteUrl}/organization-logo.png`;
 
 // ==========================================
 // SEO CONFIGURATION
@@ -21,7 +18,7 @@ const organizationLogo = `${siteUrl}/organization-logo.png`;
 
 const seoTitle = "Importance of Electrical Audits in AMC";
 
-const fullTitle = `${seoTitle} | Liaison Bank`;
+const fullTitle = `${seoTitle} | ${siteName}`;
 
 const seoDescription =
   "Learn how electrical safety audits, thermal inspections and preventive AMC maintenance help businesses in Mumbai and Navi Mumbai reduce electrical risks.";
@@ -35,69 +32,20 @@ const articleSubtitle =
 const imageAlt =
   "Electrical safety audit and thermal inspection of commercial electrical panels";
 
-const keywords = [
-  "Electrical Audit",
-  "Electrical Safety Audit",
-  "Electrical Audit AMC",
-  "Electrical Audit Services",
-  "Electrical Safety Audit Services",
-  "Electrical Audit Certificate AMC",
-  "Importance of Electrical Audits",
-  "Electrical Annual Maintenance Contract",
-  "Electrical Maintenance AMC",
-  "Electrical Preventive Maintenance",
-  "Commercial Electrical Audit",
-  "Industrial Electrical Audit",
-  "Electrical Safety Inspection",
-  "Electrical Panel Inspection",
-  "Electrical Wiring Inspection",
-  "Electrical Load Assessment",
-  "Electrical Earthing Inspection",
-  "Electrical Thermal Imaging",
-  "Electrical Thermography Inspection",
-  "Circuit Breaker Inspection",
-  "Electrical Risk Assessment",
-  "Electrical Safety Compliance",
-  "Electrical Audit Checklist",
-  "Electrical Audit Benefits",
-  "Electrical Fire Hazard Prevention",
-  "Commercial Electrical Maintenance",
-  "Industrial Electrical Maintenance",
-  "Electrical Audit for Restaurants",
-  "Electrical Audit for Hotels",
-  "Electrical Audit for Hospitals",
-  "Electrical Audit for Offices",
-  "Electrical Audit for Factories",
-  "Electrical Audit for Shopping Malls",
-  "Electrical Audit Mumbai",
-  "Electrical Safety Audit Mumbai",
-  "Electrical Audit AMC Mumbai",
-  "Electrical Audit Services Mumbai",
-  "Electrical Audit Navi Mumbai",
-  "Electrical Safety Audit Navi Mumbai",
-  "Electrical Maintenance Mumbai",
-  "Electrical Audit Maharashtra",
-  "Electrical Audit Services India",
-  "Electrical Maintenance AMC India",
-  "Liaison Bank AMC",
-];
-
 // ==========================================
 // PAGE METADATA
 // ==========================================
 
 export const metadata = {
-  title: seoTitle,
+  title: { absolute: fullTitle },
 
   description: seoDescription,
-
-  keywords,
 
   applicationName: siteName,
 
   authors: [
     {
-      name: "Liaison Bank",
+      name: siteName,
       url: siteUrl,
     },
   ],
@@ -171,6 +119,7 @@ export const metadata = {
         url: articleImage,
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: imageAlt,
       },
     ],
@@ -254,6 +203,9 @@ const structuredData = {
       url: articleImage,
 
       contentUrl: articleImage,
+      width: 1200,
+      height: 630,
+      encodingFormat: "image/jpeg",
 
       caption: imageAlt,
 
@@ -290,29 +242,11 @@ const structuredData = {
       },
 
       author: {
-        "@type": "Organization",
-
         "@id": `${siteUrl}/#organization`,
-
-        name: siteName,
-
-        url: siteUrl,
       },
 
       publisher: {
-        "@type": "Organization",
-
         "@id": `${siteUrl}/#organization`,
-
-        name: siteName,
-
-        logo: {
-          "@type": "ImageObject",
-
-          "@id": `${siteUrl}/#logo`,
-
-          url: organizationLogo,
-        },
       },
 
       articleSection: "Electrical Safety and Maintenance",
@@ -403,7 +337,7 @@ const structuredData = {
 
           name: "Home",
 
-          item: siteUrl,
+          item: `${siteUrl}/`,
         },
 
         {
@@ -438,6 +372,7 @@ export default function Page() {
   return (
     <>
       <script
+        id="amc-electrical-audit-article-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(structuredData).replace(

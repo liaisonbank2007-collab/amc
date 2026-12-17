@@ -1,4 +1,3 @@
-
 // app/articles/fire-extinguisher-maintenance-amc/page.jsx
 
 import FireExtinguisherMaintenanceArticle from "./FireExtinguisherMaintenanceArticle";
@@ -9,22 +8,19 @@ import FireExtinguisherMaintenanceArticle from "./FireExtinguisherMaintenanceArt
 
 const siteUrl = "https://amc.liaisonbank.com";
 
-const siteName = "Liaison Bank AMC";
+const siteName = "AMC Services Private Limited";
 
 const pageUrl =
   `${siteUrl}/articles/fire-extinguisher-maintenance-amc`;
 
 const seoTitle =
-  "Fire Extinguisher Maintenance AMC Guide | Liaison Bank";
+  "Fire Extinguisher Maintenance AMC Guide | AMC Services Private Limited";
 
 const seoDescription =
   "Learn about fire extinguisher maintenance AMC, regular inspections, refilling and fire safety servicing for businesses in Mumbai and Navi Mumbai.";
 
 const articleImage =
   `${siteUrl}/images/FireExtinguisher-article.jpg`;
-
-const organizationLogo =
-  `${siteUrl}/organization-logo.png`;
 
 // ==========================================
 // PAGE SEO METADATA
@@ -38,53 +34,9 @@ export const metadata = {
 
   description: seoDescription,
 
-  keywords: [
-    "Fire Extinguisher Maintenance",
-    "Fire Extinguisher Maintenance AMC",
-    "Fire Extinguisher AMC",
-    "Fire Extinguisher AMC Services",
-    "Fire Extinguisher Inspection",
-    "Fire Extinguisher Refilling",
-    "Fire Extinguisher Servicing",
-    "Fire Extinguisher Annual Maintenance Contract",
-    "Fire Safety AMC",
-    "Fire Safety Maintenance Services",
-    "Fire Protection Equipment Maintenance",
-    "Commercial Fire Extinguisher Maintenance",
-    "Industrial Fire Extinguisher Maintenance",
-    "Fire Extinguisher Inspection Checklist",
-    "Fire Extinguisher Maintenance Schedule",
-    "Fire Extinguisher Inspection Frequency",
-    "Fire Extinguisher Maintenance Requirements",
-    "Fire Extinguisher Maintenance Best Practices",
-    "Preventive Fire Safety Maintenance",
-    "ABC Fire Extinguisher Maintenance",
-    "CO2 Fire Extinguisher Maintenance",
-    "Foam Fire Extinguisher Maintenance",
-    "Wet Chemical Fire Extinguisher Maintenance",
-    "Fire Extinguisher AMC for Restaurants",
-    "Fire Extinguisher AMC for Hotels",
-    "Fire Extinguisher AMC for Hospitals",
-    "Fire Extinguisher AMC for Offices",
-    "Fire Extinguisher AMC for Factories",
-    "Fire Extinguisher AMC for Warehouses",
-    "Fire Extinguisher AMC for Housing Societies",
-    "Fire Extinguisher Maintenance Mumbai",
-    "Fire Extinguisher Refilling Mumbai",
-    "Fire Extinguisher AMC Mumbai",
-    "Fire Extinguisher AMC Navi Mumbai",
-    "Fire Safety AMC Mumbai",
-    "Fire Safety AMC Navi Mumbai",
-    "Fire Extinguisher Maintenance Maharashtra",
-    "Fire Extinguisher AMC India",
-    "Fire Safety Maintenance India",
-    "Commercial Maintenance Services India",
-    "Liaison Bank AMC",
-  ],
-
   authors: [
     {
-      name: "Liaison Bank",
+      name: siteName,
       url: siteUrl,
     },
   ],
@@ -157,6 +109,7 @@ export const metadata = {
         url: articleImage,
         width: 1200,
         height: 630,
+        type: "image/jpeg",
         alt: "Commercial fire extinguisher inspection, servicing and AMC maintenance",
       },
     ],
@@ -176,7 +129,7 @@ export const metadata = {
     images: [
       {
         url: articleImage,
-        alt: "Fire extinguisher maintenance and fire safety AMC guide by Liaison Bank",
+        alt: "Fire extinguisher maintenance and fire safety AMC guide by AMC Services Private Limited",
       },
     ],
   },
@@ -240,6 +193,9 @@ const jsonLd = {
       url: articleImage,
 
       contentUrl: articleImage,
+      width: 1200,
+      height: 630,
+      encodingFormat: "image/jpeg",
 
       caption:
         "Commercial fire extinguisher inspection, servicing and preventive maintenance",
@@ -279,22 +235,11 @@ const jsonLd = {
       },
 
       author: {
-        "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: siteName,
-        url: siteUrl,
       },
 
       publisher: {
-        "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
-        name: siteName,
-
-        logo: {
-          "@type": "ImageObject",
-          "@id": `${siteUrl}/#logo`,
-          url: organizationLogo,
-        },
       },
 
       articleSection: "Fire Safety Maintenance",
@@ -376,7 +321,7 @@ const jsonLd = {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: siteUrl,
+          item: `${siteUrl}/`,
         },
 
         {
@@ -407,6 +352,7 @@ export default function Page() {
       {/* SEO Structured Data */}
 
       <script
+        id="amc-fire-extinguisher-article-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(
