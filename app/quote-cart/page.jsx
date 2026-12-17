@@ -1054,175 +1054,273 @@ export default function QuoteCartPage() {
 
 
   // =========================Bank transfer flow (new)=========================
-  const handleSubmit = useCallback(
-    async (e) => {
-      e.preventDefault();
-      if (!activeQuoteItems.length) return;
+// =========================
+// Bank transfer flow
+// =========================
 
+const handleSubmit = useCallback(
+  async (e) => {
+    e.preventDefault();
 
+    if (!activeQuoteItems.length) return;
 
-      setSubmitting(true);
+    // ==========================================
+    // GET ACCESS TOKEN FROM SESSION STORAGE
+    // ==========================================
+
+    const accessToken = sessionStorage.getItem("access_token");
+
+    if (!accessToken) {
+      Swal.fire({
+        icon: "warning",
+        title: "Login Required",
+        text: "Please login to create a quotation.",
+        confirmButtonColor: "#cd7913",
+        customClass: SWAL_CLASSES,
+      });
+
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const itemsPayload = buildQuoteItems(
+        activeQuoteItems,
+        form.property_type
+      );
+
+      const headerDuration =
+        activeQuoteItems[0]?.selectedDuration ||
+        form.duration ||
+        "12 Months";
+
+      const headerDiscount =
+        getDiscountForDuration(headerDuration);
+
+      const payload = {
+        customer_name: form.name.trim(),
+        company_name: form.company_name.trim(),
+        mobile: form.phone.trim(),
+        email: form.email.trim(),
+        service_address: form.address.trim(),
+        city: form.city.trim(),
+        state: form.state.trim(),
+        pincode: form.pincode.trim(),
+
+        shipping_address: (
+          form.shipping_address || ""
+        ).trim(),
+
+        shipping_city: (
+          form.shipping_city || ""
+        ).trim(),
+
+        shipping_state: (
+          form.shipping_state || ""
+        ).trim(),
+
+        shipping_pincode: (
+          form.shipping_pincode || ""
+        ).trim(),
+
+        shipping_mobile: (
+          form.shipping_mobile || ""
+        ).trim(),
+
+        shipping_email: (
+          form.shipping_email || ""
+        ).trim(),
+
+        remarks: form.notes.trim(),
+        property_type: form.property_type,
+        duration: headerDuration,
+        discount_percentage: headerDiscount,
+        price_list: form.price_list,
+        items: itemsPayload,
+        share_key: DEFAULT_SHARE_KEY,
+      };
+
+      // ==========================================
+      // CREATE QUOTATION WITH USER ACCESS TOKEN
+      // ==========================================
+
+      const res = await fetch(QUOTE_API, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+
+          // User access token from session
+          Authorization: `Bearer ${accessToken}`,
+        },
+
+        body: JSON.stringify(payload),
+      });
+
+      const raw = await res.text();
+
+      // ==========================================
+      // HANDLE INVALID OR EXPIRED TOKEN
+      // ==========================================
+
+      if (res.status === 401) {
+        throw new Error(
+          "Your session has expired or is invalid. Please login again."
+        );
+      }
+
+      if (!res.ok) {
+        throw new Error(
+          parseFrappeError(raw, res.status)
+        );
+      }
+
+      let data = {};
+
       try {
-        const itemsPayload = buildQuoteItems(
-          activeQuoteItems,
-          form.property_type
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error(
+          "Server returned non-JSON: " +
+            raw.slice(0, 200)
+        );
+      }
+
+      const msg = data?.message || {};
+
+      const quotationId =
+        msg.quotation ||
+        msg.name ||
+        msg.data?.name ||
+        "";
+
+      if (!quotationId) {
+        throw new Error(
+          "Quotation was created, but its ID was not returned by the API."
+        );
+      }
+
+      const viewUrl = buildPrintUrl(msg.print_url);
+
+      const pdfUrl = buildPrintUrl(msg.print_url, {
+        download: true,
+      });
+
+      const quoteInfo = {
+        number: quotationId,
+        pdfUrl,
+        viewUrl,
+        grandTotal: msg.grand_total,
+        currency: msg.currency || "INR",
+        customer: msg.customer || form.name.trim(),
+        duration: msg.duration,
+        priceList: msg.price_list,
+        shareKey: msg.share_key,
+      };
+
+      // ==========================================
+      // CREATE SALES ORDER FROM QUOTATION
+      // ==========================================
+
+      const soResult =
+        await createSalesOrderFromQuotation(
+          quotationId
         );
 
-        const headerDuration =
-          activeQuoteItems[0]?.selectedDuration ||
-          form.duration ||
-          "12 Months";
+      if (!soResult.ok) {
+        console.error(
+          "[QuoteCartPage] Sales Order creation failed:",
+          soResult.error
+        );
 
-        const headerDiscount = getDiscountForDuration(headerDuration);
-
-        const payload = {
-          customer_name: form.name.trim(),
-          company_name: form.company_name.trim(),
-          mobile: form.phone.trim(),
-          email: form.email.trim(),
-          service_address: form.address.trim(),
-          city: form.city.trim(),
-          state: form.state.trim(),
-          pincode: form.pincode.trim(),
-          shipping_address: (form.shipping_address || "").trim(),
-          shipping_city: (form.shipping_city || "").trim(),
-          shipping_state: (form.shipping_state || "").trim(),
-          shipping_pincode: (form.shipping_pincode || "").trim(),
-          shipping_mobile: (form.shipping_mobile || "").trim(),
-          shipping_email: (form.shipping_email || "").trim(),
-          remarks: form.notes.trim(),
-          property_type: form.property_type,
-          duration: headerDuration,
-          discount_percentage: headerDiscount,
-          price_list: form.price_list,
-          items: itemsPayload,
-          share_key: DEFAULT_SHARE_KEY,
-        };
-
-        const res = await fetch(QUOTE_API, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const raw = await res.text();
-
-        if (!res.ok) {
-          throw new Error(parseFrappeError(raw, res.status));
-        }
-
-        let data = {};
-        try {
-          data = raw ? JSON.parse(raw) : {};
-        } catch {
-          throw new Error("Server returned non-JSON: " + raw.slice(0, 200));
-        }
-
-        const msg = data?.message || {};
-
-        const quotationId =
-          msg.quotation || msg.name || msg.data?.name || "";
-
-        if (!quotationId) {
-          throw new Error(
-            "Quotation was created, but its ID was not returned by the API."
-          );
-        }
-
-        const viewUrl = buildPrintUrl(msg.print_url);
-        const pdfUrl = buildPrintUrl(msg.print_url, { download: true });
-
-        const quoteInfo = {
-          number: quotationId,
-          pdfUrl,
-          viewUrl,
-          grandTotal: msg.grand_total,
-          currency: msg.currency || "INR",
-          customer: msg.customer || form.name.trim(),
-          duration: msg.duration,
-          priceList: msg.price_list,
-          shareKey: msg.share_key,
-        };
-
-        // Create Sales Order from quotation
-        const soResult = await createSalesOrderFromQuotation(quotationId);
-
-        if (!soResult.ok) {
-          console.error(
-            "[QuoteCartPage] Sales Order creation failed:",
-            soResult.error
-          );
-
-          quoteInfo.paymentStatus = "Pending";
-        } else {
-          quoteInfo.salesOrder = soResult.name;
-          quoteInfo.paymentRequest = soResult.paymentRequest;
-          quoteInfo.paymentToken = soResult.paymentToken;
-          quoteInfo.paymentStatus = "Pending";
-        }
-
-        // DO NOT OPEN RAZORPAY
-        // Show Bank Account Payment Modal instead
-
-        setBankPaymentDetails({
-          number: quotationId,
-          salesOrder: soResult.ok ? soResult.name : null,
-          grandTotal: msg.grand_total,
-          currency: msg.currency || "INR",
-          customerName: form.name.trim(),
-          companyName: form.company_name.trim(),
-          mobile: form.phone.trim(),
-          email: form.email.trim(),
-          duration: msg.duration || form.duration,
-          pdfUrl,
-          paymentStatus: "Pending",
-        });
-
-        setBankPaymentOpen(true);
-        setCreatedQuote(quoteInfo);
-
-        if (quoteItems === null) {
-          setSubmitted(true);
-          clearItems();
-        } else {
-          removeItem(quoteItems[0].item_code);
-          showToast("Quote requested for this item");
-        }
-        setQuoteOpen(false);
-
-      } catch (err) {
-        console.error("[QuoteCartPage] quote submit failed:", err);
-        Swal.fire({
-          icon: "error",
-          title: "Something went wrong",
-          html: `
-            <p style="margin:0;color:#4b5563;line-height:1.5;">
-              ${err.message || "Please try again."}
-            </p>
-          `,
-          confirmButtonColor: "#cd7913",
-          customClass: SWAL_CLASSES,
-        });
-      } finally {
-        setSubmitting(false);
-        if (Swal.isVisible() && Swal.getConfirmButton() === null) {
-          Swal.close();
-        }
+        quoteInfo.paymentStatus = "Pending";
+      } else {
+        quoteInfo.salesOrder = soResult.name;
+        quoteInfo.paymentRequest =
+          soResult.paymentRequest;
+        quoteInfo.paymentToken =
+          soResult.paymentToken;
+        quoteInfo.paymentStatus = "Pending";
       }
-    },
-    [
-      activeQuoteItems,
-      buildQuoteItems,
-      form,
-      quoteItems,
-      clearItems,
-      removeItem,
-      showToast,
-    ]
-  );
+
+      // ==========================================
+      // BANK ACCOUNT PAYMENT MODAL
+      // ==========================================
+
+      setBankPaymentDetails({
+        number: quotationId,
+        salesOrder: soResult.ok
+          ? soResult.name
+          : null,
+
+        grandTotal: msg.grand_total,
+        currency: msg.currency || "INR",
+        customerName: form.name.trim(),
+        companyName: form.company_name.trim(),
+        mobile: form.phone.trim(),
+        email: form.email.trim(),
+        duration: msg.duration || form.duration,
+        pdfUrl,
+        paymentStatus: "Pending",
+      });
+
+      setBankPaymentOpen(true);
+      setCreatedQuote(quoteInfo);
+
+      // ==========================================
+      // UPDATE CART
+      // ==========================================
+
+      if (quoteItems === null) {
+        setSubmitted(true);
+        clearItems();
+      } else {
+        removeItem(quoteItems[0].item_code);
+        showToast("Quote requested for this item");
+      }
+
+      setQuoteOpen(false);
+
+    } catch (err) {
+      console.error(
+        "[QuoteCartPage] quote submit failed:",
+        err
+      );
+
+      Swal.fire({
+        icon: "error",
+        title: "Something went wrong",
+        text: err.message || "Please try again.",
+        confirmButtonColor: "#cd7913",
+        customClass: SWAL_CLASSES,
+      });
+
+    } finally {
+      setSubmitting(false);
+
+      if (
+        Swal.isVisible() &&
+        Swal.getConfirmButton() === null
+      ) {
+        Swal.close();
+      }
+    }
+  },
+  [
+    activeQuoteItems,
+    buildQuoteItems,
+    form,
+    quoteItems,
+    clearItems,
+    removeItem,
+    showToast,
+  ]
+);
+
+
+
   const catalogTypes = useMemo(() => {
     const map = new Map();
     catalog.forEach((it) => {

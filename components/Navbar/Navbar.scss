@@ -788,3 +788,40 @@
     .an__supplierBtn, .an__associationBtn { width: 38px; height: 38px; }
   }
 }
+
+
+/* Responsive account and navigation layout — keep at end */
+.an, .an__inner, .an__right, .an__mobileAccount, .an__cta, .an__burger {
+  box-sizing: border-box;
+}
+.an .an__inner { width: 100%; min-width: 0; }
+.an .an__mobileAccount { display: none; }
+.an .an__desktopAccount { flex: 0 0 auto; }
+
+@media (max-width: 1400px) {
+  .an .an__logoImg { width: clamp(110px, 14vw, 190px); height: auto; max-height: 70px; }
+  .an .an__supplierBtn, .an .an__associationBtn { width: 44px; height: 44px; padding: 0; gap: 0; }
+  .an .an__supplierBtn .an__ctaText, .an .an__associationBtn .an__ctaText { display: none; }
+}
+@media (max-width: 1100px) {
+  .an, .an.an--scrolled { padding: 8px 12px; }
+  .an .an__inner, .an.an--scrolled .an__inner { height: 70px; padding: 0 8px; gap: 8px; }
+  .an .an__nav, .an .an__supplierBtn, .an .an__associationBtn, .an .an__desktopAccount { display: none; }
+  .an .an__logo { flex: 0 1 auto; min-width: 0; }
+  .an .an__logoImg, .an.an--scrolled .an__logoImg { width: clamp(100px, 32vw, 170px); max-width: 100%; height: auto; max-height: 58px; }
+  .an .an__right { flex: 0 0 auto; gap: 8px; margin-left: auto; }
+  .an .an__right > .an__cta:not(.an__supplierBtn):not(.an__associationBtn), .an .an__burger, .an .an__mobileAccount {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; flex: 0 0 44px; padding: 0; margin: 0; gap: 0; border-radius: 50%;
+  }
+  .an .an__right > .an__cta .an__ctaText, .an .an__right > .an__cta .an__ctaArrow { display: none; }
+  .an .an__right > .an__cta .an__ctaIcon { width: 18px; height: 18px; }
+  .an .an__mobileAccount { background: #e87500; color: white; text-decoration: none; font-size: 14px; font-weight: 700; }
+}
+@media (max-width: 380px) {
+  .an, .an.an--scrolled { padding: 6px 8px; }
+  .an .an__inner, .an.an--scrolled .an__inner { padding: 0 4px; gap: 6px; height: 64px; }
+  .an .an__right { gap: 5px; }
+}
+.an__mobileInner, .an__mobileTop, .an__mobileLink, .an__mobileCta { box-sizing: border-box; }
+.an__mobileCta { max-width: 100%; text-align: center; white-space: normal; }
