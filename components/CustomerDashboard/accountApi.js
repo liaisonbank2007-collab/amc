@@ -16,6 +16,7 @@ const API_URL = (
 
 const previewData = {
   profile: {
+    payments: [],
   
   },
 
@@ -736,5 +737,257 @@ export async function logoutAccount() {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     }
+  }
+}
+
+
+
+// ==========================================
+// GET REAL AMC PAYMENT HISTORY
+// ALWAYS CALL REAL API
+// AUTOMATICALLY USE JWT TOKEN
+// ==========================================
+
+export async function getPaymentHistory() {
+  try {
+    const token = getAuthToken();
+
+    if (!token) {
+      throw new Error(
+        "Please sign in to view your payment history."
+      );
+    }
+
+    const data = await apiRequest(
+      "/amc/payment-history",
+      {
+        method: "GET",
+      }
+    );
+
+    const result = data?.message ?? data;
+
+    if (
+      !result ||
+      result.status !== "success" ||
+      !Array.isArray(result.data)
+    ) {
+      throw new Error(
+        "Invalid payment history response."
+      );
+    }
+
+    const payments = result.data.map((item) => ({
+      id: item.payment_entry,
+
+      userId: item.custom_amc_user_id,
+
+      date: item.posting_date,
+
+      customer: item.customer,
+
+      customerName: item.customer_name,
+
+      amount: Number(item.paid_amount ?? 0),
+
+      method: item.mode_of_payment || "Not specified",
+
+      referenceNo: item.reference_no || "",
+
+      referenceDate: item.reference_date,
+
+      status: item.status || "Unknown",
+
+      company: item.company,
+
+      references: Array.isArray(item.references)
+        ? item.references.map((reference) => ({
+            type: reference.reference_doctype,
+
+            name: reference.reference_name,
+
+            grandTotal: Number(
+              reference.grand_total ?? 0
+            ),
+
+            outstandingAmount: Number(
+              reference.outstanding_amount ?? 0
+            ),
+
+            allocatedAmount: Number(
+              reference.allocated_amount ?? 0
+            ),
+          }))
+        : [],
+    }));
+
+    payments.sort((a, b) =>
+      String(b.date || "").localeCompare(
+        String(a.date || "")
+      )
+    );
+
+    return {
+      success: true,
+
+      userId: result.custom_amc_user_id,
+
+      customer: result.customer,
+
+      customerDetails: result.customer_details,
+
+      totalPaid: Number(result.total_paid_all ?? 0),
+
+      totalCount: Number(
+        result.total_count ?? payments.length
+      ),
+
+      page: Number(result.page ?? 1),
+
+      pageSize: Number(result.page_size ?? 20),
+
+      pageTotalPaid: Number(
+        result.page_total_paid ?? 0
+      ),
+
+      payments,
+    };
+
+  } catch (error) {
+    console.error(
+      "[Payment History] Error:",
+      error.message
+    );
+
+    throw error;
+  }
+}
+
+
+// ==========================================
+// GET REAL AMC VISIT SUMMARY
+// ALWAYS CALL REAL API
+// AUTOMATICALLY USE LOGGED-IN USER TOKEN
+// ==========================================
+
+export async function getVisitSummary() {
+  try {
+    const token = getAuthToken();
+
+    if (!token) {
+      throw new Error(
+        "Please sign in to view your AMC services."
+      );
+    }
+
+    const data = await apiRequest(
+      "/amc/visit-summary",
+      {
+        method: "GET",
+      }
+    );
+
+    const result = data?.message ?? data;
+
+    // ==========================================
+    // VALIDATE RESPONSE
+    // ==========================================
+
+    if (
+      !result ||
+      !Array.isArray(result.services) ||
+      result.total_services == null ||
+      result.total_visits == null ||
+      result.completed_visits == null ||
+      result.pending_visits == null
+    ) {
+      throw new Error(
+        "Invalid AMC visit summary response."
+      );
+    }
+
+    const count = (value) => {
+      const number = Number(value);
+
+      if (
+        value == null ||
+        !Number.isSafeInteger(number) ||
+        number < 0
+      ) {
+        throw new Error("Invalid AMC visit count.");
+      }
+
+      return number;
+    };
+
+    // ==========================================
+    // MAP AMC SERVICE RECORDS
+    // ==========================================
+
+    const services = result.services.map(
+      (item, index) => ({
+        id: [
+          item.service_coordinator,
+          item.item_code,
+          index,
+        ].join("-"),
+
+        serviceCoordinator:
+          item.service_coordinator || "",
+
+        itemCode:
+          item.item_code || "",
+
+        amcType:
+          item.amc_type || "AMC Service",
+
+        amcSubType:
+          item.amc_sub_type || "",
+
+        totalVisits:
+          count(item.total_visits),
+
+        completedVisits:
+          count(item.completed_visits),
+
+        pendingVisits:
+          count(item.pending_visits),
+
+        status:
+          item.visit_status || "Unknown",
+      })
+    );
+
+    // ==========================================
+    // RETURN AMC VISIT SUMMARY
+    // ==========================================
+
+    return {
+      success: true,
+
+      userId: result.amc_user_id,
+
+      totalServices:
+        count(result.total_services),
+
+      totalVisits:
+        count(result.total_visits),
+
+      completedVisits:
+        count(result.completed_visits),
+
+      pendingVisits:
+        count(result.pending_visits),
+
+      services,
+    };
+
+  } catch (error) {
+    console.error(
+      "[AMC Visit Summary] Error:",
+      error.message
+    );
+
+    throw error;
   }
 }

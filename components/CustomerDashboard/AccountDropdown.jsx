@@ -49,11 +49,11 @@ const ACCOUNT_LINKS = [
     icon: ShieldCheck,
     tab: "contracts",
   },
-  {
-    label: "Invoices & Receipts",
-    icon: Receipt,
-    tab: "invoices",
-  },
+//   {
+//     label: "Invoices & Receipts",
+//     icon: Receipt,
+//     tab: "invoices",
+//   },
 ];
 
 export default function AccountDropdown({
