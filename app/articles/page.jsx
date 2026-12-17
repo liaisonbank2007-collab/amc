@@ -1,4 +1,3 @@
-
 import ArticlesClient from "./ArticlesClient";
 
 // ==========================================
@@ -6,82 +5,36 @@ import ArticlesClient from "./ArticlesClient";
 // ==========================================
 
 const siteUrl = "https://amc.liaisonbank.com";
-
 const pageUrl = `${siteUrl}/articles`;
-
-const siteName = "Liaison Bank AMC";
+const companyName = "AMC Services Private Limited";
 
 const seoTitle =
-  "AMC Articles, Maintenance Guides & Safety Insights";
+  "AMC Articles, Maintenance Guides & Safety Insights | AMC Services Private Limited";
 
 const seoDescription =
-  "Explore expert AMC articles, maintenance guides and safety insights on fire safety, electrical audits, pest control, water tank cleaning and facility maintenance in Mumbai, Navi Mumbai and India.";
+  "Explore AMC articles, maintenance guides and safety insights from AMC Services Private Limited on fire safety, electrical audits, pest control, water tank cleaning and facility maintenance in Mumbai and Navi Mumbai.";
 
 const ogImage = `${siteUrl}/images/amc-og-image.png`;
+const imageAlt = "AMC articles and maintenance guides by AMC Services Private Limited";
 
 // ==========================================
 // PAGE METADATA
 // ==========================================
 
 export const metadata = {
-  title: seoTitle,
-
+  title: { absolute: seoTitle },
   description: seoDescription,
 
-  keywords: [
-    "Liaison Bank AMC",
-    "AMC Articles",
-    "Annual Maintenance Contract Articles",
-    "AMC Maintenance Guides",
-    "Facility Maintenance Articles",
-    "Building Maintenance Tips",
-    "Commercial Maintenance Services",
-    "Preventive Maintenance Guide",
-    "Industrial Maintenance Articles",
-    "Business Maintenance Tips",
-    "Fire Safety Articles",
-    "Fire Extinguisher Maintenance",
-    "Fire Extinguisher Refilling Guide",
-    "Electrical Audit Articles",
-    "Electrical Safety Guidelines",
-    "Pest Control Articles",
-    "Commercial Kitchen Pest Control",
-    "Restaurant Pest Control",
-    "Water Tank Cleaning Guide",
-    "Commercial Water Tank Cleaning",
-    "Restaurant AMC Services",
-    "Restaurant Maintenance Guide",
-    "Commercial Building Maintenance",
-    "Facility Management Insights",
-    "Maintenance Safety Guidelines",
-    "AMC Services Mumbai",
-    "AMC Services Navi Mumbai",
-    "AMC Services Maharashtra",
-    "AMC Services India",
-    "Annual Maintenance Contract India",
-  ],
-
-  authors: [
-    {
-      name: siteName,
-      url: siteUrl,
-    },
-  ],
-
-  creator: siteName,
-
-  publisher: siteName,
-
+  authors: [{ name: companyName, url: siteUrl }],
+  creator: companyName,
+  publisher: companyName,
   category: "Annual Maintenance and Facility Management",
 
-  alternates: {
-    canonical: pageUrl,
-  },
+  alternates: { canonical: pageUrl },
 
   robots: {
     index: true,
     follow: true,
-
     googleBot: {
       index: true,
       follow: true,
@@ -92,33 +45,33 @@ export const metadata = {
   },
 
   openGraph: {
-    title: `${seoTitle} | ${siteName}`,
-    description: seoDescription,
-    url: pageUrl,
-    siteName: siteName,
-    locale: "en_IN",
     type: "website",
-
+    locale: "en_IN",
+    siteName: companyName,
+    url: pageUrl,
+    title: seoTitle,
+    description: seoDescription,
     images: [
       {
         url: ogImage,
         width: 1200,
         height: 630,
-        alt: "Liaison Bank AMC Articles and Maintenance Insights",
+        type: "image/png",
+        alt: imageAlt,
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: `${seoTitle} | ${siteName}`,
+    title: seoTitle,
     description: seoDescription,
-    images: [ogImage],
+    images: [{ url: ogImage, alt: imageAlt }],
   },
 };
 
 // ==========================================
-// ARTICLES STRUCTURED DATA
+// ARTICLES DATA
 // ==========================================
 
 const articles = [
@@ -165,7 +118,7 @@ const articles = [
 ];
 
 // ==========================================
-// JSON-LD SCHEMA
+// ARTICLES STRUCTURED DATA
 // ==========================================
 
 const jsonLd = {
@@ -179,104 +132,65 @@ const jsonLd = {
       name: seoTitle,
       description: seoDescription,
       inLanguage: "en-IN",
-
-      isPartOf: {
-        "@id": `${siteUrl}/#website`,
-      },
-
-      publisher: {
-        "@id": `${siteUrl}/#organization`,
-      },
-
-      breadcrumb: {
-        "@id": `${pageUrl}#breadcrumb`,
-      },
-
-      mainEntity: {
-        "@id": `${pageUrl}#article-list`,
-      },
-
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      mainEntity: { "@id": `${pageUrl}#article-list` },
       about: [
-        {
-          "@type": "Thing",
-          name: "Annual Maintenance Contracts",
-        },
-        {
-          "@type": "Thing",
-          name: "Fire Safety",
-        },
-        {
-          "@type": "Thing",
-          name: "Electrical Audits",
-        },
-        {
-          "@type": "Thing",
-          name: "Pest Control",
-        },
-        {
-          "@type": "Thing",
-          name: "Water Tank Cleaning",
-        },
-        {
-          "@type": "Thing",
-          name: "Facility Maintenance",
-        },
-      ],
+        "Annual Maintenance Contracts",
+        "Fire Safety",
+        "Electrical Audits",
+        "Pest Control",
+        "Water Tank Cleaning",
+        "Facility Maintenance",
+      ].map((name) => ({ "@type": "Thing", name })),
     },
 
-    // ======================================
-    // BREADCRUMB SCHEMA
-    // ======================================
+    {
+      "@type": "ImageObject",
+      "@id": `${pageUrl}#primaryimage`,
+      url: ogImage,
+      contentUrl: ogImage,
+      width: 1200,
+      height: 630,
+      encodingFormat: "image/png",
+      caption: imageAlt,
+    },
 
     {
       "@type": "BreadcrumbList",
       "@id": `${pageUrl}#breadcrumb`,
-
       itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: siteUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "Articles",
-          item: pageUrl,
-        },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Articles", item: pageUrl },
       ],
     },
-
-    // ======================================
-    // ARTICLE LIST SCHEMA
-    // ======================================
 
     {
       "@type": "ItemList",
       "@id": `${pageUrl}#article-list`,
       name: "AMC Articles and Maintenance Guides",
       numberOfItems: articles.length,
+      itemListElement: articles.map((article, index) => {
+        const articleUrl = `${pageUrl}/${article.slug}`;
 
-      itemListElement: articles.map((article, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-
-        item: {
-          "@type": "Article",
-          "@id": `${pageUrl}/${article.slug}#article`,
-          url: `${pageUrl}/${article.slug}`,
-          headline: article.title,
-          description: article.description,
-          image: `${siteUrl}${article.image}`,
-          articleSection: article.category,
-          inLanguage: "en-IN",
-
-          publisher: {
-            "@id": `${siteUrl}/#organization`,
+        return {
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Article",
+            "@id": `${articleUrl}#article`,
+            url: articleUrl,
+            headline: article.title,
+            description: article.description,
+            image: new URL(article.image, siteUrl).href,
+            articleSection: article.category,
+            inLanguage: "en-IN",
+            publisher: { "@id": `${siteUrl}/#organization` },
           },
-        },
-      })),
+        };
+      }),
     },
   ],
 };
@@ -289,12 +203,10 @@ export default function ArticlesPage() {
   return (
     <>
       <script
+        id="amc-articles-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
 

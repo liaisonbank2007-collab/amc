@@ -9,50 +9,42 @@ import {
 } from "./amc-api";
 
 // ==========================================
-// SEO CONFIGURATION
+// COMPANY CONFIGURATION
 // ==========================================
+
+const siteUrl = SITE_URL.replace(/\/+$/, "");
 
 const companyName = "AMC Services Private Limited";
 
-const brandName = "Liaison Bank AMC";
+const servicesPath = `/${SERVICES_PATH.replace(
+  /^\/+|\/+$/g,
+  ""
+)}`;
 
-const pageUrl = `${SITE_URL.replace(/\/+$/, "")}/${SERVICES_PATH.replace(/^\/+|\/+$/g, "")}`;
+const pageUrl = `${siteUrl}${servicesPath}`;
 
-const seoTitle =
-  "AMC Services in Mumbai | AMC Services Private Limited";
+const title =
+  "Annual Maintenance Contract Services in Mumbai | AMC Services Private Limited";
 
-const seoDescription =
-  "AMC Services Private Limited provides annual maintenance contracts in Mumbai and Navi Mumbai, including fire safety, electrical audits, PNG maintenance, pest control, water tank cleaning and license renewal assistance.";
+const description =
+  "Explore annual maintenance contract services from AMC Services Private Limited in Mumbai and Navi Mumbai, including fire safety, fire extinguisher refilling, electrical audits, PNG maintenance, pest control, water tank cleaning and license renewal services.";
 
-const ogImage = "/images/amc-og-image.png";
+const ogImage = `${siteUrl}/images/amc-og-image.png`;
+
+const organizationId = `${siteUrl}/#organization`;
+
+const websiteId = `${siteUrl}/#website`;
 
 // ==========================================
-// PAGE SEO METADATA
+// SERVICES PAGE SEO METADATA
 // ==========================================
 
 export const metadata = {
-  metadataBase: new URL(SITE_URL),
-
   title: {
-    absolute: seoTitle,
+    absolute: title,
   },
 
-  description: seoDescription,
-
-  applicationName: companyName,
-
-  authors: [
-    {
-      name: companyName,
-      url: SITE_URL,
-    },
-  ],
-
-  creator: companyName,
-
-  publisher: companyName,
-
-  category: "Annual Maintenance Contract Services",
+  description,
 
   // ========================================
   // CANONICAL URL
@@ -80,7 +72,7 @@ export const metadata = {
   },
 
   // ========================================
-  // OPEN GRAPH SEO
+  // OPEN GRAPH
   // ========================================
 
   openGraph: {
@@ -92,9 +84,9 @@ export const metadata = {
 
     url: pageUrl,
 
-    title: seoTitle,
+    title,
 
-    description: seoDescription,
+    description,
 
     images: [
       {
@@ -112,33 +104,43 @@ export const metadata = {
   },
 
   // ========================================
-  // TWITTER / X SEO
+  // TWITTER / X
   // ========================================
 
   twitter: {
     card: "summary_large_image",
 
-    title: seoTitle,
+    title,
 
-    description: seoDescription,
+    description,
 
     images: [ogImage],
   },
 };
 
 // ==========================================
-// GENERATE STRUCTURED DATA
+// SERVICE URL GENERATOR
+// ==========================================
+
+function getServiceUrl(slug) {
+  return `${pageUrl}/${encodeURIComponent(slug)}`;
+}
+
+// ==========================================
+// SERVICES PAGE STRUCTURED DATA
 // ==========================================
 
 function generateStructuredData(services) {
-  const siteUrl = SITE_URL.replace(/\/+$/, "");
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+
+  const serviceListId = `${pageUrl}#services`;
 
   return {
     "@context": "https://schema.org",
 
     "@graph": [
       // ====================================
-      // COLLECTION PAGE SCHEMA
+      // COLLECTION PAGE
       // ====================================
 
       {
@@ -148,41 +150,55 @@ function generateStructuredData(services) {
 
         url: pageUrl,
 
-        name: seoTitle,
+        name: title,
 
-        description: seoDescription,
+        description,
 
         isPartOf: {
-          "@id": `${siteUrl}/#website`,
+          "@id": websiteId,
         },
 
         about: {
-          "@id": `${siteUrl}/#organization`,
+          "@id": organizationId,
         },
 
         publisher: {
-          "@id": `${siteUrl}/#organization`,
+          "@id": organizationId,
         },
 
-        inLanguage: "en-IN",
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+
+          url: ogImage,
+
+          width: 1200,
+
+          height: 630,
+        },
 
         breadcrumb: {
-          "@id": `${pageUrl}#breadcrumb`,
+          "@id": breadcrumbId,
         },
 
-        mainEntity: {
-          "@id": `${pageUrl}#services`,
-        },
+        ...(services.length
+          ? {
+              mainEntity: {
+                "@id": serviceListId,
+              },
+            }
+          : {}),
+
+        inLanguage: "en-IN",
       },
 
       // ====================================
-      // BREADCRUMB SCHEMA
+      // BREADCRUMB STRUCTURED DATA
       // ====================================
 
       {
         "@type": "BreadcrumbList",
 
-        "@id": `${pageUrl}#breadcrumb`,
+        "@id": breadcrumbId,
 
         itemListElement: [
           {
@@ -208,63 +224,75 @@ function generateStructuredData(services) {
       },
 
       // ====================================
-      // DYNAMIC SERVICE LIST SCHEMA
+      // DYNAMIC SERVICE LIST
       // ====================================
 
-      {
-        "@type": "ItemList",
+      ...(services.length
+        ? [
+            {
+              "@type": "ItemList",
 
-        "@id": `${pageUrl}#services`,
+              "@id": serviceListId,
 
-        name: "Annual Maintenance Contract Services",
+              name: "Annual Maintenance Contract Services",
 
-        description:
-          "Professional AMC services offered by AMC Services Private Limited in Mumbai and Navi Mumbai.",
+              description:
+                "Professional annual maintenance contract services offered by AMC Services Private Limited in Mumbai and Navi Mumbai.",
 
-        numberOfItems: services.length,
+              numberOfItems: services.length,
 
-        itemListElement: services.map((service, index) => {
-          const serviceUrl =
-            `${pageUrl}/${encodeURIComponent(service.slug)}`;
+              itemListElement: services.map(
+                (service, index) => {
+                  const serviceUrl =
+                    getServiceUrl(service.slug);
 
-          return {
-            "@type": "ListItem",
+                  return {
+                    "@type": "ListItem",
 
-            position: index + 1,
+                    position: index + 1,
 
-            item: {
-              "@type": "Service",
+                    name: service.title,
 
-              "@id": `${serviceUrl}#service`,
+                    url: serviceUrl,
 
-              name: service.title,
+                    item: {
+                      "@type": "Service",
 
-              serviceType: service.title,
+                      "@id": `${serviceUrl}#service`,
 
-              url: serviceUrl,
+                      name: service.title,
 
-              ...(service.desc
-                ? { description: service.desc }
-                : {}),
+                      serviceType: service.title,
 
-              provider: {
-                "@id": `${siteUrl}/#organization`,
-              },
+                      url: serviceUrl,
 
-              areaServed: [
-                {
-                  "@type": "City",
-                  name: "Mumbai",
-                },
-                {
-                  "@type": "City",
-                  name: "Navi Mumbai",
-                },
-              ],
+                      ...(service.desc
+                        ? {
+                            description: service.desc,
+                          }
+                        : {}),
+
+                      provider: {
+                        "@id": organizationId,
+                      },
+
+                      areaServed: [
+                        {
+                          "@type": "City",
+                          name: "Mumbai",
+                        },
+                        {
+                          "@type": "City",
+                          name: "Navi Mumbai",
+                        },
+                      ],
+                    },
+                  };
+                }
+              ),
             },
-          };
-        }),
-      },
+          ]
+        : []),
     ],
   };
 }
@@ -277,35 +305,49 @@ export default async function Page() {
   const data = await getAMCServices();
 
   // ========================================
-  // MAP API SERVICES
+  // MAP DYNAMIC API SERVICES
   // ========================================
 
-  const services = data.map((service) => ({
-    id: service.id,
+  const services = (
+    Array.isArray(data) ? data : []
+  )
+    .map((service) => ({
+      id: service.id,
 
-    title: service.amcType,
+      title:
+        service.amcType ||
+        service.amc_type ||
+        service.title ||
+        service.name ||
+        "",
 
-    slug: service.slug,
+      slug: service.slug || "",
 
-    desc: service.description || "",
+      desc: service.description || "",
 
-    icon: getServiceImage(service.serviceImage),
+      icon: getServiceImage(service.serviceImage),
 
-    tag: service.tag || "AMC Service",
+      tag: service.tag || "AMC Service",
 
-    shortTitle:
-      service.shortTitle || service.amcType,
-  }));
+      shortTitle:
+        service.shortTitle ||
+        service.amcType ||
+        service.amc_type ||
+        service.title ||
+        service.name ||
+        "",
+    }))
+    .filter(
+      (service) =>
+        service.title && service.slug
+    );
 
   // ========================================
-  // PREPARE SEO STRUCTURED DATA
+  // GENERATE PAGE STRUCTURED DATA
   // ========================================
 
-  const structuredData = generateStructuredData(
-    services.filter(
-      (service) => service.title && service.slug
-    )
-  );
+  const structuredData =
+    generateStructuredData(services);
 
   // ========================================
   // RENDER SERVICES PAGE
@@ -313,20 +355,19 @@ export default async function Page() {
 
   return (
     <>
-      {/* SERVICES PAGE STRUCTURED DATA */}
+      {/* SERVICES PAGE SEO STRUCTURED DATA */}
 
       <script
         id="amc-services-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html: JSON.stringify(
+            structuredData
+          ).replace(/</g, "\\u003c"),
         }}
       />
 
-      {/* EXISTING CLIENT COMPONENT */}
+      {/* SERVICES CLIENT COMPONENT */}
 
       <AMCServicesPage services={services} />
     </>

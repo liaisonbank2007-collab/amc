@@ -68,8 +68,8 @@ export default function Footer() {
             <Link href="/" onClick={scrollToTop} className="footer-logo-link">
               <Image
                 src="/logo.png"
-                alt="Liaison Bank"
-                title="Liaison Bank"
+                alt="AMC Services Private Limited"
+                title="AMC Services Private Limited"
                 width={200}
                 height={56}
                 priority
@@ -77,10 +77,7 @@ export default function Footer() {
               />
             </Link>
             <p className="footer-brand-text">
-              Established in 2017–2019 as DBRE India Proprietary, the firm became
-              DBRE India Private Limited in 2019 and rebranded as Liaison Bank in
-              2023. Headquartered in Mumbai, we provide end-to-end licensing,
-              regulatory compliance and project liaisoning services.
+              AMC Services Private Limited provides comprehensive annual maintenance contracts, preventive maintenance, fire safety, electrical audits, PNG pipeline maintenance, pest control, water tank cleaning and license renewal services across Mumbai and Navi Mumbai.
             </p>
             {/* <div className="footer-brand-badges">
               <span className="footer-badge">Est. 2017</span>
@@ -100,7 +97,7 @@ export default function Footer() {
               <li><Link href="/articles">Articles</Link></li>
               <li><Link href="https://www.liaisonbank.com/projects">Projects</Link></li>
               <li><Link href="https://www.liaisonbank.com/client-liaison">Client Liaison</Link></li>
-            
+
             </ul>
           </div>
 
@@ -133,7 +130,7 @@ export default function Footer() {
                 <span>8:00 AM – 5:00 PM</span>
               </div>
               <div className="footer-hours-row">
-              
+
               </div>
               <div className="footer-hours-row footer-hours-row--closed">
                 <span>Sunday</span>
@@ -146,7 +143,8 @@ export default function Footer() {
         {/* ── Bottom bar ─────────────────────────── */}
         <div className="footer-bottom">
           <p className="footer-copyright">
-            © {currentYear} Liaison Bank · Mumbai, India
+            © {new Date().getFullYear()} AMC Services Private Limited.
+            All rights reserved.
           </p>
 
           <div className="footer-legal">

@@ -10,7 +10,6 @@ import WhatsAppEnquiry from "@/components/WhatsAppEnquiry";
 // ==========================================
 // FONTS
 // ==========================================
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,22 +21,33 @@ const geistMono = Geist_Mono({
 });
 
 // ==========================================
-// WEBSITE CONFIGURATION
+// COMPANY CONFIGURATION
 // ==========================================
 
 const siteUrl = "https://amc.liaisonbank.com";
 
-const siteName = "Liaison Bank AMC";
+const companyName = "AMC Services Private Limited";
+
+const shortCompanyName = "AMC Services Pvt Ltd";
 
 const ogImage = "/images/amc-og-image.png";
 
 const organizationLogo = "/organization-logo.png";
 
 const seoTitle =
-  "Annual Maintenance Contract (AMC) Services | Liaison Bank";
+  "AMC Services Private Limited | Annual Maintenance Services in Mumbai";
 
 const seoDescription =
-  "Liaison Bank provides AMC services in Mumbai and Navi Mumbai, including fire safety, electrical audits, PNG maintenance, pest control and water tank cleaning.";
+  "AMC Services Private Limited provides annual maintenance contracts, fire safety, electrical audits, PNG maintenance, pest control and water tank cleaning in Mumbai and Navi Mumbai.";
+
+const googleBusinessUrl =
+  process.env.GOOGLE_BUSINESS_PROFILE_URL?.trim() || "";
+
+const businessPhone =
+  process.env.AMC_BUSINESS_PHONE?.trim() || "";
+
+const businessEmail =
+  process.env.AMC_BUSINESS_EMAIL?.trim() || "";
 
 // ==========================================
 // GLOBAL SEO METADATA
@@ -48,23 +58,25 @@ export const metadata = {
 
   title: {
     default: seoTitle,
-    template: "%s | Liaison Bank",
+    template: `%s | ${companyName}`,
   },
 
   description: seoDescription,
 
-  applicationName: siteName,
+  applicationName: companyName,
 
   authors: [
     {
-      name: siteName,
+      name: companyName,
       url: siteUrl,
     },
   ],
 
-  creator: siteName,
+  creator: companyName,
 
-  publisher: siteName,
+  publisher: companyName,
+
+  category: "Property Maintenance Services",
 
   // ========================================
   // SEARCH ENGINE ROBOTS
@@ -84,7 +96,7 @@ export const metadata = {
   },
 
   // ========================================
-  // OPEN GRAPH SEO
+  // OPEN GRAPH
   // ========================================
 
   openGraph: {
@@ -92,26 +104,25 @@ export const metadata = {
 
     locale: "en_IN",
 
-    siteName: siteName,
+    siteName: companyName,
 
     title: seoTitle,
 
-    description:
-      "Comprehensive annual maintenance contract solutions for residential, commercial and industrial facilities. One partner for safety, compliance and preventive maintenance.",
+    description: seoDescription,
 
     images: [
       {
         url: `${siteUrl}${ogImage}`,
         width: 1200,
         height: 630,
-        alt: "Liaison Bank Annual Maintenance Contract Services",
+        alt: `${companyName} - Annual Maintenance Contract Services`,
         type: "image/png",
       },
     ],
   },
 
   // ========================================
-  // TWITTER / X SEO
+  // TWITTER / X
   // ========================================
 
   twitter: {
@@ -125,7 +136,7 @@ export const metadata = {
   },
 
   // ========================================
-  // FAVICONS AND WEBSITE LOGOS
+  // FAVICONS
   // ========================================
 
   icons: {
@@ -135,51 +146,14 @@ export const metadata = {
         sizes: "any",
         type: "image/x-icon",
       },
-      {
-        url: "/favicon-16x16.png",
-        sizes: "16x16",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-32x32.png",
-        sizes: "32x32",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-48x48.png",
-        sizes: "48x48",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-64x64.png",
-        sizes: "64x64",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-96x96.png",
-        sizes: "96x96",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-128x128.png",
-        sizes: "128x128",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-192x192.png",
-        sizes: "192x192",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-256x256.png",
-        sizes: "256x256",
-        type: "image/png",
-      },
-      {
-        url: "/favicon-512x512.png",
-        sizes: "512x512",
-        type: "image/png",
-      },
+
+      ...[16, 32, 48, 64, 96, 128, 192, 256, 512].map(
+        (size) => ({
+          url: `/favicon-${size}x${size}.png`,
+          sizes: `${size}x${size}`,
+          type: "image/png",
+        })
+      ),
     ],
 
     shortcut: "/favicon.ico",
@@ -195,25 +169,23 @@ export const metadata = {
 };
 
 // ==========================================
-// ORGANIZATION STRUCTURED DATA
+// COMPANY STRUCTURED DATA
 // ==========================================
 
 const organizationSchema = {
-  "@context": "https://schema.org",
-
-  "@type": "Organization",
+  "@type": "LocalBusiness",
 
   "@id": `${siteUrl}/#organization`,
 
-  name: "Liaison Bank AMC",
+  name: companyName,
 
-  alternateName: [
-    "Liaison Bank",
-    "Liaison Bank AMC Services",
-    "Liaison Bank Annual Maintenance Contract Services",
-  ],
+  legalName: companyName,
+
+  alternateName: shortCompanyName,
 
   url: `${siteUrl}/`,
+
+  description: seoDescription,
 
   logo: {
     "@type": "ImageObject",
@@ -228,19 +200,28 @@ const organizationSchema = {
 
     height: 512,
 
-    caption: "Liaison Bank AMC Official Logo",
+    caption: `${companyName} Official Logo`,
   },
 
   image: `${siteUrl}${ogImage}`,
 
-  description:
-    "Liaison Bank provides annual maintenance contract services, fire safety compliance, electrical audits, PNG infrastructure maintenance, pest control, water tank cleaning and license renewal solutions for residential, commercial and industrial facilities.",
+  ...(businessPhone
+    ? { telephone: businessPhone }
+    : {}),
+
+  ...(businessEmail
+    ? { email: businessEmail }
+    : {}),
+
+  // ========================================
+  // REGISTERED BUSINESS ADDRESS
+  // ========================================
 
   address: {
     "@type": "PostalAddress",
 
     streetAddress:
-      "Plot 466, New Apollo CHSL, Beside Blue Tokai Cafe, 14th Road, Khar West",
+      "New Apollo Society, Plot 466, 14th Road, Beside Blue Tokai Cafe, CHSL, Khar West",
 
     addressLocality: "Mumbai",
 
@@ -250,6 +231,64 @@ const organizationSchema = {
 
     addressCountry: "IN",
   },
+
+  // ========================================
+  // SERVICE AREAS
+  // ========================================
+
+  areaServed: [
+    {
+      "@type": "City",
+      name: "Mumbai",
+    },
+    {
+      "@type": "City",
+      name: "Navi Mumbai",
+    },
+  ],
+
+  // ========================================
+  // GOOGLE BUSINESS PROFILE CONNECTION
+  // ========================================
+
+  ...(googleBusinessUrl
+    ? {
+        hasMap: googleBusinessUrl,
+
+        sameAs: [googleBusinessUrl],
+      }
+    : {}),
+
+  // ========================================
+  // SERVICES CATALOGUE
+  // ========================================
+
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+
+    name: "Annual Maintenance Contract Services",
+
+    itemListElement: [
+      "Fire Safety and Maintenance",
+      "Electrical Audit and Maintenance",
+      "PNG Pipeline Maintenance",
+      "Pest Control Services",
+      "Water Tank Cleaning Services",
+      "License Renewal Services",
+    ].map((serviceName) => ({
+      "@type": "Offer",
+
+      itemOffered: {
+        "@type": "Service",
+
+        name: serviceName,
+
+        provider: {
+          "@id": `${siteUrl}/#organization`,
+        },
+      },
+    })),
+  },
 };
 
 // ==========================================
@@ -257,17 +296,15 @@ const organizationSchema = {
 // ==========================================
 
 const websiteSchema = {
-  "@context": "https://schema.org",
-
   "@type": "WebSite",
 
   "@id": `${siteUrl}/#website`,
 
-  name: siteName,
+  name: companyName,
 
   alternateName: [
-    "Liaison Bank AMC Services",
-    "Liaison Bank Annual Maintenance Services",
+    shortCompanyName,
+    "amc.liaisonbank.com",
   ],
 
   url: `${siteUrl}/`,
@@ -282,6 +319,19 @@ const websiteSchema = {
 };
 
 // ==========================================
+// COMBINED STRUCTURED DATA
+// ==========================================
+
+const structuredData = {
+  "@context": "https://schema.org",
+
+  "@graph": [
+    organizationSchema,
+    websiteSchema,
+  ],
+};
+
+// ==========================================
 // ROOT LAYOUT
 // ==========================================
 
@@ -293,15 +343,15 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col">
 
-        {/* SEO Structured Data */}
+        {/* GLOBAL SEO STRUCTURED DATA */}
 
         <script
+          id="amc-company-structured-data"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([
-              organizationSchema,
-              websiteSchema,
-            ]).replace(/</g, "\\u003c"),
+            __html: JSON.stringify(
+              structuredData
+            ).replace(/</g, "\\u003c"),
           }}
         />
 

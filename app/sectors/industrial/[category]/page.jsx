@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import "./IndustrialCategory.scss";
 
 const siteUrl = "https://amc.liaisonbank.com";
+const companyName = "AMC Services Private Limited";
+const industrialUrl = `${siteUrl}/sectors/industrial`;
+const heroImage = `${siteUrl}/images/sectors/industrial-hero.jpg`;
+const heroImageAlt = "Industrial factory maintenance and facility care";
+const imageWidth = 1200;
+const imageHeight = 630;
 
 /* =========================================================
    INDUSTRIAL CATEGORY DATA — SEO-RICH
@@ -52,9 +58,9 @@ const industrialCategories = [
       "Licensing and renewal coordination included",
     ],
     seoTitle:
-      "Manufacturing Plant & Factory AMC Services in Mumbai | Liaison Bank",
+      "Manufacturing Plant & Factory AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for manufacturing plants and factories in Mumbai. Fire safety maintenance, electrical audits, industrial pest control, water tank cleaning and licensing support on a planned schedule.",
+      "Industrial AMC services for manufacturing plants and factories in Mumbai and Navi Mumbai. Fire safety maintenance, electrical audits, industrial pest control, water tank cleaning and licensing support on a planned schedule.",
     keywords: [
       "Manufacturing plant AMC Mumbai",
       "Factory maintenance AMC",
@@ -107,9 +113,9 @@ const industrialCategories = [
       "Licensing and renewal assistance included",
     ],
     seoTitle:
-      "Textile & Garment Industry AMC Services in Mumbai | Liaison Bank",
+      "Textile & Garment Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for textile mills and garment factories in Mumbai. Fire safety maintenance, electrical inspection, production-area pest control, water tank cleaning and licensing support.",
+      "Industrial AMC services for textile mills and garment factories in Mumbai and Navi Mumbai. Fire safety maintenance, electrical inspection, production-area pest control, water tank cleaning and licensing support.",
     keywords: [
       "Textile industry AMC Mumbai",
       "Garment factory maintenance",
@@ -162,9 +168,9 @@ const industrialCategories = [
       "Documentation and renewal assistance included",
     ],
     seoTitle:
-      "Pharmaceutical Industry AMC Services in Mumbai | Liaison Bank",
+      "Pharmaceutical Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for pharmaceutical manufacturing facilities in Mumbai. Facility-focused pest control, electrical audits, fire safety maintenance, water tank cleaning and documentation support.",
+      "Industrial AMC services for pharmaceutical manufacturing facilities in Mumbai and Navi Mumbai. Facility-focused pest control, electrical audits, fire safety maintenance, water tank cleaning and documentation support.",
     keywords: [
       "Pharmaceutical AMC Mumbai",
       "Pharma facility maintenance",
@@ -219,9 +225,9 @@ const industrialCategories = [
       "Licensing assistance within agreed scope",
     ],
     seoTitle:
-      "Chemical & Petrochemical Industry AMC Services | Liaison Bank",
+      "Chemical & Petrochemical Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for chemical and petrochemical facilities in Mumbai. Fire extinguisher inspection, electrical audits, eligible pest management, water tank cleaning and licensing support.",
+      "Industrial AMC services for chemical and petrochemical facilities in Mumbai and Navi Mumbai. Fire extinguisher inspection, electrical audits, eligible pest management, water tank cleaning and licensing support.",
     keywords: [
       "Chemical plant AMC Mumbai",
       "Petrochemical facility maintenance",
@@ -274,9 +280,9 @@ const industrialCategories = [
       "Licensing and renewal assistance included",
     ],
     seoTitle:
-      "Food Processing Industry AMC Services in Mumbai | Liaison Bank",
+      "Food Processing Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for food processing facilities in Mumbai. Industrial pest control, water tank cleaning, fire safety maintenance, electrical audits and licensing support for food manufacturing units.",
+      "Industrial AMC services for food processing facilities in Mumbai and Navi Mumbai. Industrial pest control, water tank cleaning, fire safety maintenance, electrical audits and licensing support for food manufacturing units.",
     keywords: [
       "Food processing AMC Mumbai",
       "Food factory pest control",
@@ -329,9 +335,9 @@ const industrialCategories = [
       "Facility documentation support included",
     ],
     seoTitle:
-      "Engineering & Fabrication Unit AMC Services | Liaison Bank",
+      "Engineering & Fabrication Unit AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for engineering and fabrication units in Mumbai. Electrical inspections, fire safety equipment maintenance, pest control, water tank cleaning and facility documentation support.",
+      "Industrial AMC services for engineering and fabrication units in Mumbai and Navi Mumbai. Electrical inspections, fire safety equipment maintenance, pest control, water tank cleaning and facility documentation support.",
     keywords: [
       "Engineering unit AMC Mumbai",
       "Fabrication unit maintenance",
@@ -384,9 +390,9 @@ const industrialCategories = [
       "Licensing and renewal assistance included",
     ],
     seoTitle:
-      "Automobile & Automotive Industry AMC Services | Liaison Bank",
+      "Automobile & Automotive Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for automobile manufacturing and automotive facilities in Mumbai. Fire safety maintenance, electrical audits, pest control, water tank cleaning and licensing support.",
+      "Industrial AMC services for automobile manufacturing and automotive facilities in Mumbai and Navi Mumbai. Fire safety maintenance, electrical audits, pest control, water tank cleaning and licensing support.",
     keywords: [
       "Automobile plant AMC Mumbai",
       "Automotive factory maintenance",
@@ -439,9 +445,9 @@ const industrialCategories = [
       "Licensing assistance included",
     ],
     seoTitle:
-      "Warehouse & Logistics Centre AMC Services | Liaison Bank",
+      "Warehouse & Logistics Centre AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for warehouses and logistics centres in Mumbai. Pest control, fire extinguisher maintenance, electrical maintenance, water tank cleaning and licensing support.",
+      "Industrial AMC services for warehouses and logistics centres in Mumbai and Navi Mumbai. Pest control, fire extinguisher maintenance, electrical maintenance, water tank cleaning and licensing support.",
     keywords: [
       "Warehouse AMC Mumbai",
       "Logistics centre maintenance",
@@ -494,9 +500,9 @@ const industrialCategories = [
       "Documentation and renewal assistance included",
     ],
     seoTitle:
-      "Cold Storage Facility AMC Services in Mumbai | Liaison Bank",
+      "Cold Storage Facility AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for cold storage facilities in Mumbai. Electrical maintenance, fire safety equipment maintenance, pest control, water tank cleaning and documentation support.",
+      "Industrial AMC services for cold storage facilities in Mumbai and Navi Mumbai. Electrical maintenance, fire safety equipment maintenance, pest control, water tank cleaning and documentation support.",
     keywords: [
       "Cold storage AMC Mumbai",
       "Cold storage electrical maintenance",
@@ -549,9 +555,9 @@ const industrialCategories = [
       "Licensing and renewal assistance included",
     ],
     seoTitle:
-      "Packaging & Printing Industry AMC Services | Liaison Bank",
+      "Packaging & Printing Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for packaging and printing facilities in Mumbai. Fire safety maintenance, electrical audits, pest control, water tank cleaning and licensing support.",
+      "Industrial AMC services for packaging and printing facilities in Mumbai and Navi Mumbai. Fire safety maintenance, electrical audits, pest control, water tank cleaning and licensing support.",
     keywords: [
       "Printing press AMC Mumbai",
       "Packaging unit maintenance",
@@ -604,9 +610,9 @@ const industrialCategories = [
       "Licensing and documentation assistance included",
     ],
     seoTitle:
-      "Plastic & Rubber Industry AMC Services in Mumbai | Liaison Bank",
+      "Plastic & Rubber Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for plastic and rubber manufacturing units in Mumbai. Fire extinguisher inspection, electrical audits, pest control, water tank cleaning and licensing support.",
+      "Industrial AMC services for plastic and rubber manufacturing units in Mumbai and Navi Mumbai. Fire extinguisher inspection, electrical audits, pest control, water tank cleaning and licensing support.",
     keywords: [
       "Plastic industry AMC Mumbai",
       "Rubber industry maintenance",
@@ -659,9 +665,9 @@ const industrialCategories = [
       "Facility documentation support included",
     ],
     seoTitle:
-      "Steel & Metal Industry AMC Services in Mumbai | Liaison Bank",
+      "Steel & Metal Industry AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for steel and metal industries in Mumbai. Fire safety maintenance, electrical inspection, pest control, water tank cleaning and facility documentation support.",
+      "Industrial AMC services for steel and metal industries in Mumbai and Navi Mumbai. Fire safety maintenance, electrical inspection, pest control, water tank cleaning and facility documentation support.",
     keywords: [
       "Steel plant AMC Mumbai",
       "Metal industry maintenance",
@@ -716,9 +722,9 @@ const industrialCategories = [
       "Licensing assistance included",
     ],
     seoTitle:
-      "Paint & Colour Coating Unit AMC Services | Liaison Bank",
+      "Paint & Colour Coating Unit AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for paint and colour coating units in Mumbai. Fire safety equipment maintenance, electrical audits, eligible pest management, water tank cleaning and licensing support.",
+      "Industrial AMC services for paint and colour coating units in Mumbai and Navi Mumbai. Fire safety equipment maintenance, electrical audits, eligible pest management, water tank cleaning and licensing support.",
     keywords: [
       "Paint unit AMC Mumbai",
       "Coating facility maintenance",
@@ -773,9 +779,9 @@ const industrialCategories = [
       "Documentation and renewal assistance included",
     ],
     seoTitle:
-      "Power Plant & Utility Facility AMC Services | Liaison Bank",
+      "Power Plant & Utility Facility AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Facility-level industrial AMC services for power plants and utility facilities in Mumbai. Fire safety maintenance, electrical inspection, eligible pest control, water tank cleaning and documentation support.",
+      "Facility-level industrial AMC services for power plants and utility facilities in Mumbai and Navi Mumbai. Fire safety maintenance, electrical inspection, eligible pest control, water tank cleaning and documentation support.",
     keywords: [
       "Power plant AMC Mumbai",
       "Utility facility maintenance",
@@ -828,9 +834,9 @@ const industrialCategories = [
       "Licensing and renewal coordination included",
     ],
     seoTitle:
-      "Industrial Park & MIDC Unit AMC Services | Liaison Bank",
+      "Industrial Park & MIDC Unit AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for industrial parks and MIDC units in Mumbai. Coordinated fire safety maintenance, electrical audits, industrial pest control, water tank cleaning and licensing support.",
+      "Industrial AMC services for industrial parks and MIDC units in Mumbai and Navi Mumbai. Coordinated fire safety maintenance, electrical audits, industrial pest control, water tank cleaning and licensing support.",
     keywords: [
       "Industrial park AMC Mumbai",
       "MIDC unit maintenance",
@@ -883,9 +889,9 @@ const industrialCategories = [
       "Facility documentation support included",
     ],
     seoTitle:
-      "Workshop & Production Facility AMC Services | Liaison Bank",
+      "Workshop & Production Facility AMC Services in Mumbai | AMC Services Private Limited",
     seoDescription:
-      "Industrial AMC services for workshops and production facilities in Mumbai. Fire extinguisher maintenance, electrical inspection, pest control, water tank cleaning and documentation support.",
+      "Industrial AMC services for workshops and production facilities in Mumbai and Navi Mumbai. Fire extinguisher maintenance, electrical inspection, pest control, water tank cleaning and documentation support.",
     keywords: [
       "Workshop AMC Mumbai",
       "Production facility maintenance",
@@ -942,7 +948,7 @@ const buildFaqs = (category) => {
     {
       question: "How can I request an industrial AMC quotation?",
       answer:
-        "Contact Liaison Bank with your facility type, location, approximate area and required maintenance services. Our team can review your requirements and coordinate an appropriate AMC proposal.",
+        "Contact AMC Services Private Limited with your facility type, location, approximate area and required maintenance services. Our team can review your requirements and coordinate an appropriate AMC proposal.",
     },
   ];
 };
@@ -955,48 +961,151 @@ export function generateStaticParams() {
   return industrialCategories.map((c) => ({ category: c.categorySlug }));
 }
 
+// Each known category is prerendered with its own metadata.
+export const dynamicParams = false;
+
+function getCategorySeo(category) {
+  const url = `${industrialUrl}/${category.categorySlug}`;
+  return {
+    url,
+    title: category.seoTitle,
+    description: category.seoDescription,
+    image: heroImage,
+    imageAlt: heroImageAlt,
+  };
+}
+
 export async function generateMetadata({ params }) {
   const { category: slug } = await params;
   const category = getCategory(slug);
 
   if (!category) {
-    return { title: "Industrial Category Not Found | Liaison Bank" };
+    return {
+      title: { absolute: `Industrial Category Not Found | ${companyName}` },
+      robots: { index: false, follow: false },
+    };
   }
 
-  const url = `${siteUrl}/sectors/industrial/${category.categorySlug}`;
-  const heroImage = `${siteUrl}/images/sectors/industrial-hero.jpg`;
+  const { url, title, description, image, imageAlt } = getCategorySeo(category);
 
   return {
-    title: category.seoTitle,
-    description: category.seoDescription,
-    keywords: [
-      ...category.keywords,
-      "Industrial AMC Services",
-      "Industrial AMC Services in Mumbai",
-      "Liaison Bank AMC",
-    ],
+    title: { absolute: title },
+    description,
     alternates: { canonical: url },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
     openGraph: {
-      title: category.seoTitle,
-      description: category.seoDescription,
-      url,
-      siteName: "Liaison Bank AMC",
       type: "website",
-      images: [
-        {
-          url: heroImage,
-          width: 1200,
-          height: 630,
-          alt: `${category.name} AMC services in Mumbai`,
-        },
-      ],
+      locale: "en_IN",
+      siteName: companyName,
+      url,
+      title,
+      description,
+      images: [{
+        url: image,
+        width: imageWidth,
+        height: imageHeight,
+        type: "image/jpeg",
+        alt: imageAlt,
+      }],
     },
     twitter: {
       card: "summary_large_image",
-      title: category.seoTitle,
-      description: category.seoDescription,
-      images: [heroImage],
+      title,
+      description,
+      images: [{ url: image, alt: imageAlt }],
     },
+  };
+}
+
+// ==========================================
+// CATEGORY-SPECIFIC STRUCTURED DATA
+// ==========================================
+
+function getCategorySchema(category, faqs) {
+  const { url, title, description, image, imageAlt } = getCategorySeo(category);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: "en-IN",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        publisher: { "@id": `${siteUrl}/#organization` },
+        about: { "@id": `${url}#service` },
+        mainEntity: { "@id": `${url}#service` },
+        primaryImageOfPage: { "@id": `${url}#primaryimage` },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "ImageObject",
+        "@id": `${url}#primaryimage`,
+        url: image,
+        contentUrl: image,
+        width: imageWidth,
+        height: imageHeight,
+        encodingFormat: "image/jpeg",
+        caption: imageAlt,
+      },
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: `${category.name} AMC Services`,
+        serviceType: "Industrial Annual Maintenance Contract",
+        description,
+        url,
+        provider: { "@id": `${siteUrl}/#organization` },
+        areaServed: [
+          { "@type": "City", name: "Mumbai" },
+          { "@type": "City", name: "Navi Mumbai" },
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: `${category.name} AMC Coverage`,
+          itemListElement: category.services.map((service) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: service,
+              provider: { "@id": `${siteUrl}/#organization` },
+            },
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
+          { "@type": "ListItem", position: 3, name: "Industrial", item: industrialUrl },
+          { "@type": "ListItem", position: 4, name: category.name, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      },
+    ],
   };
 }
 
@@ -1012,69 +1121,21 @@ export default async function IndustrialCategoryPage({ params }) {
 
   const faqs = buildFaqs(category);
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: { "@type": "Answer", text: faq.answer },
-    })),
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
-      { "@type": "ListItem", position: 3, name: "Industrial", item: `${siteUrl}/sectors/industrial` },
-      {
-        "@type": "ListItem",
-        position: 4,
-        name: category.name,
-        item: `${siteUrl}/sectors/industrial/${category.categorySlug}`,
-      },
-    ],
-  };
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: `${category.name} AMC Services`,
-    serviceType: "Annual Maintenance Contract",
-    provider: {
-      "@type": "Organization",
-      name: "Liaison Bank AMC",
-      url: siteUrl,
-    },
-    areaServed: { "@type": "City", name: "Mumbai" },
-    description: category.seoDescription,
-    url: `${siteUrl}/sectors/industrial/${category.categorySlug}`,
-  };
+  const schema = getCategorySchema(category, faqs);
 
   const nameParts = category.name.split(" & ");
-  const heroLine1 = nameParts[0];
-  const heroLine2 = nameParts[1] ? nameParts[1] : "AMC Services";
+  const heroLine1 = nameParts.length > 1 ? `${nameParts[0]} &` : nameParts[0];
+  const heroLine2 = nameParts.length > 1
+    ? `${nameParts.slice(1).join(" & ")} AMC Services`
+    : "AMC Services";
 
   return (
-    <main className="indDetailPage">
+    <div className="indDetailPage">
       <script
+        id="amc-industrial-category-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -1321,6 +1382,6 @@ export default async function IndustrialCategoryPage({ params }) {
         </div>
         <div className="idCtaOrb" />
       </section>
-    </main>
+    </div>
   );
 }

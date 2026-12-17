@@ -1,47 +1,51 @@
 import Link from "next/link";
 import "./industrial.scss";
 
+// ==========================================
+// INDUSTRIAL SECTOR SEO
+// ==========================================
+
 const siteUrl = "https://amc.liaisonbank.com";
+const companyName = "AMC Services Private Limited";
 const pageUrl = `${siteUrl}/sectors/industrial`;
+const imageUrl = `${siteUrl}/images/sectors/industrial-hero.jpg`;
+const imageAlt = "Industrial AMC services for factories and warehouses by AMC Services Private Limited";
+const title = "Industrial AMC Services in Mumbai | AMC Services Private Limited";
+const description = "AMC Services Private Limited provides industrial annual maintenance contracts for factories, manufacturing plants and warehouses in Mumbai and Navi Mumbai, including fire safety, electrical maintenance, pest control and water tank cleaning.";
 
 export const metadata = {
-  title: "Industrial AMC Services in Mumbai | Factory & Industrial Maintenance – Liaison Bank",
-  description:
-    "Explore industrial AMC services for manufacturing plants, factories, warehouses, pharmaceutical, chemical, textile and other industrial facilities. Get reliable maintenance support from Liaison Bank.",
-  keywords: [
-    "Industrial AMC Services",
-    "Industrial Maintenance Services",
-    "Industrial AMC Services in Mumbai",
-    "Factory Maintenance AMC",
-    "Industrial Facility Maintenance",
-    "Manufacturing Plant Maintenance",
-    "Industrial Fire Safety AMC",
-    "Industrial Electrical Maintenance",
-    "Industrial Pest Control Services",
-    "Industrial Water Tank Cleaning",
-    "Warehouse Maintenance Services",
-    "Industrial Maintenance Company in Mumbai",
-  ],
+  title: { absolute: title },
+  description,
   alternates: { canonical: pageUrl },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "Industrial AMC Services in Mumbai | Liaison Bank",
-    description:
-      "Planned maintenance support for factories, manufacturing plants, warehouses and industrial facilities.",
-    url: pageUrl,
-    siteName: "Liaison Bank AMC",
     type: "website",
+    locale: "en_IN",
+    siteName: companyName,
+    url: pageUrl,
+    title,
+    description,
     images: [{
-      url: `${siteUrl}/images/sectors/industrial-hero.jpg`,
-      width: 1200,
-      height: 630,
-      alt: "Industrial AMC services for factories and industrial facilities",
+      url: imageUrl,
+      type: "image/jpeg",
+      alt: imageAlt,
     }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Industrial AMC Services | Liaison Bank",
-    description: "Coordinated industrial maintenance solutions for facilities across Mumbai.",
-    images: [`${siteUrl}/images/sectors/industrial-hero.jpg`],
+    title,
+    description,
+    images: [{ url: imageUrl, alt: imageAlt }],
   },
 };
 
@@ -116,39 +120,100 @@ const challenges = [
 
 const faqs = [
   ["What are Industrial AMC Services?", "Industrial AMC services are planned maintenance arrangements for selected facility systems and services. Depending on the agreement, they can include fire safety maintenance, electrical maintenance, pest control, water tank cleaning and licensing support."],
-  ["Which industries does Liaison Bank serve?", "Liaison Bank supports a wide range of industrial establishments, including manufacturing plants, textile industries, pharmaceutical facilities, chemical units, food processing plants, engineering workshops, automotive industries, warehouses, cold storage facilities and MIDC units."],
-  ["Does Liaison Bank provide AMC services for manufacturing plants and factories?", "Yes. AMC support can be planned for manufacturing plants and factories based on their facility requirements, including fire safety, electrical maintenance, pest control and water tank cleaning."],
+  ["Which industries does AMC Services Private Limited serve?", "AMC Services Private Limited supports a wide range of industrial establishments, including manufacturing plants, textile industries, pharmaceutical facilities, chemical units, food processing plants, engineering workshops, automotive industries, warehouses, cold storage facilities and MIDC units."],
+  ["Does AMC Services Private Limited provide AMC services for manufacturing plants and factories?", "Yes. AMC support can be planned for manufacturing plants and factories based on their facility requirements, including fire safety, electrical maintenance, pest control and water tank cleaning."],
   ["Can we combine multiple maintenance services under one AMC?", "Yes. Eligible services can be combined into a customised AMC plan depending on the facility's requirements, service frequency and agreed scope."],
-  ["Does Liaison Bank provide industrial pest control?", "Yes. Pest control services can be arranged for suitable industrial environments, including warehouses, storage areas, production facilities and administrative spaces."],
+  ["Does AMC Services Private Limited provide industrial pest control?", "Yes. Pest control services can be arranged for suitable industrial environments, including warehouses, storage areas, production facilities and administrative spaces."],
   ["How frequently are industrial maintenance services scheduled?", "Service frequency depends on the type of service, facility conditions, operational requirements and the agreed AMC plan."],
-  ["Does Liaison Bank assist with industrial licensing and renewals?", "Yes. Liaison Bank can provide coordination and documentation assistance for relevant licensing and renewal requirements, subject to the applicable authority and licence category."],
-  ["How can I request an industrial AMC quotation?", "You can contact Liaison Bank with your facility type, location, approximate area and required maintenance services. Our team can review your requirements and coordinate an appropriate AMC proposal."],
+  ["Does AMC Services Private Limited assist with industrial licensing and renewals?", "Yes. AMC Services Private Limited can provide coordination and documentation assistance for relevant licensing and renewal requirements, subject to the applicable authority and licence category."],
+  ["How can I request an industrial AMC quotation?", "You can contact AMC Services Private Limited with your facility type, location, approximate area and required maintenance services. Our team can review your requirements and coordinate an appropriate AMC proposal."],
 ];
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map(([question, answer]) => ({
-    "@type": "Question", name: question,
-    acceptedAnswer: { "@type": "Answer", text: answer },
-  })),
-};
+// ==========================================
+// INDUSTRIAL SECTOR STRUCTURED DATA
+// ==========================================
 
-const breadcrumbSchema = {
+const schema = {
   "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-    { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
-    { "@type": "ListItem", position: 3, name: "Industrial", item: pageUrl },
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      about: { "@id": `${pageUrl}#service` },
+      primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      mainEntity: { "@id": `${pageUrl}#industries` },
+    },
+    {
+      "@type": "ImageObject",
+      "@id": `${pageUrl}#primaryimage`,
+      url: imageUrl,
+      contentUrl: imageUrl,
+      encodingFormat: "image/jpeg",
+      caption: imageAlt,
+    },
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "Industrial Annual Maintenance Contract Services",
+      serviceType: "Industrial Facility Maintenance",
+      url: pageUrl,
+      description,
+      provider: { "@id": `${siteUrl}/#organization` },
+      areaServed: [
+        { "@type": "City", name: "Mumbai" },
+        { "@type": "City", name: "Navi Mumbai" },
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
+        { "@type": "ListItem", position: 3, name: "Industrial", item: pageUrl },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${pageUrl}#industries`,
+      name: "Industrial Sectors We Serve",
+      numberOfItems: categories.length,
+      itemListElement: categories.map((category, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: category.name,
+        url: `${pageUrl}/${category.slug}`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: faqs.map(([question, answer]) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
+    },
   ],
 };
 
 export default function IndustrialSectorPage() {
   return (
-    <main className="industrialPage">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c") }} />
+    <div className="industrialPage">
+      <script
+        id="amc-industrial-structured-data"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+        }}
+      />
 
       <section className="indHero">
         <div className="indHeroPattern" />
@@ -158,15 +223,15 @@ export default function IndustrialSectorPage() {
             <h1>Industrial <em>AMC Services</em></h1>
             <h2>Reliable Maintenance. Safer Facilities. Better Industrial Operations.</h2>
             <p className="indHeroText">Industrial facilities require dependable maintenance to support equipment reliability, workplace safety and smooth day-to-day operations. From manufacturing plants and factories to warehouses, processing units and industrial parks, every facility needs a planned approach to essential maintenance.</p>
-            <p className="indHeroText">Liaison Bank provides Annual Maintenance Contract (AMC) solutions and facility maintenance support for industrial establishments. Our services cover fire and safety maintenance, electrical maintenance, pest control, water tank cleaning and relevant licensing and renewal assistance.</p>
+            <p className="indHeroText">AMC Services Private Limited provides Annual Maintenance Contract (AMC) solutions and facility maintenance support for industrial establishments. Our services cover fire and safety maintenance, electrical maintenance, pest control, water tank cleaning and relevant licensing and renewal assistance.</p>
             <div className="indActions">
               <Link href="/services" className="indBtn indBtnPrimary">Explore AMC Services <span>↗</span></Link>
               <Link href="/quote-cart" className="indBtn indBtnOutline">Request an Industrial AMC</Link>
             </div>
-            <div className="indHeroMeta"><span>01 — 16 INDUSTRY TYPES</span><span>05 CORE SERVICE VERTICALS</span><span>MUMBAI & REGION</span></div>
+            <div className="indHeroMeta"><span>01 — 16 INDUSTRY TYPES</span><span>05 CORE SERVICE VERTICALS</span><span>MUMBAI & NAVI MUMBAI</span></div>
           </div>
           <aside className="indHeroVisual" aria-label="Industrial maintenance overview">
-            <div className="indVisualTop"><span>LIAISON BANK / AMC</span></div>
+            <div className="indVisualTop"><span>AMC SERVICES PRIVATE LIMITED</span></div>
             <div className="indVisualGraphic"><div className="indGraphicRing indRingOne" /><div className="indGraphicRing indRingTwo" /><div className="indGraphicCore"><span>INDUSTRIAL</span><strong>AMC</strong><small>FACILITY CARE</small></div><i className="indGraphicDot dotOne" /><i className="indGraphicDot dotTwo" /><i className="indGraphicDot dotThree" /></div>
             <div className="indVisualBottom"><strong>Maintenance, coordinated.</strong><span>Fire · Electrical · Pest · Water · Licensing</span></div>
           </aside>
@@ -176,7 +241,7 @@ export default function IndustrialSectorPage() {
       <section className="indIntro indSection">
         <div className="indContainer indIntroGrid">
           <div><p className="indKicker">PLANNED FACILITY CARE</p><h2>Industrial Maintenance Solutions <em>for Every Facility</em></h2></div>
-          <div className="indIntroBody"><p>Industrial operations involve multiple systems, infrastructure and facility requirements. Regular maintenance helps identify potential issues, reduce unexpected disruptions and maintain a safer working environment.</p><p>At Liaison Bank, we support industrial businesses with structured AMC solutions designed around their facility type, operational requirements and maintenance priorities.</p><p>Whether you operate a manufacturing plant, textile unit, pharmaceutical facility, warehouse or industrial workshop, our maintenance approach focuses on planned service activities, professional coordination and ongoing support.</p></div>
+          <div className="indIntroBody"><p>Industrial operations involve multiple systems, infrastructure and facility requirements. Regular maintenance helps identify potential issues, reduce unexpected disruptions and maintain a safer working environment.</p><p>At AMC Services Private Limited, we support industrial businesses with structured AMC solutions designed around their facility type, operational requirements and maintenance priorities.</p><p>Whether you operate a manufacturing plant, textile unit, pharmaceutical facility, warehouse or industrial workshop, our maintenance approach focuses on planned service activities, professional coordination and ongoing support.</p></div>
         </div>
       </section>
 
@@ -203,7 +268,7 @@ export default function IndustrialSectorPage() {
 
       <section className="indSection indServices" id="industrial-services">
         <div className="indContainer">
-          <div className="indSectionHead indLightHead"><div><p className="indKicker">OUR INDUSTRIAL AMC SERVICES</p><h2>Essential Maintenance <em>Solutions</em></h2></div><p>Liaison Bank offers coordinated AMC support across key facility maintenance requirements.</p></div>
+          <div className="indSectionHead indLightHead"><div><p className="indKicker">OUR INDUSTRIAL AMC SERVICES</p><h2>Essential Maintenance <em>Solutions</em></h2></div><p>AMC Services Private Limited offers coordinated AMC support across key facility maintenance requirements.</p></div>
           <div className="indServiceGrid">
             {services.map((service) => <article className="indServiceCard" key={service.number}>
               <div className="indServiceTop"><span>{service.number}</span><b>{service.icon}</b></div>
@@ -217,7 +282,7 @@ export default function IndustrialSectorPage() {
 
       <section className="indSection indBenefits">
         <div className="indContainer">
-          <div className="indSectionHead"><div><p className="indKicker">WHY LIAISON BANK</p><h2>Maintenance Support That <em>Understands Industrial Requirements</em></h2></div><p>Industrial businesses need more than occasional maintenance. They need a planned service approach that considers their facility, priorities and operational requirements.</p></div>
+          <div className="indSectionHead"><div><p className="indKicker">WHY AMC SERVICES PRIVATE LIMITED</p><h2>Maintenance Support That <em>Understands Industrial Requirements</em></h2></div><p>Industrial businesses need more than occasional maintenance. They need a planned service approach that considers their facility, priorities and operational requirements.</p></div>
           <div className="indBenefitGrid">{benefits.map(([title, description], i) => <article className="indBenefit" key={title}><span>{String(i + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></article>)}</div>
         </div>
       </section>
@@ -242,7 +307,7 @@ export default function IndustrialSectorPage() {
         </div>
       </section>
 
-      <section className="indFinalCta"><div className="indContainer indCtaInner"><div><p className="indKicker">LIAISON BANK AMC</p><h2>Keep Your Industrial Facility Ready <em>for Every Working Day.</em></h2><p>From manufacturing plants and warehouses to processing facilities and industrial units, planned maintenance plays an important role in supporting safer and more reliable operations.</p><p>Partner with Liaison Bank for coordinated industrial AMC solutions designed around your facility requirements.</p></div><div className="indCtaActions"><Link href="/quote-cart" className="indBtn indBtnPrimary">Request an AMC Quote <span>↗</span></Link><Link href="/contact" className="indBtn indBtnLight">Contact Our Team</Link></div></div></section>
-    </main>
+      <section className="indFinalCta"><div className="indContainer indCtaInner"><div><p className="indKicker">AMC SERVICES PRIVATE LIMITED</p><h2>Keep Your Industrial Facility Ready <em>for Every Working Day.</em></h2><p>From manufacturing plants and warehouses to processing facilities and industrial units, planned maintenance plays an important role in supporting safer and more reliable operations.</p><p>Partner with AMC Services Private Limited for coordinated industrial AMC solutions designed around your facility requirements.</p></div><div className="indCtaActions"><Link href="/quote-cart" className="indBtn indBtnPrimary">Request an AMC Quote <span>↗</span></Link><Link href="/contact" className="indBtn indBtnLight">Contact Our Team</Link></div></div></section>
+    </div>
   );
 }

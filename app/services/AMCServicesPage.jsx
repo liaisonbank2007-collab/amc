@@ -35,8 +35,8 @@ const faqs = [
     a: "Annual Maintenance Contract (AMC) services are planned maintenance arrangements designed to support the inspection, upkeep and servicing of business infrastructure and essential equipment over an agreed period.",
   },
   {
-    q: "Which AMC services does Liaison Bank provide?",
-    a: "Liaison Bank offers fire extinguisher refilling, fire safety audit support, electrical audit support, PNG infrastructure audits, pest control, water tank cleaning and license renewal assistance.",
+    q: "Which AMC services does AMC Services Private Limited provide?",
+    a: "AMC Services Private Limited offers fire extinguisher refilling, fire safety audit support, electrical audit support, PNG infrastructure audits, pest control, water tank cleaning and license renewal assistance.",
   },
   {
     q: "Which industries can benefit from AMC services?",
@@ -48,10 +48,10 @@ const faqs = [
   },
   {
     q: "How can I request an AMC quotation?",
-    a: "Contact Liaison Bank through the enquiry form or contact details on our website. Share your business type, location and required services to discuss a suitable quotation.",
+    a: "Contact AMC Services Private Limited through the enquiry form or contact details on our website. Share your business type, location and required services to discuss a suitable quotation.",
   },
   {
-    q: "Does Liaison Bank provide AMC services for restaurants and hotels?",
+    q: "Does AMC Services Private Limited provide AMC services for restaurants and hotels?",
     a: "Yes. Our service offerings include fire safety, pest control, electrical audit, PNG infrastructure audit, water tank cleaning and license renewal assistance for restaurants, hotels and hospitality establishments.",
   },
 ];
@@ -90,7 +90,7 @@ export default function AMCServicesPage({ services = [] }) {
   }, []);
 
   return (
-    <main className={styles["amc-services-page"]}>
+    <div className={styles["amc-services-page"]}>
 
       {/* HERO */}
       <section className={styles["amc-hero"]}>
@@ -98,14 +98,15 @@ export default function AMCServicesPage({ services = [] }) {
 
         <div className={styles["amc-hero-content"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--hero"]}>
           <h1>
-            Complete AMC Services
-            <span> For Smarter Businesses.</span>
+            Annual Maintenance Contract Services
+            <span> in Mumbai &amp; Navi Mumbai.</span>
           </h1>
 
           <p>
-            One professional partner for essential business maintenance.
-            From fire safety and electrical audits to pest control,
-            water tank cleaning and licensing assistance.
+            AMC Services Private Limited is your professional partner for
+            annual maintenance contracts in Mumbai and Navi Mumbai.
+            Explore fire safety, electrical audits, PNG pipeline maintenance,
+            pest control, water tank cleaning and license renewal services.
           </p>
 
           <div className={styles["amc-hero-actions"]}>
@@ -170,7 +171,7 @@ export default function AMCServicesPage({ services = [] }) {
           <div className={styles["amc-intro-copy"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--right"]}>
             <p>
               Managing multiple maintenance requirements should not
-              distract you from running your business. Liaison Bank
+              distract you from running your business. AMC Services Private Limited
               brings essential Annual Maintenance Contract services
               together through a coordinated service approach.
             </p>
@@ -184,7 +185,7 @@ export default function AMCServicesPage({ services = [] }) {
             </p>
 
             <Link href="/about-us" className={styles["amc-text-link"]}>
-              Discover Liaison Bank <span>↗</span>
+              Discover AMC Services Private Limited <span>↗</span>
             </Link>
           </div>
         </div>
@@ -200,7 +201,7 @@ export default function AMCServicesPage({ services = [] }) {
           <div>
             <span className={styles["amc-orange-label"]}>OUR EXPERTISE</span>
             <h2>
-              Essential Services.
+              Our AMC Services.
               <span> One Reliable Partner.</span>
             </h2>
           </div>
@@ -235,7 +236,7 @@ export default function AMCServicesPage({ services = [] }) {
               </div>
 
               <Link
-                href={`/services/${service.slug}`}
+                href={`/services/${encodeURIComponent(service.slug)}`}
                 className={styles["amc-service-link"]}
                 aria-label={`Explore ${service.title}`}
               >
@@ -289,7 +290,7 @@ export default function AMCServicesPage({ services = [] }) {
       <section className={styles["amc-why"]}>
         <div className={styles["amc-why-heading"] + " " + styles["amc-reveal"] + " " + styles["amc-reveal--left"]}>
           <div className={styles["amc-section-label"]}>
-            04 / WHY LIAISON BANK
+            04 / WHY AMC SERVICES PRIVATE LIMITED
           </div>
 
           <h2>
@@ -407,7 +408,7 @@ export default function AMCServicesPage({ services = [] }) {
           </h2>
 
           <p>
-            Discuss your maintenance requirements with Liaison Bank
+            Discuss your maintenance requirements with AMC Services Private Limited
             and explore a suitable AMC service plan for your business.
           </p>
 
@@ -421,6 +422,6 @@ export default function AMCServicesPage({ services = [] }) {
         </div>
       </section>
 
-    </main>
+    </div>
   );
 }

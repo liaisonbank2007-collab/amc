@@ -649,40 +649,87 @@ flashToast(`Removed: ${item.item_name || item.item_code}`, "info");
     <>
       <div className="amcPage">
         {/* ============ HERO ============ */}
-        <section className="amcHero">
-          <div className="amcHero__grid" aria-hidden="true" />
-          <div className="amcHero__inner">
-            <div className="amcHero__content">
-              <span className="amcHero__eyebrow">
-                <span className="dot">✦</span>
-                Annual Maintenance Contract
-              </span>
+{/* ============ HERO ============ */}
 
-              <h1 className="amcHero__title">
-                WHEN THINGS GET TANGLED,
-                <span>WE UNTANGLED. </span>
-              </h1>
+<section className="amcHero">
 
-              <p className="amcHero__lead">
-                Professional annual maintenance for license renewal, fire safety, electrical, PNG, water tank cleaning, pest control and essential
-                building systems — engineered for reliability, safety and long-term performance.
-              </p>
+  <div
+    className="amcHero__grid"
+    aria-hidden="true"
+  />
 
-              <div className="amcHero__cta">
-                <button type="button" className="btnPrimary" onClick={handleOpenAddModal}>
-                  Select Services For Quotation <span aria-hidden="true">↗</span>
-                </button>
-                <a href="#services" className="btnGhost">Explore Services <span aria-hidden="true">→</span></a>
-              </div>
-            </div>
+  <div className="amcHero__inner">
 
-            <div className="amcHero__visual">
-              <div className="amcHero__visual-glow" aria-hidden="true" />
-              <AnimatedCoreDivisions />
-            </div>
-          </div>
-        </section>
+    <div className="amcHero__content">
 
+      <h1 className="amcHero__eyebrow amcHero__companyName">
+        <span className="dot" aria-hidden="true">
+          ✦
+        </span>
+
+        AMC Services Private Limited
+      </h1>
+
+      <h2 className="amcHero__title">
+        WHEN THINGS GET TANGLED,
+        <span>WE UNTANGLE THEM.</span>
+      </h2>
+
+      <p className="amcHero__lead">
+        Professional annual maintenance contract
+        services in Mumbai and Navi Mumbai.
+
+        From license renewal, fire safety,
+        electrical audits and PNG pipeline
+        maintenance to water tank cleaning,
+        pest control and essential building
+        systems — engineered for reliability,
+        safety and long-term performance.
+      </p>
+
+      <div className="amcHero__cta">
+
+        <button
+          type="button"
+          className="btnPrimary"
+          onClick={handleOpenAddModal}
+        >
+          Select Services For Quotation
+
+          <span aria-hidden="true">
+            ↗
+          </span>
+        </button>
+
+        <a
+          href="#services"
+          className="btnGhost"
+        >
+          Explore Services
+
+          <span aria-hidden="true">
+            →
+          </span>
+        </a>
+
+      </div>
+
+    </div>
+
+    <div className="amcHero__visual">
+
+      <div
+        className="amcHero__visual-glow"
+        aria-hidden="true"
+      />
+
+      <AnimatedCoreDivisions />
+
+    </div>
+
+  </div>
+
+</section>
         {/* ============ STICKY NAV ============ */}
         <nav className="amcNav" aria-label="AMC sections">
           <div className="amcNav__inner">

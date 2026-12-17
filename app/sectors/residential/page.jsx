@@ -1,47 +1,51 @@
 import Link from "next/link";
 import "./residential.scss";
 
+// ==========================================
+// RESIDENTIAL SECTOR SEO
+// ==========================================
+
+const siteUrl = "https://amc.liaisonbank.com";
+const companyName = "AMC Services Private Limited";
+const pageUrl = `${siteUrl}/sectors/residential`;
+const imageUrl = `${siteUrl}/images/sectors/residential-hero.jpg`;
+const imageAlt = "Residential AMC services for apartments and housing societies by AMC Services Private Limited";
+const title = "Residential AMC Services in Mumbai | AMC Services Private Limited";
+const description = "AMC Services Private Limited provides residential annual maintenance contracts for homes, apartments, housing societies and villas in Mumbai and Navi Mumbai, including fire safety, electrical maintenance, pest control and water tank cleaning.";
+
 export const metadata = {
-  title: "Residential AMC Services in Mumbai | Liaison Bank",
-  description:
-    "Explore residential AMC services for apartments, housing societies, villas, high-rise buildings and gated communities. Fire safety, electrical maintenance, pest control and water tank cleaning by Liaison Bank.",
-  keywords: [
-    "Residential AMC Services",
-    "Residential Maintenance Services",
-    "Residential Property AMC",
-    "Housing Society AMC Services",
-    "Apartment Maintenance Services",
-    "Residential Building Maintenance",
-    "High-Rise Building Maintenance",
-    "Residential Fire Safety AMC",
-    "Residential Pest Control AMC",
-    "Water Tank Cleaning for Residential Buildings",
-    "Electrical Maintenance for Residential Properties",
-    "Residential Facility Management",
-    "AMC Services in Mumbai",
-  ],
-  alternates: { canonical: "https://amc.liaisonbank.com/sectors/residential" },
+  title: { absolute: title },
+  description,
+  alternates: { canonical: pageUrl },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "Residential AMC Services | Liaison Bank",
-    description:
-      "Planned maintenance support for apartments, housing societies, villas and high-rise residential buildings.",
-    url: "https://amc.liaisonbank.com/sectors/residential",
-    siteName: "Liaison Bank AMC",
     type: "website",
-    images: [
-      {
-        url: "https://amc.liaisonbank.com/images/sectors/residential-hero.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Residential property AMC services",
-      },
-    ],
+    locale: "en_IN",
+    siteName: companyName,
+    url: pageUrl,
+    title,
+    description,
+    images: [{
+      url: imageUrl,
+      type: "image/jpeg",
+      alt: imageAlt,
+    }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Residential AMC Services | Liaison Bank",
-    description: "Integrated maintenance solutions for residential properties.",
-    images: ["https://amc.liaisonbank.com/images/sectors/residential-hero.jpg"],
+    title,
+    description,
+    images: [{ url: imageUrl, alt: imageAlt }],
   },
 };
 
@@ -391,58 +395,93 @@ const faqs = [
   {
     question: "How can I request a residential AMC quotation?",
     answer:
-      "Contact Liaison Bank with your property type, location, approximate area or number of residential units and the services you require. Our team can review your requirements and guide you towards a suitable AMC proposal.",
+      "Contact AMC Services Private Limited with your property type, location, approximate area or number of residential units and the services you require. Our team can review your requirements and guide you towards a suitable AMC proposal.",
   },
 ];
 
-const faqSchema = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((faq) => ({
-    "@type": "Question",
-    name: faq.question,
-    acceptedAnswer: { "@type": "Answer", text: faq.answer },
-  })),
-};
+// ==========================================
+// RESIDENTIAL SECTOR STRUCTURED DATA
+// ==========================================
 
-const breadcrumbSchema = {
+const schema = {
   "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
+  "@graph": [
     {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://amc.liaisonbank.com/",
+      "@type": "CollectionPage",
+      "@id": `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: title,
+      description,
+      inLanguage: "en-IN",
+      isPartOf: { "@id": `${siteUrl}/#website` },
+      publisher: { "@id": `${siteUrl}/#organization` },
+      about: { "@id": `${pageUrl}#service` },
+      primaryImageOfPage: { "@id": `${pageUrl}#primaryimage` },
+      breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+      mainEntity: { "@id": `${pageUrl}#residential-categories` },
     },
     {
-      "@type": "ListItem",
-      position: 2,
-      name: "Sectors",
-      item: "https://amc.liaisonbank.com/sectors",
+      "@type": "ImageObject",
+      "@id": `${pageUrl}#primaryimage`,
+      url: imageUrl,
+      contentUrl: imageUrl,
+      encodingFormat: "image/jpeg",
+      caption: imageAlt,
     },
     {
-      "@type": "ListItem",
-      position: 3,
-      name: "Residential",
-      item: "https://amc.liaisonbank.com/sectors/residential",
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "Residential Annual Maintenance Contract Services",
+      serviceType: "Residential Property Maintenance",
+      url: pageUrl,
+      description,
+      provider: { "@id": `${siteUrl}/#organization` },
+      areaServed: [
+        { "@type": "City", name: "Mumbai" },
+        { "@type": "City", name: "Navi Mumbai" },
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+        { "@type": "ListItem", position: 2, name: "Sectors", item: `${siteUrl}/sectors` },
+        { "@type": "ListItem", position: 3, name: "Residential", item: pageUrl },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      "@id": `${pageUrl}#residential-categories`,
+      name: "Residential Property Categories We Serve",
+      numberOfItems: residentialCategories.length,
+      itemListElement: residentialCategories.map((category, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: category.name,
+        url: `${siteUrl}${category.slug}`,
+      })),
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: faqs.map(({ question, answer }) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
+      })),
     },
   ],
 };
 
 export default function ResidentialSectorPage() {
   return (
-    <main className="residentialPage">
+    <div className="residentialPage">
       <script
+        id="amc-residential-structured-data"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -455,7 +494,7 @@ export default function ResidentialSectorPage() {
           <div className="resHeroLeft">
             <div className="resBadge">
               <span className="resBadgeDot" />
-              Residential Sector · Liaison Bank AMC
+              Residential Sector · AMC Services Private Limited
             </div>
 
             <h1 className="resHeroTitle">
@@ -678,7 +717,7 @@ export default function ResidentialSectorPage() {
       {/* ============ WHY ============ */}
       <section className="resWhy">
         <div className="resSectionHead">
-          <div className="resSectionKicker">— Why Liaison Bank AMC</div>
+          <div className="resSectionKicker">— Why AMC Services Private Limited</div>
           <h2 className="resSectionTitle">
             A planned approach to
             <br />
@@ -800,7 +839,7 @@ export default function ResidentialSectorPage() {
           </h2>
           <p>
             From individual homes and apartments to housing societies, high-rise
-            buildings and gated communities, Liaison Bank helps organise
+            buildings and gated communities, AMC Services Private Limited helps organise
             essential residential maintenance requirements through planned AMC
             solutions.
           </p>
@@ -815,6 +854,6 @@ export default function ResidentialSectorPage() {
         </div>
         <div className="resCTAOrb" />
       </section>
-    </main>
+    </div>
   );
 }

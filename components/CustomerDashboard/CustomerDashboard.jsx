@@ -37,9 +37,13 @@ import {
   getQuotationHistory,
   getQuotationSummary,
   getPaymentSummary,
+  getPaymentHistory,
+  getVisitSummary,
 } from "./accountApi";
 
 import QuotationHistory from "./QuotationHistory";
+import PaymentHistory from "./PaymentHistory";
+import AMCServiceHistory from "./AMCServiceHistory";
 
 import "./CustomerDashboard.scss";
 
@@ -49,7 +53,7 @@ const MENU = [
   { id: "quotations", label: "Quotation History", icon: FileText },
   { id: "payments", label: "Payment History", icon: CreditCard },
   { id: "contracts", label: "My AMC Services", icon: ShieldCheck },
-  { id: "invoices", label: "Invoices & Receipts", icon: Receipt },
+  // { id: "invoices", label: "Invoices & Receipts", icon: Receipt },
   { id: "support", label: "Help & Support", icon: Headphones },
 ];
 
@@ -173,6 +177,31 @@ export default function CustomerDashboard() {
   const [paymentError, setPaymentError] =
     useState("");
 
+// ==========================================
+// REAL AMC VISIT SUMMARY STATES
+// ==========================================
+
+const [visitSummary, setVisitSummary] =
+  useState(null);
+
+const [visitLoading, setVisitLoading] =
+  useState(true);
+
+const [visitError, setVisitError] =
+  useState("");
+
+  // ==========================================
+  // REAL PAYMENT HISTORY STATES
+  // ==========================================
+
+  const [paymentHistory, setPaymentHistory] =
+    useState(null);
+
+  const [paymentHistoryLoading, setPaymentHistoryLoading] =
+    useState(true);
+
+  const [paymentHistoryError, setPaymentHistoryError] =
+    useState("");
   const [quotationSummary, setQuotationSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
@@ -190,6 +219,67 @@ export default function CustomerDashboard() {
     }
   }
 
+
+
+// ==========================================
+// LOAD REAL AMC VISIT SUMMARY
+// ==========================================
+
+async function loadVisitSummary() {
+  try {
+    setVisitLoading(true);
+    setVisitError("");
+
+    const result = await getVisitSummary();
+
+    setVisitSummary(result);
+
+  } catch (err) {
+    console.error(
+      "[Dashboard] AMC visit summary error:",
+      err.message
+    );
+
+    setVisitSummary(null);
+
+    setVisitError(
+      err.message ||
+        "Failed to fetch AMC service details."
+    );
+
+  } finally {
+    setVisitLoading(false);
+  }
+}
+  // ==========================================
+  // LOAD REAL PAYMENT HISTORY
+  // ==========================================
+
+  async function loadPaymentHistory() {
+    try {
+      setPaymentHistoryLoading(true);
+      setPaymentHistoryError("");
+
+      const result = await getPaymentHistory();
+
+      setPaymentHistory(result);
+
+    } catch (err) {
+      console.error(
+        "[Dashboard] Payment history error:",
+        err.message
+      );
+
+      setPaymentHistory(null);
+
+      setPaymentHistoryError(
+        err.message || "Failed to fetch payment history."
+      );
+
+    } finally {
+      setPaymentHistoryLoading(false);
+    }
+  }
 
   // ==========================================
   // LOAD REAL PAYMENT SUMMARY
@@ -240,6 +330,9 @@ export default function CustomerDashboard() {
     loadQuotationHistory();
     loadQuotationSummary();
     loadPaymentSummary();
+    loadPaymentHistory();
+      loadVisitSummary();
+
   }, []);
 
   useEffect(() => {
@@ -319,8 +412,6 @@ export default function CustomerDashboard() {
 
   const profile = data?.profile || {};
   const quotations = realQuotations;
-  const payments = data?.payments || [];
-  const contracts = data?.contracts || [];
   const invoices = data?.invoices || [];
 
   const summary = useMemo(() => {
@@ -444,10 +535,15 @@ export default function CustomerDashboard() {
   // RENDER REAL PAYMENT HISTORY
   // ==========================================
 
+  // ==========================================
+  // RENDER REAL PAYMENT HISTORY
+  // ==========================================
+
   function renderPayments() {
     return (
       <>
-        {/* PAYMENT SUMMARY CARDS */}
+
+        {/* EXISTING PAYMENT SUMMARY CARDS */}
 
         <div className="cd-summary-grid cd-summary-grid--two">
 
@@ -486,7 +582,7 @@ export default function CustomerDashboard() {
 
         </div>
 
-        {/* PAYMENT API ERROR */}
+        {/* PAYMENT SUMMARY ERROR */}
 
         {paymentError && (
           <div
@@ -506,158 +602,18 @@ export default function CustomerDashboard() {
           </div>
         )}
 
-        {/* PAYMENT HISTORY PANEL */}
+        {/* REAL PAYMENT HISTORY */}
 
-        <div className="cd-panel">
+        <PaymentHistory
+          history={paymentHistory}
+          loading={paymentHistoryLoading}
+          error={paymentHistoryError}
+          onRefresh={() => {
+            loadPaymentHistory();
+            loadPaymentSummary();
+          }}
+        />
 
-          <div className="cd-panel-heading">
-            <div>
-              <h2>Payment History</h2>
-
-              <p>
-                View your AMC payment information.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="cd-refresh-button"
-              onClick={loadPaymentSummary}
-              disabled={paymentLoading}
-            >
-              <RefreshCw
-                size={17}
-                className={
-                  paymentLoading ? "cd-spinner" : ""
-                }
-              />
-
-              Refresh
-            </button>
-          </div>
-
-          {/* LOADING STATE */}
-
-          {paymentLoading ? (
-            <div className="cd-loading">
-              <RefreshCw
-                className="cd-spinner"
-                size={28}
-              />
-
-              <h3>Loading payment information...</h3>
-            </div>
-
-          ) : paymentError ? (
-
-            <div className="cd-empty">
-              <AlertCircle size={40} />
-
-              <h3>Unable to load payments</h3>
-
-              <p>{paymentError}</p>
-            </div>
-
-          ) : paymentSummary ? (
-
-            <div className="cd-table-scroll">
-
-              <table className="cd-table">
-
-                <thead>
-                  <tr>
-                    <th>Description</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-
-                  <tr>
-                    <td>
-                      <strong>Total Quotation Amount</strong>
-                      <small>
-                        Across all AMC quotations
-                      </small>
-                    </td>
-
-                    <td className="cd-amount">
-                      {money(
-                        paymentSummary.totalQuotationAmount
-                      )}
-                    </td>
-
-                    <td>—</td>
-                  </tr>
-
-                  <tr>
-                    <td>
-                      <strong>Total Paid Amount</strong>
-                      <small>
-                        Successful payments
-                      </small>
-                    </td>
-
-                    <td className="cd-amount">
-                      {money(paymentSummary.totalPaid)}
-                    </td>
-
-                    <td>
-                      {paymentSummary.totalPaid > 0 ? (
-                        <StatusBadge status="Paid" />
-                      ) : (
-                        <span className="cd-muted">
-                          No payments
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td>
-                      <strong>Pending Payment Amount</strong>
-
-                      <small>
-                        Outstanding payment amount
-                      </small>
-                    </td>
-
-                    <td className="cd-amount">
-                      {money(paymentSummary.totalUnpaid)}
-                    </td>
-
-                    <td>
-                      {paymentSummary.totalUnpaid > 0 ? (
-                        <StatusBadge status="Pending" />
-                      ) : (
-                        <span className="cd-muted">
-                          No pending amount
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-
-                </tbody>
-
-              </table>
-
-              <p className="cd-muted">
-                Individual transaction details are
-                currently unavailable.
-              </p>
-
-            </div>
-
-          ) : (
-
-            <EmptyState
-              message="Payment information is unavailable."
-            />
-
-          )}
-
-        </div>
       </>
     );
   }
@@ -748,88 +704,20 @@ export default function CustomerDashboard() {
     );
   }
 
-  function renderContracts() {
-    return (
-      <div className="cd-panel">
-        <div className="cd-panel-heading">
-          <div>
-            <h2>My AMC Services</h2>
-            <p>Track your contracts and service visits.</p>
-          </div>
-        </div>
+// ==========================================
+// RENDER REAL AMC SERVICES
+// ==========================================
 
-        {!contracts.length ? (
-          <EmptyState message="You do not have any AMC contracts." />
-        ) : (
-          <div className="cd-contract-grid">
-            {contracts.map((item) => {
-              const progress = Math.min(
-                100,
-                Math.max(
-                  0,
-                  item.totalVisits
-                    ? (item.completedVisits / item.totalVisits) * 100
-                    : 0
-                )
-              );
-
-              return (
-                <div className="cd-contract-card" key={item.id}>
-                  <div className="cd-contract-top">
-                    <div className="cd-summary-icon">
-                      <ShieldCheck size={25} />
-                    </div>
-
-                    <StatusBadge status={item.status} />
-                  </div>
-
-                  <h3>{item.service}</h3>
-                  <p>{item.id}</p>
-
-                  <div className="cd-contract-dates">
-                    <div>
-                      <CalendarDays size={17} />
-                      <span>
-                        <small>Start Date</small>
-                        {formatDate(item.startDate)}
-                      </span>
-                    </div>
-
-                    <div>
-                      <CalendarDays size={17} />
-                      <span>
-                        <small>Expiry Date</small>
-                        {formatDate(item.endDate)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="cd-progress-heading">
-                    <strong>Service Visits</strong>
-                    <span>
-                      {item.completedVisits}/{item.totalVisits}
-                    </span>
-                  </div>
-
-                  <div className="cd-progress">
-                    <div style={{ width: `${progress}%` }} />
-                  </div>
-
-                  <p className="cd-progress-caption">
-                    {Math.max(
-                      0,
-                      item.totalVisits - item.completedVisits
-                    )}{" "}
-                    visits remaining
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    );
-  }
+function renderContracts() {
+  return (
+    <AMCServiceHistory
+      summary={visitSummary}
+      loading={visitLoading}
+      error={visitError}
+      onRefresh={loadVisitSummary}
+    />
+  );
+}
 
   function renderInvoices() {
     const records = filterRecords(invoices);
@@ -946,12 +834,18 @@ export default function CustomerDashboard() {
             value={summaryLoading ? "..." : summaryError ? "—" : summary.quotations}
             description="All quotation requests"
           />
-          <SummaryCard
-            icon={PackageCheck}
-            label="Total AMC Services"
-            value={summaryLoading ? "..." : summaryError ? "—" : summary.totalItems}
-            description="Items across all quotations"
-          />
+<SummaryCard
+  icon={PackageCheck}
+  label="Total AMC Services"
+  value={
+    visitLoading
+      ? "..."
+      : visitError || !visitSummary
+      ? "—"
+      : visitSummary.totalServices
+  }
+  description="Registered AMC service items"
+/>
 
           <SummaryCard
             icon={Wallet}
@@ -1084,8 +978,8 @@ export default function CustomerDashboard() {
 
         {PREVIEW_MODE && (
           <div className="cd-preview-notice">
-            Preview Mode — Quotation history, quotation
-            summary and payment summary are live.
+            Preview Mode — Quotation history, quotation summary,
+            payment summary and payment history are live.
             Other sections may contain sample data.
           </div>
         )}
@@ -1184,6 +1078,8 @@ export default function CustomerDashboard() {
                   loadQuotationHistory();
                   loadQuotationSummary();
                   loadPaymentSummary();
+loadVisitSummary();
+                  loadPaymentHistory();
                 }}
               >
                 <RefreshCw size={17} />
