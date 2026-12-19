@@ -1,153 +1,47 @@
-// components/CartSummary.jsx
 "use client";
-
 import React from "react";
 import { inr } from "../lib/format";
 
 export default function CartSummary({
-  styles,
-  cartLength,
-  subtotal,
-  currency,
-  payableCount,
-  onRequestCount,
-  totalVisits,
-  totalUnits,
-  onRequestQuote,
+  styles, cartLength, subtotal, currency, payableCount = 0,
+  onRequestCount = 0, totalVisits, totalUnits, totalDiscount = 0,
+  onRequestQuote, refreshing = false,
 }) {
+  const net = Number(subtotal) || 0;
+  const discount = Math.max(0, Number(totalDiscount) || 0);
+  const gross = net + discount; // Parent's subtotal is already discounted.
+  const money = (amount) => inr(amount, currency);
+  const displayTotal = payableCount > 0 ? money(net) : "On request";
   return (
-    <aside className={styles.cartAside}>
-      <div className={styles.cartSummary}>
-        <div className={styles.cartSummary__glow} aria-hidden="true" />
-
-        <header className={styles.cartSummary__head}>
-          <div className={styles.cartSummary__headLeft}>
-            <span className={styles.cartSummary__eyebrow}>
-              <span className={styles.cartSummary__eyebrowDot} />
-              ORDER SUMMARY
-            </span>
-            <h3>Your request</h3>
-          </div>
-          <div className={styles.cartSummary__headBadge}>
-            {cartLength} line{cartLength > 1 ? "s" : ""}
-          </div>
+    <aside className={styles.ecSummaryColumn} aria-label="Quotation summary">
+      <section className={styles.ecSummary}>
+        <header className={styles.ecSummaryHead}>
+          <h2>Price details</h2>
+          <span>{cartLength} selected</span>
         </header>
-
-        <div className={styles.cartSummary__stats}>
-          <div className={styles.cartSummary__stat}>
-            <span className={styles.cartSummary__statNum}>{totalVisits}</span>
-            <span className={styles.cartSummary__statLabel}>Service</span>
+        <div className={styles.ecSummaryBody}>
+          <dl className={styles.ecSummaryRows}>
+            <div><dt>Price ({payableCount} priced item{payableCount === 1 ? "" : "s"})</dt><dd>{payableCount ? money(gross) : "—"}</dd></div>
+            {discount > 0 && <div><dt>Contract discount</dt><dd className={styles.ecDiscount}>−{money(discount)}</dd></div>}
+            {onRequestCount > 0 && <div><dt>Items on request</dt><dd>{onRequestCount}</dd></div>}
+            <div><dt>Taxes &amp; fees</dt><dd className={styles.ecMuted}>In quotation</dd></div>
+          </dl>
+          <div className={styles.ecSummaryTotal} aria-live="polite">
+            <span>Estimated total</span><strong>{displayTotal}</strong>
           </div>
-          <div className={styles.cartSummary__statDivider} />
-          <div className={styles.cartSummary__stat}>
-            <span className={styles.cartSummary__statNum}>{totalUnits}</span>
-            <span className={styles.cartSummary__statLabel}>Units</span>
-          </div>
-          {/* <div className={styles.cartSummary__statDivider} />
-          <div className={styles.cartSummary__stat}>
-            <span className={styles.cartSummary__statNum}>
-              {payableCount}
-            </span>
-            <span className={styles.cartSummary__statLabel}>Items</span>
-          </div> */}
-          {/* <div className={styles.cartSummary__statDivider} />
-          <div className={styles.cartSummary__stat}>
-            <span
-              className={`${styles.cartSummary__statNum} ${
-                onRequestCount > 0
-                  ? styles["cartSummary__statNum--soft"]
-                  : ""
-              }`}
-            >
-              {onRequestCount}
-            </span>
-            <span className={styles.cartSummary__statLabel}>On request</span>
-          </div> */}
+          {discount > 0 && <p className={styles.ecSavings}>You save {money(discount)} on priced items.</p>}
+          <p className={styles.ecSummaryNote}>Excludes applicable taxes{onRequestCount > 0 ? " and items priced on request" : ""}. Final amount is shown in your quotation.</p>
+          <button type="button" className={styles.ecPrimaryButton} onClick={onRequestQuote} disabled={refreshing}>
+            Generate quotation <span aria-hidden="true">→</span>
+          </button>
         </div>
-
-        <div className={styles.cartSummary__breakdown}>
-          <div className={styles.cartSummary__row}>
-            <span>Subtotal</span>
-            <span>{inr(subtotal, currency)}</span>
-          </div>
-          <div className={styles.cartSummary__row}>
-            <span>Taxes &amp; fees</span>
-            <span className={styles.cartSummary__muted}>
-              Calculated later
-            </span>
-          </div>
-          {onRequestCount > 0 && (
-            <div className={styles.cartSummary__row}>
-              <span>On-request items</span>
-              <span className={styles.cartSummary__badge}>
-                {onRequestCount} pending
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className={styles.cartSummary__total}>
-          <div className={styles.cartSummary__totalLabel}>
-            <span>Estimated total</span>
-            <small>Final pricing after site assessment</small>
-          </div>
-          <div className={styles.cartSummary__totalValue}>
-            {inr(subtotal, currency)}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          className={styles.cartSummary__cta}
-          onClick={onRequestQuote}
-        >
-          <span className={styles.cartSummary__ctaLabel}>
-            Request Quote for All
-          </span>
-          <span className={styles.cartSummary__ctaIcon} aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M4 12L12 4M12 4H6M12 4V10"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </button>
-
-        {/* <ul className={styles.cartSummary__trust}>
-          <li>
-            <span className={styles.cartSummary__trustIcon}>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path
-                  d="M2.5 6.2L5 8.5L9.5 3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            Response within 24 hours
-          </li>
-          <li>
-            <span className={styles.cartSummary__trustIcon}>
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path
-                  d="M2.5 6.2L5 8.5L9.5 3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            No payment required to request
-          </li>
-        </ul> */}
-      </div>
+      </section>
+      <section className={styles.ecCoverage} aria-label="Contract coverage">
+        <h3>Contract coverage</h3>
+        <div><span>Total visits</span><strong>{totalVisits ?? 0}</strong></div>
+        <div><span>Total units</span><strong>{totalUnits ?? 0}</strong></div>
+      </section>
+      <p className={styles.ecCheckoutNote}>Review your quotation before making payment.</p>
     </aside>
   );
 }

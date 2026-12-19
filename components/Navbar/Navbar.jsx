@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { Search, X, Menu, UserCircle, ChevronRight, ChevronDown, ShoppingCart, LayoutGrid, Flame, Zap, Droplets, Bug, FileCheck, Wrench } from "lucide-react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -12,6 +13,10 @@ import {
   AUTH_EVENT,
 } from "@/lib/auth";
 import "./Navbar.scss";
+import "./NavbarCartFooter.scss";
+import NavbarServiceItems from "./NavbarServiceItems";
+import { addToCart } from "@/lib/cart";
+import { monthsToDurationValue } from "@/lib/calculations";
 import SupplierRegistration from "@/components/SupplierRegistration/SupplierRegistration";
 import AssociationRegistration from "@/components/AssociationRegistration/AssociationRegistration";
 import AccountDropdown from "@/components/CustomerDashboard/AccountDropdown";
@@ -54,7 +59,8 @@ export default function AMCNavbar() {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
-  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [expandedService, setExpandedService] = useState(null);
+  const [drawerCartAdded, setDrawerCartAdded] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
@@ -63,6 +69,17 @@ export default function AMCNavbar() {
 const [authReady, setAuthReady] = useState(false);
 
   const [services, setServices] = useState([]);
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchRef = useRef(null);
+  const matches = services.filter(s => `${s.name} ${s.desc}`.toLowerCase().includes(query.trim().toLowerCase()));
+  useEffect(() => {
+    const close = e => { if (!searchRef.current?.contains(e.target)) setSearchOpen(false); };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  const serviceIcon = name => /fire|png|gas/i.test(name) ? Flame : /electric/i.test(name) ? Zap : /water|tank/i.test(name) ? Droplets : /pest/i.test(name) ? Bug : /licen/i.test(name) ? FileCheck : Wrench;
+
 const [supplierModalOpen, setSupplierModalOpen] =
   useState(false);
 
@@ -97,7 +114,9 @@ const [supplierModalOpen, setSupplierModalOpen] =
               item?.short_description || `Annual maintenance contract covering ${name.toLowerCase()}.`,
           };
         }).filter((service) => service.name && service.slug);
-        if (!controller.signal.aborted) setServices(mapped);
+        if (!controller.signal.aborted) {
+          setServices(Array.from(new Map(mapped.map((service) => [service.slug, service])).values()));
+        }
       } catch (error) {
         if (!controller.signal.aborted) console.error("Failed to fetch navbar services:", error);
       }
@@ -150,7 +169,7 @@ const [supplierModalOpen, setSupplierModalOpen] =
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 20);
-      setHidden(y > lastScrollY.current && y > 220 && !menuOpen);
+      setHidden(false);
       lastScrollY.current = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -170,6 +189,7 @@ const [supplierModalOpen, setSupplierModalOpen] =
     const onKey = (e) => {
       if (e.key === "Escape") {
         setServicesOpen(false);
+        setSearchOpen(false);
         setMenuOpen(false);
       }
     };
@@ -189,7 +209,12 @@ const [supplierModalOpen, setSupplierModalOpen] =
     return () => document.removeEventListener("mousedown", onDown);
   }, [servicesOpen]);
 
-  useEffect(() => { if (!menuOpen) setMobileServicesOpen(false); }, [menuOpen]);
+  useEffect(() => {
+    if (!menuOpen) {
+      setExpandedService(null);
+      setDrawerCartAdded(false);
+    }
+  }, [menuOpen]);
 
   /* ---------- helpers ---------- */
   const openServices = useCallback(() => {
@@ -204,7 +229,8 @@ const [supplierModalOpen, setSupplierModalOpen] =
   const closeAll = useCallback(() => {
     setMenuOpen(false);
     setServicesOpen(false);
-    setMobileServicesOpen(false);
+    setExpandedService(null);
+    setDrawerCartAdded(false);
   }, []);
 
 
@@ -250,6 +276,38 @@ const closeAssociationModal = useCallback(() => {
     }
     router.push("/quote-cart");
   };
+
+  // Reuse the existing authenticated cart API and configuration defaults.
+  const handleAddServiceItem = useCallback(async (item) => {
+    if (!isUserLoggedIn()) {
+      closeAll();
+      router.push(`/login?redirect=${encodeURIComponent("/quote-cart")}`);
+      return false;
+    }
+
+    if (!item?.item_code) {
+      throw new Error("Item code is missing.");
+    }
+
+    const { custom_duration_months, ...rest } = item;
+    const maxVisits = Number(item.custom_max_visit);
+
+    await addToCart([
+      {
+        ...rest,
+        qty: 1,
+        visits: Number.isFinite(maxVisits) && maxVisits > 0 ? maxVisits : 1,
+        units: Number(item.custom_unit) || 1,
+        selectedDuration: monthsToDurationValue(custom_duration_months),
+        _base_months: Number(custom_duration_months) || 1,
+        certification_selected: true,
+      },
+    ]);
+
+    // Reveal the cart navigation only after the cart API succeeds.
+    setDrawerCartAdded(true);
+    return true;
+  }, [closeAll, router]);
 
 const handleLogout = (event) => {
   event?.preventDefault?.();
@@ -299,140 +357,91 @@ const handleLogout = (event) => {
 
   /* ---------- mobile drawer ---------- */
   const mobileDrawer = (
-    <div
-      className={`an__mobile ${menuOpen ? "is-open" : ""}`}
-      aria-hidden={!menuOpen}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Mobile navigation"
-    >
-      <div className="an__mobileTop">
-        <Logo className="an__logo--mobile" />
-        <button
-          type="button"
-          className="an__mobileClose"
-          onClick={closeAll}
-          aria-label="Close menu"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div className="an__mobileInner">
-        <span className="an__mobileLabel">NAVIGATION</span>
-
-        <Link
-          href="/"
-          className={`an__mobileLink ${isActive("/") ? "is-active" : ""}`}
-          onClick={() => { closeAll(); scrollToTop(); }}
-          scroll={false}
-        >
-          <span>01</span> Home <b aria-hidden="true">↗</b>
-        </Link>
-
-        <Link
-          href="/about-us"
-          className={`an__mobileLink ${isActive("/about-us") ? "is-active" : ""}`}
-          onClick={closeAll}
-        >
-          <span>02</span> About <b aria-hidden="true">↗</b>
-        </Link>
-
-        <button
-          type="button"
-          className="an__mobileLink an__mobileLink--button"
-          onClick={() => setMobileServicesOpen((v) => !v)}
-          aria-expanded={mobileServicesOpen}
-        >
-          <span>03</span> Services <b aria-hidden="true">{mobileServicesOpen ? "−" : "+"}</b>
-        </button>
-
-        {mobileServicesOpen && (
-          <div className="an__mobileServices">
-            {services.map((s) => (
-              <SmartLink
-                key={s.slug}
-                href={s.href}
-                onClick={closeAll}
-              >
-                {s.name}
-              </SmartLink>
-            ))}
-          </div>
-        )}
-
-        <SmartLink
-          href="https://www.liaisonbank.com/projects"
-          external
-          className="an__mobileLink"
-          onClick={closeAll}
-        >
-          <span>04</span> Projects <b aria-hidden="true">↗</b>
-        </SmartLink>
-<button
-  type="button"
-  className={`an__mobileCta an__mobileSupplierBtn ${supplierModalOpen ? "" : "an__mobileCta--ghost"}`}
-  onClick={openSupplierModal}
-  aria-haspopup="dialog"
-  aria-expanded={supplierModalOpen}
-  aria-label="Register as Supplier"
->
-  Register as Supplier
-
-  <span aria-hidden="true">↗</span>
-</button>
-
-{/* MOBILE ASSOCIATION REGISTRATION */}
-
-<button
-  type="button"
-  className={`an__mobileCta an__mobileAssociationBtn ${associationModalOpen ? "" : "an__mobileCta--ghost"}`}
-  onClick={openAssociationModal}
-  aria-haspopup="dialog"
-  aria-expanded={associationModalOpen}
-  aria-label="Association Registration"
->
-  Association Registration
-
-  <span aria-hidden="true">↗</span>
-</button>
-
-        <a
-          href="/quote-cart"
-          className={`an__mobileCta ${isCartActive ? "" : "an__mobileCta--ghost"}`}
-          onClick={handleCartClick}
-        >
-          Quote Cart <span aria-hidden="true">↗</span>
-        </a>
-
-        {authReady && (isLoggedIn ? (
-          <>
-            <Link href="/my-account?tab=dashboard" className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
-              My Dashboard <span aria-hidden="true">↗</span>
-            </Link>
-            <Link href="/my-account?tab=profile" className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
-              My Profile <span aria-hidden="true">↗</span>
-            </Link>
-            {[
-              ["quotations", "Quotation History"],
-              ["payments", "Payment History"],
-              ["contracts", "My AMC Services"],
-              ["invoices", "Invoices & Receipts"],
-            ].map(([tab, label]) => (
-              <Link key={tab} href={`/my-account?tab=${tab}`} className="an__mobileCta an__mobileCta--ghost" onClick={closeAll}>
-                {label} <span aria-hidden="true">↗</span>
-              </Link>
-            ))}
-            <button type="button" className="an__mobileCta an__mobileCta--ghost" onClick={handleLogout}>
-              Logout <span aria-hidden="true">↗</span>
-            </button>
-          </>
-        ) : (
-          <Link href={loginHref} className={`an__mobileCta ${isLoginActive ? "" : "an__mobileCta--ghost"}`} onClick={closeAll}>
-            Sign in <span aria-hidden="true">↗</span>
+    <div className={`an-drawer ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
+      <button className="an-drawer__overlay" onClick={closeAll} aria-label="Close navigation" tabIndex={menuOpen ? 0 : -1} />
+      <aside className="an-drawer__panel" role="dialog" aria-modal="true" aria-label="Main navigation" inert={!menuOpen ? true : undefined}>
+        <div className="an-drawer__head">
+          <Link href={isLoggedIn ? "/my-account?tab=dashboard" : loginHref} onClick={closeAll}>
+            <UserCircle size={26} /> Hello, {isLoggedIn ? user?.name || "Customer" : "Sign in"}
           </Link>
-        ))}
-      </div>
+          <button type="button" onClick={closeAll} aria-label="Close menu"><X size={26}/></button>
+        </div>
+        <div className="an-drawer__body">
+          <section><h3>Explore AMC</h3>
+            <Link href="/" onClick={closeAll}>Home</Link>
+            <Link href="/about-us" onClick={closeAll}>About Us</Link>
+            <SmartLink href="https://www.liaisonbank.com/projects" external onClick={closeAll}>Our Projects <ChevronRight size={17}/></SmartLink>
+          </section>
+          <section><h3>Shop by Service</h3>
+            <Link href="/services" onClick={closeAll}>All Services <ChevronRight size={17}/></Link>
+            {services.map((service) => {
+              const Icon = serviceIcon(service.name);
+              const isExpanded = expandedService === service.slug;
+              const panelId = `an-service-panel-${service.slug}`;
+
+              return (
+                <div
+                  key={service.slug}
+                  className={`an-service-accordion ${isExpanded ? "is-expanded" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className={`an-service-trigger ${isExpanded ? "is-active" : ""}`}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    onClick={() =>
+                      setExpandedService((previous) =>
+                        previous === service.slug ? null : service.slug
+                      )
+                    }
+                  >
+                    <Icon size={19} aria-hidden="true" />
+                    <span>{service.name}</span>
+                    <ChevronDown
+                      size={17}
+                      className="an-service-chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+
+                  <div id={panelId} hidden={!isExpanded}>
+                    {menuOpen && isExpanded && (
+                      <NavbarServiceItems
+                        key={service.slug}
+                        service={service}
+                        onAdd={handleAddServiceItem}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+          <section><h3>Business & Partnerships</h3>
+            <button type="button" onClick={openSupplierModal}>Register as Supplier <ChevronRight size={17}/></button>
+            <button type="button" onClick={openAssociationModal}>Association Registration <ChevronRight size={17}/></button>
+          </section>
+          <section><h3>My Account</h3>
+            <a href="/quote-cart" onClick={handleCartClick}>Quote Cart <ChevronRight size={17}/></a>
+            {isLoggedIn ? <>{[["dashboard","My Dashboard"],["profile","My Profile"],["quotations","Quotation History"],["payments","Payment History"],["contracts","My AMC Services"],["invoices","Invoices & Receipts"]].map(([tab,label]) => <Link key={tab} href={`/my-account?tab=${tab}`} onClick={closeAll}>{label}<ChevronRight size={17}/></Link>)}<button type="button" onClick={handleLogout}>Logout</button></> : <Link href={loginHref} onClick={closeAll}>Sign in</Link>}
+          </section>
+        </div>
+
+        {/* Fixed drawer footer: stays visible while services scroll. */}
+        {drawerCartAdded && (
+          <footer className="an-drawer__cartFooter">
+            <button
+              type="button"
+              className="an-drawer__viewCart"
+              onClick={handleCartClick}
+            >
+              <ShoppingCart size={20} aria-hidden="true" />
+              <span>Done · View Quote Cart</span>
+              <ChevronRight size={19} aria-hidden="true" />
+            </button>
+          </footer>
+        )}
+      </aside>
     </div>
   );
 
@@ -447,93 +456,24 @@ const handleLogout = (event) => {
         ].filter(Boolean).join(" ")}
       >
         <div className="an__inner">
+          <button type="button" className="an__menuTrigger" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => { setSearchOpen(false); setMenuOpen(true); }}><Menu size={26}/></button>
           <Logo />
+          <form className="an__search" ref={searchRef} role="search" onSubmit={e => {
+            e.preventDefault();
+            if (matches.length === 1 && query.trim()) { router.push(matches[0].href); setSearchOpen(false); }
+            else setSearchOpen(true);
+          }}>
+            <button type="submit" aria-label="Search services"><Search size={21} /></button>
+            <input aria-label="Search AMC services" placeholder="Search for AMC services..." value={query} onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setSearchOpen(true); }} />
+            {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
+            {searchOpen && <div className="an__searchResults">
+              <strong>{query.trim() ? "Search results" : "Explore services"}</strong>
+              {matches.slice(0, 8).map(s => <Link key={s.slug} href={s.href} onClick={() => { setSearchOpen(false); setQuery(""); closeAll(); }}><Search size={15}/>{s.name}</Link>)}
+              {!matches.length && <p>No matching services available.</p>}
+              <Link href="/services" onClick={() => setSearchOpen(false)}>View all services</Link>
+            </div>}
+          </form>
 
-          <nav className="an__nav" aria-label="Primary">
-            <Link href="/" className={navClass("/")}>
-              <span className="an__ctaText">Home</span>
-            </Link>
-
-            <Link href="/about-us" className={navClass("/about-us")}>
-              <span className="an__ctaText">About</span>
-            </Link>
-
-            <div
-              ref={servicesRef}
-              className="an__services"
-              onMouseEnter={openServices}
-              onMouseLeave={closeServices}
-            >
-              <button
-                type="button"
-                className={`an__cta an__cta--nav an__cta--ghost ${servicesOpen ? "is-open" : ""}`}
-                onClick={() => setServicesOpen((v) => !v)}
-                aria-expanded={servicesOpen}
-                aria-haspopup="true"
-                aria-controls="an-mega-menu"
-              >
-                <span className="an__ctaText">Services</span>
-                <span className="an__ctaArrow" aria-hidden="true">
-                  <svg width="10" height="10" viewBox="0 0 10 10">
-                    <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </button>
-
-              <div
-                id="an-mega-menu"
-                className={`an__mega ${servicesOpen ? "is-visible" : ""}`}
-              >
-                <div className="an__megaInner">
-                  <div className="an__megaIntro">
-                    <span className="an__eyebrow">WHAT WE DO</span>
-                    <h3>
-                      Solutions built
-                      <br />
-                      around your needs.
-                    </h3>
-                    <p>
-                      From liaisoning and licensing to fire, electrical, PNG and
-                      AMC services — engineered for reliability.
-                    </p>
-                    <SmartLink
-                      href="/services"
-                      className="an__megaCta"
-                      onClick={closeAll}
-                    >
-                      View all services <span aria-hidden="true">↗</span>
-                    </SmartLink>
-                  </div>
-
-                  <div className="an__megaGrid">
-                    {services.map((s, i) => (
-                      <SmartLink
-                        key={s.slug}
-                        href={s.href}
-                        className="an__megaItem"
-                        onClick={closeAll}
-                      >
-                        <span className="an__megaNum">{String(i + 1).padStart(2, "0")}</span>
-                        <span className="an__megaText">
-                          <strong>{s.name}</strong>
-                          <small>{s.desc}</small>
-                        </span>
-                        <span className="an__megaArrow" aria-hidden="true">↗</span>
-                      </SmartLink>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-           {/* <Link href="/sectors" className={navClass("/sectors")}>
-              <span className="an__ctaText">sectors</span>
-            </Link> */}
-
- {/* <Link href="/articles" className={navClass("/articles")}>
-              <span className="an__ctaText">Articles</span>
-            </Link> */}
-          </nav>
 
           <div className="an__right">
             <button
@@ -655,18 +595,10 @@ const handleLogout = (event) => {
               </Link>
             ))}
 
-            <button
-              type="button"
-              className={`an__burger ${menuOpen ? "is-active" : ""}`}
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Toggle menu"
-              aria-expanded={menuOpen}
-            >
-              <span className="an__burgerLine" />
-              <span className="an__burgerLine" />
-            </button>
+
           </div>
         </div>
+
       </header>
 
         {mounted &&

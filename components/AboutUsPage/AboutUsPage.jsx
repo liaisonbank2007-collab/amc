@@ -9,7 +9,7 @@ import {
   ClipboardCheck, Settings, Headphones, ChevronDown, Target, Eye,
   Wrench, BriefcaseBusiness, Sparkles,
 } from "lucide-react";
-import AMCNavbar from "@/components/Navbar/Navbar.jsx";
+// import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 
 import "./AboutUsPage.scss";
 
@@ -200,7 +200,7 @@ export default function AboutUsPage() {
 
   return (
     <>
-      <AMCNavbar />
+      {/* <AMCNavbar /> */}
 
       <main className="lb-about">
 
