@@ -25,6 +25,7 @@ import SubItem from "./SubItem";
 export default function CartItem({
   styles,
   item: it,
+  image,
   onVisitsChange,
   onUnitsChange,
   onSubVisitsChange,
@@ -37,8 +38,10 @@ export default function CartItem({
     onCertToggle,      // NEW
   onSubCertToggle,   // NEW
 }) {
-  const displayName = it.item_name || it.item_code;
-  const sector_type = it.sector_type || "Commercial"; // Default to "Commercial" if not provided
+  const displayName = it.item_name || it.item_code || "AMC service";
+  const sector_type = it.sector_type || "Commercial";
+  const [failedImage, setFailedImage] = useState(null);
+  const serviceType = it.amc_type_name || it.amc_type || it.amcTypeName || it.amcType || "";
   const subItems = it.subItems || [];
   const currentDuration = it.selectedDuration || "12 Months"; 
   const durationOptions = getDurationOptionsForItem(it);
@@ -135,283 +138,106 @@ export default function CartItem({
 
 
 
-// ======================== Render Component ========================
+
   return (
-    <li className={styles.cartItem}>
-      <div className={styles.cartItem__main}>
-        <div className={styles.cartItem__thumb} aria-hidden="true">
-          {displayName.slice(0, 2).toUpperCase()}
+    <li className={styles.ecItem}>
+      <div className={styles.ecItemTop}>
+        <div className={styles.ecThumb}>
+          {image && failedImage !== image ? (
+            <img src={image} alt="" loading="lazy" onError={() => setFailedImage(image)} />
+          ) : (
+            <span aria-hidden="true">{displayName.slice(0, 2).toUpperCase()}</span>
+          )}
         </div>
-
-        <div className={styles.cartItem__body}>
-          <div className={styles.cartItem__info}>
-            {/* <span className={styles.cartItem__tag}>
-              {it.amc_sub_type_name ||
-                it.amc_sub_type ||
-                it.amc_type_name ||
-                "AMC"}
-            </span> */}
-            <span className={styles.cartItem__tag}>
-  {(it.sector_type || "Commercial").toUpperCase()}
-</span>
-            <h3 title={displayName}>{prettyName(displayName)}</h3>
-          </div>
-
-          <div className={styles.cartItem__controls}>
-            {hasQtyControls(it) && (
-              <div className={styles.cartItem__counts}>
-                {/* {showVisit && (
-                  <div className={styles.cartItem__count}>
-                    <span className={styles.cartItem__countLabel}>
-                      Service
-                      {capped && (
-                        <em className={styles.cartItem__capBadge}>
-                          max {maxVisits}
-                        </em>
-                      )}
-                    </span>
-                    <QtyStepper
-                      className={styles.cartItem__qty}
-                      value={displayVisits} 
-                      max={capped ? maxVisits : undefined}
-                      onChange={handleVisitsChange}
-                      onClamp={capped ? handleVisitClamp : undefined}
-                    />
-                    {visitWarning && (
-                      <span className={styles.cartItem__warning} role="alert">
-                        {visitWarning}
-                      </span>
-                    )}
-                  </div>
-                )} */}
-
-
-{showVisit && (
-  <div className={styles.cartItem__count}>
-    <span className={styles.cartItem__countLabel}>
-      Service
-      {capped && (
-        <em className={styles.cartItem__capBadge}>
-          max {maxVisits}
-        </em>
-      )}
-    </span>
-    {isFixed ? (
-  <span className={styles.cartItem__qtyFixed}>{displayVisits}</span>
-    ) : (
-      <QtyStepper
-        className={styles.cartItem__qty}
-        value={displayVisits}
-        max={capped ? maxVisits : undefined}
-        onChange={handleVisitsChange}
-        onClamp={capped ? handleVisitClamp : undefined}
-      />
-    )}
-    {visitWarning && (
-      <span className={styles.cartItem__warning} role="alert">
-        {visitWarning}
-      </span>
-    )}
-  </div>
-)}
-                {showUnit && (
-                  <div className={styles.cartItem__count}>
-                    <span className={styles.cartItem__countLabel}>
-                      <em className={styles.cartItem__uom}>
-                        {it.uom || it.stock_uom || "Nos"}
-                      </em>
-                    </span>
-                    <QtyStepper
-                      className={styles.cartItem__qty}
-                      value={it.units || 1}
-                      onChange={(n) => onUnitsChange(it.item_code, n)}
-                    />
-                  </div>
+        <div className={styles.ecItemDetails}>
+          <span className={styles.ecItemCategory}>{[serviceType, sector_type].filter(Boolean).join(" · ")}</span>
+          <h3>{prettyName(displayName)}</h3>
+          <p className={styles.ecItemCode}>{it.item_code}</p>
+          <div className={styles.ecPrice}>
+            {hasPayable ? (
+              <>
+                <strong>{inr(total, it.currency)}</strong>
+                {discountAmount > 0 && (
+                  <><s>{inr(subtotal, it.currency)}</s><span className={styles.ecDiscount}>{discountPercentage}% off</span></>
                 )}
-              </div>
-            )}
-
-
-
-           {hasCertificationCharge(it) && (
-              <label className={styles.cartItem__certCheck}>
-                <input
-                  type="checkbox"
-                  checked={it.certification_selected !== false}
-                  onChange={(e) =>
-                    onCertToggle?.(it.item_code, e.target.checked)
-                  }
-                />
-                <span>
-                  With Pre & Post Water Lab Testing
-                  <em>
-                    +{inr(parentCertAmount, it.currency)}
-                    {parentCertAmount > perVisitCertCharge &&
-                      displayVisits > 1 && (
-                        <small>
-                          {" "}
-                          ({inr(perVisitCertCharge, it.currency)} ×{" "}
-                          {displayVisits})
-                        </small>
-                      )}
-                  </em>
-                </span>
-              </label>
-            )}
-
-            <div className={styles.cartItem__duration}>
-              <span className={styles.cartItem__countLabel}>
-                Duration
-                {discountPercentage > 0 && (
-                  <em className={styles.cartItem__discountBadge}>
-                    {discountPercentage}% off
-                  </em>
-                )}
-              </span>
-              <select
-                className={styles.cartItem__durationSelect}
-                value={currentDuration}
-                onChange={handleDurationChange}
-                aria-label="Select AMC duration"
-              >
-                {durationOptions.map((opt) => {
-                  const showDiscount =
-                    opt.months >= MIN_DISCOUNT_MONTHS && opt.discount > 0;
-                  return (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                      {showDiscount ? ` (${opt.discount}% off)` : ""}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-
-            <div className={styles.cartItem__price}>
-              {hasPayable ? (
-                <>
-                  <span className={styles.cartItem__rate}>
-                    {(() => {
-                      const parts = [];
-                      if (showVisit)
-                        parts.push(
-                          `${displayVisits} service${
-                            displayVisits > 1 ? "s" : ""
-                          }`
-                        );
-                      if (showUnit)
-                        parts.push(
-                          `${it.units || 1} unit${
-                            (it.units || 1) > 1 ? "s" : ""
-                          }`
-                        );
-                      
-                      const months = durationValueToMonths(currentDuration);
-                      if (months === 12) {
-                        parts.push("1 Year");
-                      } else if (months > 12 && months % 12 === 0) {
-                        parts.push(`${months / 12} Years`);
-                      } else {
-                        parts.push(`${months} month${months > 1 ? "s" : ""}`);
-                      }
-                      
-                      return parts.join(" × ");
-                    })()}
-                  </span>
-
-                  {discountPercentage > 0 && (
-                    <span className={styles.cartItem__savings}>
-                      <s>{inr(subtotal, it.currency)}</s>
-                      <span className={styles.cartItem__savingsBadge}>
-                        Save {inr(discountAmount, it.currency)}
-                      </span>
-                    </span>
-                  )}
-
-                  <span className={styles.cartItem__line}>
-                    {inr(total, it.currency)}
-                  </span>
-                </>
-              ) : (
-                <span className={styles.cartItem__onRequest}>On request</span>
-              )}
-            </div>
+              </>
+            ) : <strong className={styles.ecRequest}>Price on request</strong>}
           </div>
-        </div>
-
-        <div className={styles.cartItem__actions}>
-          <button
-            type="button"
-            className={styles.cartItem__quote}
-            onClick={() => onQuote(it)}
-          >
-            Quote
-            <span>↗</span>
-          </button>
-          <button
-            type="button"
-            className={styles.cartItem__remove}
-            aria-label="Remove item"
-            onClick={() => onRemove(it.item_code)}
-          >
-            Remove
-          </button>
           {Number(it.custom_min_amount) > 0 && Number(it.custom_unit) > 0 && (
-            <p className={styles.cartItem__perunit}>
-              {it.custom_min_amount} for min <br />
-              {Number(it.custom_unit).toLocaleString("en-IN")}/
-              {it.uom || it.stock_uom || "Nos"}
+            <p className={styles.ecMinimum}>
+              Minimum {inr(Number(it.custom_min_amount), it.currency)} for {Number(it.custom_unit).toLocaleString("en-IN")} {it.uom || it.stock_uom || "Nos"}
             </p>
           )}
         </div>
       </div>
 
-      {subItems.length > 0 && (
-        <ul className={styles.cartItem__subs}>
-          {subItems.map((s) => (
-            <SubItem
-              key={s.item_code}
-              styles={styles}
-              item={s}
-              parentCode={it.item_code}
-              parentDuration={currentDuration}
-              onVisitsChange={onSubVisitsChange}
-              onUnitsChange={onSubUnitsChange}
-              onRemove={onRemoveSub}
-               onCertToggle={onSubCertToggle}    // NEW
-            />
-          ))}
-        </ul>
+      <div className={styles.ecItemControls}>
+        {hasQtyControls(it) && showVisit && (
+          <div className={styles.ecControl}>
+            <span className={styles.ecControlLabel}>Visits {capped && <small>Max {maxVisits}</small>}</span>
+            {isFixed ? (
+              <span className={styles.cartItem__qtyFixed}>{displayVisits}</span>
+            ) : (
+              <QtyStepper className={styles.cartItem__qty} value={displayVisits}
+                max={capped ? maxVisits : undefined} onChange={handleVisitsChange}
+                onClamp={capped ? handleVisitClamp : undefined} />
+            )}
+            {visitWarning && <span className={styles.cartItem__warning} role="alert">{visitWarning}</span>}
+          </div>
+        )}
+        {hasQtyControls(it) && showUnit && (
+          <div className={styles.ecControl}>
+            <span className={styles.ecControlLabel}>Quantity ({it.uom || it.stock_uom || "Nos"})</span>
+            <QtyStepper className={styles.cartItem__qty} value={it.units || 1}
+              onChange={(n) => onUnitsChange(it.item_code, n)} />
+          </div>
+        )}
+        <label className={styles.ecControl}>
+          <span className={styles.ecControlLabel}>Contract duration</span>
+          <select className={styles.cartItem__durationSelect} value={currentDuration}
+            onChange={handleDurationChange} aria-label={`AMC duration for ${displayName}`}>
+            {durationOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}{opt.months >= MIN_DISCOUNT_MONTHS && opt.discount > 0 ? ` (${opt.discount}% off)` : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {hasCertificationCharge(it) && (
+        <label className={styles.ecCertification}>
+          <input type="checkbox" checked={it.certification_selected !== false}
+            onChange={(e) => onCertToggle?.(it.item_code, e.target.checked)} />
+          <span>Pre &amp; post water lab testing
+            <small> {inr(parentCertAmount, it.currency)}
+              {parentCertAmount > perVisitCertCharge && displayVisits > 1 && ` (${inr(perVisitCertCharge, it.currency)} × ${displayVisits})`}
+            </small>
+          </span>
+        </label>
       )}
 
-
-{/*=========================footer======================= */}
-      {/* <div className={styles.cartItem__footer}>
-        <button
-          type="button"
-          className={styles.cartItem__addMore}
-          onClick={() => onAddMore(it)}
-        >
-          + Add more items to this
-        </button>
-        
-
-        <div className={styles.cartItem__subtotal}>
-          <span>Line total</span>
-          {hasPayable ? (
-            <>
-              {discountPercentage > 0 && (
-                <small className={styles.cartItem__originalTotal}>
-                  Original: {inr(subtotal, it.currency)}
-                </small>
-              )}
-              <strong>{inr(total, it.currency)}</strong>
-            </>
-          ) : (
-            <strong>On request</strong>
-          )}
+      {subItems.length > 0 && (
+        <div className={styles.ecSubSection}>
+          <h4>Additional items ({subItems.length})</h4>
+          <ul className={styles.cartItem__subs}>
+            {subItems.map((s) => (
+              <SubItem key={s.item_code} styles={styles} item={s}
+                parentCode={it.item_code} parentDuration={currentDuration}
+                onVisitsChange={onSubVisitsChange} onUnitsChange={onSubUnitsChange}
+                onRemove={onRemoveSub} onCertToggle={onSubCertToggle} />
+            ))}
+          </ul>
         </div>
-      </div> */}
+      )}
+
+      <div className={styles.ecItemActions}>
+        <button type="button" className={styles.ecTextButton}
+          onClick={() => onRemove(it.item_code)} aria-label={`Remove ${displayName}`}>Remove</button>
+        <button type="button" className={styles.ecTextButton}
+          onClick={() => onAddMore(it)}>+ Add sub-item</button>
+        <button type="button" className={styles.ecItemQuote}
+          onClick={() => onQuote(it)}>Quote this service →</button>
+      </div>
     </li>
   );
 }

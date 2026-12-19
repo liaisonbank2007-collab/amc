@@ -3,10 +3,12 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { inr } from "../../lib/format";
+import CartHero from "../../components/CartHero";
 import Swal from "sweetalert2";
 import "sweetalert2/dist/sweetalert2.min.css";
 
-import AMCNavbar from "@/components/Navbar/Navbar.jsx";
+// import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 import { addToCart, appendToCartItem, removeSubItem } from "@/lib/cart";
 import styles from "./cart.module.scss";
 import { useToast } from "@/components/providers/ToastProvider";
@@ -29,7 +31,6 @@ import { isUserLoggedIn } from "@/lib/auth";
 
 import useCart from "../../hooks/useCart";
 
-import CartHero from "../../components/CartHero";
 import EmptyCart from "../../components/EmptyCart";
 import QuoteSuccess from "../../components/QuoteSuccess";
 import CartItem from "../../components/CartItem";
@@ -390,6 +391,39 @@ export default function QuoteCartPage() {
   const [activeTypes, setActiveTypes] = useState([]);
 
   const [refreshing, setRefreshing] = useState(false);
+  // Service photos are display-only: never change the stored cart or quote payload.
+  const [serviceImages, setServiceImages] = useState({});
+  useEffect(() => {
+    if (!authed) return;
+    const controller = new AbortController();
+    const base = (process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "");
+    fetch(`${base}/services`, { signal: controller.signal, headers: { Accept: "application/json" } })
+      .then((res) => res.ok ? res.json() : [])
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const rows = Array.isArray(data) ? data : data?.data;
+        if (!Array.isArray(rows)) return;
+        const images = Object.create(null);
+        rows.forEach((service) => {
+          const image = service.serviceImage || service.service_image;
+          if (typeof image !== "string" || !image.trim()) return;
+          [service.amcType, service.amcTypeName, service.amc_type, service.name]
+            .filter(Boolean)
+            .forEach((key) => { images[String(key).trim().toLowerCase()] = image; });
+        });
+        setServiceImages(images);
+      })
+      .catch(() => {}); // Missing photos must never block checkout.
+    return () => controller.abort();
+  }, [authed]);
+
+  const getCartImage = (item) =>
+    item.itemImage || item.item_image || item.serviceImage || item.service_image ||
+    [item.amc_type, item.amc_type_name, item.amcType, item.amcTypeName]
+      .filter(Boolean)
+      .map((key) => serviceImages[String(key).trim().toLowerCase()])
+      .find(Boolean) || "";
+
 
   const showToast = useCallback(
     (msg, type = "success") => toast(msg, type),
@@ -1378,91 +1412,44 @@ const handleSubmit = useCallback(
 
   return (
     <>
-      <AMCNavbar />
-      <main className={styles.cartPage}>
-        <CartHero
-          styles={styles}
-          cartLength={cart.length}
-          totalVisits={totalVisits}
-          totalUnits={totalUnits}
-          onAddItems={() => setAddOpen(true)}
-          onRequestQuote={openBulkQuote}
-          onRefreshItems={handleRefreshItems}
-          refreshing={refreshing}
-        />
-
-        {submitted && (
-          <QuoteSuccess styles={styles} createdQuote={createdQuote} />
-        )}
-
-        {!submitted && cart.length === 0 && (
-          <EmptyCart
+      {/* <AMCNavbar /> */}
+      <main className={`${styles.cartPage} ${styles.commerceCart}`}>
+        {!submitted && (
+          <CartHero
             styles={styles}
+            cartLength={cart.length}
             onAddItems={() => setAddOpen(true)}
+            onRefreshItems={handleRefreshItems}
             refreshing={refreshing}
           />
+        )}
+
+        {submitted && <QuoteSuccess styles={styles} createdQuote={createdQuote} />}
+
+        {!submitted && cart.length === 0 && (
+          <EmptyCart styles={styles} onAddItems={() => setAddOpen(true)} refreshing={refreshing} />
         )}
 
         {!submitted && cart.length > 0 && (
           <section className={styles.cartSection} id="checkout">
             <div className={styles.cartGrid}>
-              <div className={styles.cartItems}>
-                <div className={styles.cartItems__head}>
+              <section className={styles.ecCartPanel} aria-label="Selected services">
+                <header className={styles.ecPanelHead}>
                   <div>
-                    <h2>Items in cart</h2>
-                    <p className={styles.cartItems__sub}>
-                      {refreshing ? (
-                        <span
-                          className={styles.cartItems__refreshing}
-                          role="status"
-                          aria-live="polite"
-                        >
-                          <span
-                            className={styles.spinner}
-                            aria-hidden="true"
-                          />
-                          Refreshing cart…
-                        </span>
-                      ) : (
-                        <>
-                          {cart.length} line item
-                          {cart.length > 1 ? "s" : ""} · request a quote per
-                          item or all at once
-                        </>
-                      )}
-                    </p>
+                    <h2>Selected services <span>({cart.length})</span></h2>
+                    {refreshing && <p role="status">Refreshing cart…</p>}
                   </div>
+                  <button type="button" className={styles.ecTextButton}
+                    onClick={handleClear} disabled={refreshing}>Clear cart</button>
+                </header>
 
-                  <div className={styles.cartItems__actions}>
-                    <button
-                      type="button"
-                      className={styles.cartAddBtn}
-                      onClick={() => setAddOpen(true)}
-                      disabled={refreshing}
-                    >
-                      + Add more
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.cartClearBtn}
-                      onClick={handleClear}
-                      disabled={refreshing}
-                    >
-                      Clear all
-                    </button>
-                  </div>
-                </div>
-
-                <ul
-                  className={`${styles.cartList} ${refreshing ? styles["cartList--refreshing"] : ""
-                    }`}
-                  aria-busy={refreshing}
-                >
+                <ul className={`${styles.cartList} ${refreshing ? styles["cartList--refreshing"] : ""}`} aria-busy={refreshing}>
                   {cart.map((it) => (
                     <CartItem
                       key={it.item_code}
                       styles={styles}
                       item={it}
+                      image={getCartImage(it)}
                       onVisitsChange={setVisits}
                       onUnitsChange={setUnits}
                       onSubVisitsChange={setSubVisits}
@@ -1480,7 +1467,12 @@ const handleSubmit = useCallback(
                     />
                   ))}
                 </ul>
-              </div>
+                <div className={styles.ecPanelFooter}>
+                  <button type="button" className={styles.ecOutlineButton} onClick={() => setAddOpen(true)} disabled={refreshing}>
+                    + Add another service
+                  </button>
+                </div>
+              </section>
 
               <CartSummary
                 styles={styles}
@@ -1493,8 +1485,19 @@ const handleSubmit = useCallback(
                 totalUnits={totalUnits}
                 totalDiscount={totalDiscount}
                 onRequestQuote={openBulkQuote}
+                refreshing={refreshing}
               />
             </div>
+            {!addOpen && !lineAddOpen && !quoteOpen && !bankPaymentOpen && (
+              <div className={styles.ecMobileCheckout}>
+                <div>
+                  <span>Estimated total</span>
+                  <strong>{payableCount ? inr(subtotal, currency) : "On request"}</strong>
+                </div>
+                <button type="button" className={styles.ecPrimaryButton}
+                  onClick={openBulkQuote} disabled={refreshing}>Generate quotation</button>
+              </div>
+            )}
           </section>
         )}
 

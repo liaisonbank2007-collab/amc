@@ -1,5 +1,5 @@
 import Link from "next/link";
-import AMCNavbar from "@/components/Navbar/Navbar.jsx";
+// import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 
 import {
   getPublishedServices,
@@ -98,7 +98,7 @@ export default function LocationLanding({
 
   return (
     <>
-      <AMCNavbar />
+      {/* <AMCNavbar /> */}
 
       <main className="locationPage">
 

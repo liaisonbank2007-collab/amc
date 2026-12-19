@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import AMCNavbar from "@/components/Navbar/Navbar.jsx";
+// import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 import { addToCart, getCartCount } from "@/lib/cart";
 import { isUserLoggedIn } from "@/lib/auth";
 import "./items.scss";
@@ -208,7 +208,7 @@ export default function SubServiceItemsPage() {
 
   return (
     <>
-      <AMCNavbar />
+      {/* <AMCNavbar /> */}
 
       <main className="itemsPage">
         {/* ============ HERO ============ */}

@@ -4,6 +4,8 @@ import React, {
   useState,
   useEffect,
   useMemo,
+  useRef,
+  useId,
 } from "react";
 
 import { createPortal } from "react-dom";
@@ -68,6 +70,25 @@ function normalizeItem(item) {
   };
 }
 
+// Use the existing API photos; broken or missing images never break the catalogue.
+function CatalogueImage({ src, name, className }) {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const valid = typeof src === "string" && src.trim() && failedSrc !== src;
+  return (
+    <span className={className} aria-hidden="true">
+      {valid ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src)} />
+      ) : (
+        <span>{String(name || "AMC").slice(0, 2).toUpperCase()}</span>
+      )}
+    </span>
+  );
+}
+
+const itemPhoto = (item) =>
+  item.itemImage || item.item_image || item.serviceImage || item.service_image ||
+  item.image || "";
+
 // ==========================================
 // MODAL
 // ==========================================
@@ -88,6 +109,10 @@ export default function AddItemsModal({
       const pathname = usePathname();
 
   const [portalReady, setPortalReady] = useState(false);
+  const dialogRef = useRef(null);
+  const mainRef = useRef(null);
+  const summaryRef = useRef(null);
+  const titleId = useId();
 
   useEffect(() => setPortalReady(true), []);
 
@@ -416,64 +441,262 @@ function handleDoneViewCart() {
   }
 }
 
-  // ========================================
-  // RENDER
-  // ========================================
+  // Keep the modal above the fixed navbar and restore focus/scroll on close.
+  useEffect(() => {
+    if (!portalReady) return;
+    const previous = document.activeElement;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = old;
+      if (previous && typeof previous.focus === "function") {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, [portalReady]);
 
   useEffect(() => {
     if (!portalReady) return;
-    const old = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = old; };
-  }, [portalReady]);
-  useEffect(() => {
-    const key = (e) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, [onClose]);
+    const key = (e) => {
+      if (e.key === "Escape") {
+        // Do not also run the cart page's Escape handler.
+        e.stopImmediatePropagation();
+        onClose?.();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const focusable = Array.from(dialogRef.current?.querySelectorAll(
+        'button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]'
+      ) || []).filter((el) => el.getClientRects().length && el.tabIndex >= 0);
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      if (!dialogRef.current?.contains(active) || active === dialogRef.current ||
+          (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [portalReady, onClose]);
+
   const selected = Array.isArray(cart) ? cart : [];
-  const money = (item) => Number(item.rate) > 0 ? new Intl.NumberFormat("en-IN", {style:"currency", currency: item.currency || "INR"}).format(Number(item.rate)) : "On request";
+  const money = (item) => Number(item.rate) > 0
+    ? new Intl.NumberFormat("en-IN", { style: "currency", currency: item.currency || "INR" }).format(Number(item.rate))
+    : "On request";
+
+  const pickService = (service) => {
+    if (selectedService?.name !== service.name) handleSelectService(service);
+    // Mobile/tablet use one scrollable workspace.
+    if (typeof window !== "undefined" && window.innerWidth <= 800) {
+      mainRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+    }
+  };
+
   if (!portalReady) return null;
+
   return createPortal(
     <div className="asm-overlay" onClick={onClose}>
-      <section className="amc-service-modal" role="dialog" aria-modal="true" aria-labelledby="asm-title" onClick={e => e.stopPropagation()}>
-        <header className="asm-header"><div><small>AMC SERVICE CATALOGUE</small><h2 id="asm-title">Build your maintenance plan</h2><p>Choose services and add the items your property needs.</p></div><button type="button" className="asm-close" aria-label="Close" onClick={onClose}>×</button></header>
+      <section className="amc-service-modal" ref={dialogRef}
+        tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
+        onClick={(e) => e.stopPropagation()}>
+
+        <header className="asm-header">
+          <div>
+            <h2 id={titleId}>Add AMC services</h2>
+            <p>Choose services for your maintenance quotation.</p>
+          </div>
+          <button type="button" className="asm-close" aria-label="Close catalogue" onClick={onClose}>×</button>
+        </header>
+
         <div className="asm-workspace">
-          <aside className="asm-sidebar"><h3>Services <span>{services.length}</span></h3><input aria-label="Search services" className="asm-search" placeholder="Search services…" value={serviceSearch} onChange={e=>setServiceSearch(e.target.value)} />
-            {servicesLoading ? <p role="status">Loading services…</p> : servicesError ? <div>{servicesError}<button onClick={()=>setServiceRetry(v=>v+1)}>Retry</button></div> : filteredServices.length ? filteredServices.map(service=><button type="button" key={service.name} aria-pressed={selectedService?.name===service.name} className={`asm-service-card ${selectedService?.name===service.name ? "is-active" : ""}`} onClick={()=>{if(selectedService?.name!==service.name) handleSelectService(service);}}><span className="asm-service-image">{service.image ? <img src={service.image} alt="" /> : service.name.slice(0,2)}</span><strong>{service.name}</strong><span className="asm-arrow">›</span></button>) : <p>No services found.</p>}
+          <aside className="asm-sidebar" aria-label="Service categories">
+            <div className="asm-section-head">
+              <h3>Service categories</h3>
+              <span className="asm-count">{services.length}</span>
+            </div>
+            <input aria-label="Search services" className="asm-search" type="search"
+              placeholder="Search services…" value={serviceSearch}
+              onChange={(e) => setServiceSearch(e.target.value)} />
+
+            {servicesLoading ? (
+              <p className="asm-status" role="status">Loading services…</p>
+            ) : servicesError ? (
+              <div className="asm-status" role="alert">
+                {servicesError}
+                <button type="button" className="asm-retry" onClick={() => setServiceRetry((v) => v + 1)}>Retry</button>
+              </div>
+            ) : filteredServices.length ? (
+              <div className="asm-category-list">
+                {filteredServices.map((service) => {
+                  const active = selectedService?.name === service.name;
+                  return (
+                    <button type="button" key={service.name} aria-pressed={active}
+                      className={`asm-service-card ${active ? "is-active" : ""}`}
+                      onClick={() => pickService(service)}>
+                      <CatalogueImage src={service.image} name={service.name} className="asm-service-image" />
+                      <strong>{service.name}</strong>
+                      <span className="asm-arrow" aria-hidden="true">›</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : <p className="asm-status">No matching services.</p>}
           </aside>
-          <main className="asm-main">
-            {!selectedService ? <div className="asm-empty" role="status">{servicesLoading ? "Loading services…" : servicesError ? "Unable to load services." : "No services available."}</div> : <><div className="asm-main-title"><small>SELECTED SERVICE</small><h3>{selectedService.name}</h3></div>
-            {(itemsLoading || (!activeSector && !items.length && servicesLoading)) ? <div className="asm-empty" role="status">Loading service items…</div> : itemsError ? <div className="asm-empty">{itemsError}<button onClick={()=>setItemRetry(v=>v+1)}>Retry</button></div> : <><div className="asm-filter"><label>Property sector</label><div className="asm-sector-tabs">{SECTORS.map(sector=><button type="button" key={sector} disabled={!sectorCounts[sector]} aria-pressed={activeSector===sector} className={`asm-sector ${activeSector===sector ? "is-active" : ""}`} onClick={()=>handleSectorChange(sector)}>{sector}<span>{sectorCounts[sector]}</span></button>)}</div></div>
-            {!activeSector ? <div className="asm-empty"><h3>{items.length ? "Select your property sector" : "No items available"}</h3><p>{items.length ? "Available items will appear here." : "Choose another service."}</p></div> : <><div className="asm-tools">{subTypes.length>2 && <select aria-label="Service type" className="asm-search" value={activeSubType} onChange={e=>setActiveSubType(e.target.value)}>{subTypes.map(t=><option key={t} value={t}>{t==="All"?"All service types":t}</option>)}</select>}{sectorItems.length>4 && <input aria-label="Search items" className="asm-search" placeholder="Search items…" value={search} onChange={e=>setSearch(e.target.value)}/>}</div><div className="asm-results">{filteredCatalog.length} {filteredCatalog.length===1?"item":"items"} available</div>
-            {filteredCatalog.length ? filteredCatalog.map(it=>{const added=isAdded(it.item_code);return <article className="asm-item" key={it.item_code}><div className="asm-item-icon">{(it.item_name||it.item_code).slice(0,2).toUpperCase()}</div><div className="asm-item-info"><strong>{it.item_name||it.item_code}</strong><small>{it.amc_sub_type_name || activeSector}</small><b>{money(it)}</b></div><button type="button" className={`asm-add ${added?"is-added":""}`} disabled={added&&!onRemove} onClick={e=>added?onRemove?.(it,e.currentTarget):onAdd(it,e.currentTarget)}>{added?"✓ Added · Remove":"+ Add"}</button></article>}) : <p>No matching items.</p>}</> }</> }</>}
+
+          <main className="asm-main" ref={mainRef} aria-label="Available service items">
+            {!selectedService ? (
+              <div className="asm-empty" role="status">
+                {servicesLoading ? "Loading services…" : servicesError ? "Unable to load services." : "No services available."}
+              </div>
+            ) : (
+              <>
+                <div className="asm-main-title">
+                  <CatalogueImage src={selectedService.image} name={selectedService.name} className="asm-heading-image" />
+                  <div>
+                    <h3>{selectedService.name}</h3>
+                    <p>Choose items for your property sector.</p>
+                  </div>
+                </div>
+                {(itemsLoading || (!activeSector && !items.length && servicesLoading)) ? (
+                  <div className="asm-empty" role="status" aria-live="polite">
+                    <span className="asm-loader" aria-hidden="true" /> Loading service items…
+                  </div>
+                ) : itemsError ? (
+                  <div className="asm-empty" role="alert">
+                    {itemsError}
+                    <button type="button" className="asm-retry" onClick={() => setItemRetry((v) => v + 1)}>Retry</button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="asm-filter">
+                      <span className="asm-filter-label">Property sector</span>
+                      <div className="asm-sector-tabs" aria-label="Property sector">
+                        {SECTORS.map((sector) => (
+                          <button type="button" key={sector} disabled={!sectorCounts[sector]}
+                            aria-pressed={activeSector === sector}
+                            className={`asm-sector ${activeSector === sector ? "is-active" : ""}`}
+                            onClick={() => handleSectorChange(sector)}>
+                            {sector}<span>{sectorCounts[sector]}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {!activeSector ? (
+                      <div className="asm-empty">
+                        <h3>{items.length ? "Select your property sector" : "No items available"}</h3>
+                        <p>{items.length ? "Available items will appear here." : "Choose another service."}</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="asm-tools">
+                          <input aria-label="Search items" className="asm-search" type="search"
+                            placeholder="Search items…" value={search} onChange={(e) => setSearch(e.target.value)} />
+                          {subTypes.length > 1 && (
+                            <select aria-label="Service type" className="asm-search" value={activeSubType}
+                              onChange={(e) => setActiveSubType(e.target.value)}>
+                              {subTypes.map((type) => (
+                                <option key={type} value={type}>{type === "All" ? "All service types" : type}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                        <div className="asm-results" role="status">
+                          {filteredCatalog.length} {filteredCatalog.length === 1 ? "item" : "items"} available
+                        </div>
+                        {filteredCatalog.length ? (
+                          <div className="asm-product-grid">
+                            {filteredCatalog.map((it) => {
+                              const added = isAdded(it.item_code);
+                              const name = it.item_name || it.item_code || "AMC item";
+                              return (
+                                <article className={`asm-item ${added ? "is-added" : ""}`} key={it.item_code}>
+                                  <CatalogueImage src={itemPhoto(it) || selectedService.image} name={name} className="asm-item-image" />
+                                  <div className="asm-item-info">
+                                    <small>{it.amc_sub_type_name || activeSector}</small>
+                                    <h4>{name}</h4>
+                                    <div className="asm-rate">
+                                      {Number(it.rate) > 0 && <span>Base rate</span>}
+                                      <strong>{money(it)}</strong>
+                                    </div>
+                                  </div>
+                                  <button type="button" className={`asm-add ${added ? "is-added" : ""}`}
+                                    disabled={added && !onRemove}
+                                    aria-label={added ? (onRemove ? `Remove ${name} from cart` : `${name} is in cart`) : `Add ${name} to cart`}
+                                    onClick={(e) => added ? onRemove?.(it, e.currentTarget) : onAdd(it, e.currentTarget)}>
+                                    {added ? (onRemove ? "✓ Added · Remove" : "✓ Added") : "+ Add to cart"}
+                                  </button>
+                                </article>
+                              );
+                            })}
+                          </div>
+                        ) : <div className="asm-empty"><h3>No matching items</h3><p>Try a different search or service type.</p></div>}
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            )}
           </main>
-          <aside className="asm-summary"><h3>Your selection <span>{selected.length}</span></h3><p>Items added across all services.</p>{selected.length ? <>{selected.map(line=><div className="asm-selected" key={line.item_code}><div><strong>{line.item_name||line.item_code}</strong><small>{line.sector_type || "AMC item"}</small></div>{onRemove&&<button type="button" aria-label={`Remove ${line.item_name||line.item_code}`} onClick={e=>onRemove(line,e.currentTarget)}>×</button>}</div>)}{onClearAll&&<button className="asm-clear" onClick={onClearAll}>Clear all</button>}</> : <div className="asm-empty"><span>▤</span><p>No items added yet.</p></div>}</aside>
+
+          <aside className="asm-summary" ref={summaryRef} aria-label="Selected cart items">
+            <div className="asm-summary-card">
+              <div className="asm-section-head">
+                <h3>Your selection</h3><span className="asm-count">{selected.length}</span>
+              </div>
+              {selected.length ? (
+                <>
+                  <ul className="asm-selection-list">
+                    {selected.map((line) => {
+                      const name = line.item_name || line.item_code || "AMC item";
+                      const categoryPhoto = services.find((service) => service.name === (line.amc_type_name || line.amc_type || line.amcTypeName || line.amcType))?.image;
+                      return (
+                        <li className="asm-selected" key={line.item_code}>
+                          <CatalogueImage src={itemPhoto(line) || categoryPhoto} name={name} className="asm-selected-image" />
+                          <div className="asm-selected-info">
+                            <strong>{name}</strong>
+                            <small>{line.sector_type || "AMC item"}</small>
+                          </div>
+                          {onRemove && <button type="button" aria-label={`Remove ${name}`}
+                            onClick={(e) => onRemove(line, e.currentTarget)}>×</button>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {onClearAll && <button type="button" className="asm-clear" onClick={onClearAll}>Clear all items</button>}
+                </>
+              ) : (
+                <div className="asm-empty asm-empty-selection">
+                  <span className="asm-empty-icon" aria-hidden="true">🛒</span>
+                  <h4>Your selection is empty</h4>
+                  <p>Add services to build your quotation.</p>
+                </div>
+              )}
+              <div className="asm-summary-note">Configure quantities, visits and duration in your quote cart. Final prices are calculated there.</div>
+            </div>
+          </aside>
         </div>
-       <footer className="asm-footer">
-  <div>
-    <strong>
-      {selected.length}{" "}
-      {selected.length === 1 ? "item" : "items"} selected
-    </strong>
 
-    <small>
-      Configure quantities and visits in your cart.
-    </small>
-  </div>
-
-  <button
-    type="button"
-    className="asm-done"
-    onClick={handleDoneViewCart}
-  >
-    {selected.length
-      ? "Done · View cart"
-      : "Close catalogue"}{" "}
-    →
-  </button>
-</footer>
+        <footer className="asm-footer">
+          <div className="asm-footer-count" aria-live="polite">
+            <strong>{selected.length} {selected.length === 1 ? "item" : "items"} selected</strong>
+            <small>Review and customize your services in the cart.</small>
+          </div>
+          <div className="asm-footer-actions">
+            {selected.length > 0 && (
+              <button type="button" className="asm-selection-link"
+                onClick={() => summaryRef.current?.scrollIntoView({ block: "start", behavior: "auto" })}>View selection</button>
+            )}
+            <button type="button" className="asm-done" onClick={handleDoneViewCart}>
+              {selected.length ? "Done · View cart" : "Close catalogue"} <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </footer>
       </section>
-    </div>, document.body
+    </div>,
+    document.body
   );
 }

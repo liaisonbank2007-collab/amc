@@ -1,0 +1,517 @@
+/* ==========================================
+   AMC NAVBAR SERVICE ACCORDION
+   ========================================== */
+
+.an-drawer {
+  --si-orange: #e87500;
+  --si-orange-dark: #bd6000;
+  --si-orange-light: #fff3e6;
+  --si-text: #17212e;
+  --si-muted: #75808e;
+  --si-border: #e7e9ed;
+
+  .an-service-accordion {
+    width: 100%;
+    min-width: 0;
+    display: block;
+
+    &.is-expanded {
+      background: #fffaf5;
+    }
+  }
+
+  /* SERVICE TRIGGER */
+
+  .an-drawer__body .an-service-trigger {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    min-height: 54px;
+
+    padding: 14px 24px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--si-text);
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+
+    > span {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.4;
+    }
+
+    > svg {
+      flex-shrink: 0;
+    }
+
+    &:hover,
+    &.is-active {
+      background: var(--si-orange-light);
+      color: var(--si-orange-dark);
+    }
+  }
+
+  .an-service-chevron {
+    transform: rotate(-90deg);
+    transition: transform 0.25s ease;
+  }
+
+  .an-service-accordion.is-expanded {
+    .an-service-chevron {
+      transform: rotate(0);
+    }
+  }
+
+  /* ==========================================
+     INLINE ITEMS
+     ========================================== */
+
+  .an-service-items {
+    display: block;
+
+    margin: 0 16px 12px 24px;
+    padding: 14px 0 14px 12px;
+
+    border-left: 2px solid #efc59d;
+
+    animation: an-si-expand 0.25s ease;
+
+    &,
+    * {
+      box-sizing: border-box;
+    }
+  }
+
+  /* HEADING */
+
+  .an-si-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+
+    > span {
+      color: var(--si-muted);
+
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    > strong {
+      display: grid;
+      place-items: center;
+
+      min-width: 24px;
+      height: 24px;
+
+      padding: 0 6px;
+
+      border-radius: 6px;
+
+      background: var(--si-orange-light);
+      color: var(--si-orange-dark);
+
+      font-size: 11px;
+      font-weight: 700;
+    }
+  }
+
+  /* PROPERTY FILTER */
+
+  .an-si-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    margin-bottom: 12px;
+
+    label {
+      color: var(--si-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      height: 38px;
+
+      padding: 0 10px;
+
+      border: 1px solid #e5d9cc;
+      border-radius: 7px;
+
+      background: #ffffff;
+      color: var(--si-text);
+
+      font-family: inherit;
+      font-size: 12px;
+
+      cursor: pointer;
+
+      &:focus {
+        outline: 1px solid var(--si-orange);
+        border-color: var(--si-orange);
+      }
+    }
+  }
+
+  /* ITEM SEARCH */
+
+  .an-si-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    height: 38px;
+
+    padding: 0 10px;
+    margin-bottom: 12px;
+
+    border: 1px solid var(--si-border);
+    border-radius: 7px;
+
+    background: #ffffff;
+
+    svg {
+      margin: 0;
+      color: var(--si-muted);
+      flex-shrink: 0;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+
+      border: 0;
+      outline: none;
+
+      background: transparent;
+      color: var(--si-text);
+
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    &:focus-within {
+      border-color: var(--si-orange);
+    }
+  }
+
+  .an-si-results {
+    margin-bottom: 10px;
+
+    color: var(--si-muted);
+
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  /* ==========================================
+     ITEM LIST
+     ========================================== */
+
+  .an-si-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    width: 100%;
+  }
+
+  .an-drawer__body .an-si-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 76px;
+
+    padding: 12px 10px;
+
+    border: 1px solid var(--si-border);
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: var(--si-text);
+
+    text-align: left;
+    font-family: inherit;
+
+    cursor: pointer;
+
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover {
+      border-color: var(--si-orange);
+      background: #fff8ef;
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    &.is-added {
+      border-color: #eebd8b;
+      background: #fff8ef;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--si-orange);
+      outline-offset: 2px;
+    }
+  }
+
+  .an-si-item-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .an-si-item-name {
+    display: block;
+
+    color: var(--si-text);
+
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+
+    overflow-wrap: anywhere;
+  }
+
+  .an-si-sector {
+    color: var(--si-muted);
+
+    font-size: 10px;
+    font-weight: 400;
+  }
+
+  .an-si-price {
+    color: var(--si-orange-dark);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    small {
+      color: var(--si-muted);
+      font-size: 10px;
+      font-weight: 400;
+    }
+  }
+
+  /* ADD BUTTON */
+
+  .an-si-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+    flex-shrink: 0;
+
+    min-width: 56px;
+    height: 30px;
+
+    padding: 0 8px;
+
+    border: 1px solid var(--si-orange);
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: var(--si-orange-dark);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    svg {
+      margin: 0;
+    }
+
+    &.is-added {
+      background: var(--si-orange);
+      color: #ffffff;
+    }
+  }
+
+  /* ==========================================
+     LOADING AND EMPTY STATE
+     ========================================== */
+
+  .an-si-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    min-height: 70px;
+
+    padding: 15px 5px;
+
+    color: var(--si-muted);
+
+    font-size: 12px;
+
+    svg {
+      margin: 0;
+      color: var(--si-orange);
+    }
+  }
+
+  .an-si-spinner {
+    animation: an-si-spin 0.8s linear infinite;
+  }
+
+  /* ERROR */
+
+  .an-si-error {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 12px;
+    margin-bottom: 10px;
+
+    border: 1px solid #f3d0c6;
+    border-radius: 7px;
+
+    background: #fff2ee;
+    color: #b34228;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .an-drawer__body .an-si-retry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    width: fit-content;
+
+    padding: 7px 12px;
+
+    border: 1px solid var(--si-orange);
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: var(--si-orange-dark);
+
+    font-size: 11px;
+
+    svg {
+      margin: 0;
+    }
+  }
+
+  /* CART SUCCESS */
+
+  .an-si-cart-success {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 12px;
+    padding: 11px 10px;
+
+    border: 1px solid #f2c79e;
+    border-radius: 7px;
+
+    background: var(--si-orange-light);
+    color: var(--si-orange-dark);
+
+    font-size: 11px;
+    font-weight: 600;
+
+    > span {
+      flex: 1;
+    }
+
+    svg {
+      margin: 0;
+    }
+  }
+
+  /* MOBILE */
+
+  @media (max-width: 480px) {
+    .an-drawer__body .an-service-trigger {
+      padding: 14px 20px;
+      gap: 12px;
+    }
+
+    .an-service-items {
+      margin-left: 20px;
+      margin-right: 12px;
+      padding-left: 10px;
+    }
+
+    .an-drawer__body .an-si-item {
+      padding: 10px 8px;
+      gap: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .an-service-items,
+    .an-si-spinner {
+      animation: none;
+    }
+
+    .an-service-chevron {
+      transition: none;
+    }
+  }
+}
+
+@keyframes an-si-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes an-si-expand {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

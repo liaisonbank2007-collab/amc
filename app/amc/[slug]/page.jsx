@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import AMCNavbar from "@/components/Navbar/Navbar.jsx";
+// import AMCNavbar from "@/components/Navbar/Navbar.jsx";
 import "./subservices.scss";
 
 const slugify = (str = "") =>
@@ -99,7 +99,7 @@ export default function SubServicePage() {
 
   return (
     <>
-      <AMCNavbar />
+      {/* <AMCNavbar /> */}
 
       <main className="subservicesPage">
         {/* ============ HERO ============ */}

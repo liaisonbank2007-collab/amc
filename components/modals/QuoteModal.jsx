@@ -9,7 +9,9 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import Swal from "sweetalert2";
+import styles from "./QuoteModal.module.scss";
 import { inr, prettyName } from "../../lib/format";
 import { hasVisitControl, hasUnitControl } from "../../lib/visibility";
 import {
@@ -108,20 +110,20 @@ function LocalityLookup({ onSelect, disabled }) {
     onSelect(row);
   };
   return (
-    <div style={{ gridColumn: "1 / -1" }}>
+    <div className={styles.locality}>
       <label>
         <span>Search Area / Locality</span>
         <input type="search" value={query} disabled={disabled}
           placeholder="e.g. Khar, Bandra West, Airoli"
           autoComplete="off" onChange={(e) => { selected.current = ""; setQuery(e.target.value); }} />
       </label>
-      <small role="status">{status}</small>
-      <small style={{ display: "block" }}>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
+      <small className={styles.localityStatus} role="status">{status}</small>
+      <small className={styles.localityAttribution}>Powered by <a href="https://www.geoapify.com/" target="_blank" rel="noopener noreferrer">Geoapify</a> | © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></small>
       {results.length > 0 && !disabled && (
-        <div style={{ maxHeight: 200, overflowY: "auto", border: "1px solid #ddd", borderRadius: 8 }}>
+        <div className={styles.localityResults}>
           {results.map((row) => (
             <button type="button" key={`${row.name}-${row.pin}-${row.city}`}
-              onClick={() => choose(row)} style={{ display: "block", width: "100%", padding: 10, textAlign: "left", background: "white", color: "#222", border: 0, borderBottom: "1px solid #eee", cursor: "pointer" }}>
+              onClick={() => choose(row)} className={styles.localityResult}>
               {row.name} — {row.pin || "PIN unavailable"}
             </button>
           ))}
@@ -220,7 +222,6 @@ function resolveDuration(item, parentDuration = null) {
 }
 
 export default function QuoteModal({
-  styles,
   isBulk,
   activeQuoteItems,
   quoteSummary,
@@ -233,6 +234,13 @@ export default function QuoteModal({
   onClose,
 }) {
   const [isViewMode, setIsViewMode] = useState(false);
+  const [portalReady, setPortalReady] = useState(false);
+
+  // Next.js: wait until the client DOM exists before creating the portal.
+  useEffect(() => {
+    setPortalReady(true);
+  }, []);
+
 
   // Pincode auto-fetch state
 const [pinLookup, setPinLookup] = useState({
@@ -250,6 +258,7 @@ const manualCityStateRef = useRef({
 const lastPinRef = useRef({ billing: "", shipping: "" });
 
   const panelRef = useRef(null);
+  const bodyRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const swalOpenRef = useRef(false);
   const lastGuardAtRef = useRef(0);
@@ -350,6 +359,7 @@ if (!manual.state && result.state) {
    * 1. Focus management + body scroll lock
    * ------------------------------------------------------------------ */
   useEffect(() => {
+    if (!portalReady) return;
     previouslyFocusedRef.current =
       typeof document !== "undefined" ? document.activeElement : null;
 
@@ -367,27 +377,48 @@ if (!manual.state && result.state) {
       const el = previouslyFocusedRef.current;
       if (el && typeof el.focus === "function") el.focus();
     };
-  }, []);
+  }, [portalReady]);
 
   /* ------------------------------------------------------------------ *
    * 2. Escape key handling
    * ------------------------------------------------------------------ */
   useEffect(() => {
+    if (!portalReady) return;
     const onKeyDown = (e) => {
+      if (e.key === "Tab" && !swalOpenRef.current && !Swal.isVisible?.()) {
+        const focusable = Array.from(panelRef.current?.querySelectorAll(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
+        ) || []).filter((el) => el.getClientRects().length > 0 && el.tabIndex >= 0);
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (first && last) {
+          const active = document.activeElement;
+          if (!panelRef.current?.contains(active) || active === panelRef.current ||
+            (e.shiftKey && active === first) || (!e.shiftKey && active === last)) {
+            e.preventDefault();
+            (e.shiftKey ? last : first).focus();
+          }
+        }
+        return;
+      }
       if (e.key !== "Escape") return;
+      // Let SweetAlert handle its own Escape without closing the parent cart modal.
+      if (swalOpenRef.current || Swal.isVisible?.()) return;
+      e.stopImmediatePropagation();
       if (submitting) return;
-      if (swalOpenRef.current) return;
+      e.preventDefault();
 
       if (isViewMode) {
+        shouldFocusFullNameRef.current = true;
         setIsViewMode(false);
       } else {
         onClose?.();
       }
     };
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isViewMode, submitting, onClose]);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [portalReady, isViewMode, submitting, onClose]);
 
   /* ------------------------------------------------------------------ *
    * 3. Scroll the modal panel back to the top.
@@ -403,24 +434,8 @@ if (!manual.state && result.state) {
 
     const behavior = prefersReducedMotion ? "auto" : "smooth";
 
-    let scroller = panel;
-    let node = panel.parentElement;
-    while (node) {
-      const style =
-        typeof window !== "undefined"
-          ? window.getComputedStyle(node)
-          : null;
-      const overflowY = style?.overflowY;
-      const canScroll =
-        (overflowY === "auto" || overflowY === "scroll") &&
-        node.scrollHeight > node.clientHeight;
-
-      if (canScroll) {
-        scroller = node;
-        break;
-      }
-      node = node.parentElement;
-    }
+    // The header/footer are fixed within the modal; only its content scrolls.
+    const scroller = bodyRef.current || panel;
 
     try {
       scroller.scrollTo({ top: 0, behavior });
@@ -672,6 +687,7 @@ if (!manual.state && result.state) {
           .slice(0, 2)
           .toUpperCase(),
         amount: hasPayable ? inr(total, it.currency) : "On request",
+        hasPayable,
         discountPct,
         duration,
       };
@@ -715,6 +731,7 @@ if (!manual.state && result.state) {
         visit,
         rate,
         amount,
+        hasPayable,
         duration,                                       // ✅ keep for reference
         months: durationValueToMonths(duration),        // ✅ optional display
         discountPct: getDiscountForDuration(duration),  // ✅ optional display
@@ -780,6 +797,7 @@ if (!manual.state && result.state) {
    * ------------------------------------------------------------------ */
   const tableBodyRows = useMemo(() => {
     const rows = [];
+    const hasPricedItems = quotationData.items.some((item) => item.hasPayable);
 
     quotationData.items.forEach((item) => {
       rows.push(
@@ -792,13 +810,14 @@ if (!manual.state && result.state) {
             }}
           >
             {item.description}
+            <small className={styles.tableDuration}>{item.duration}</small>
           </td>
           <td>{item.areaQty}</td>
           <td>{item.uom}</td>
           <td>{item.visit}</td>
-          <td>{inr(item.rate, quotationData.currency)}</td>
-          <td className="text-right">
-            {inr(item.amount, quotationData.currency)}
+          <td>{item.hasPayable ? inr(item.rate, quotationData.currency) : "—"}</td>
+          <td className={styles.moneyCell}>
+            {item.hasPayable ? inr(item.amount, quotationData.currency) : "On request"}
           </td>
         </tr>
       );
@@ -814,10 +833,10 @@ if (!manual.state && result.state) {
           colSpan="6"
           style={{ textAlign: "right", fontWeight: "bold", paddingRight: "1rem" }}
         >
-          Total
+          Subtotal (priced services)
         </td>
         <td style={{ fontWeight: "bold", textAlign: "right" }}>
-          {inr(quotationData.subtotal, quotationData.currency)}
+          {hasPricedItems ? inr(quotationData.subtotal, quotationData.currency) : "—"}
         </td>
       </tr>
     );
@@ -832,7 +851,7 @@ if (!manual.state && result.state) {
           CGST @ {quotationData.cgstRate}%
         </td>
         <td style={{ textAlign: "right" }}>
-          {inr(quotationData.cgstAmount, quotationData.currency)}
+          {hasPricedItems ? inr(quotationData.cgstAmount, quotationData.currency) : "—"}
         </td>
       </tr>
     );
@@ -847,7 +866,7 @@ if (!manual.state && result.state) {
           SGST @ {quotationData.sgstRate}%
         </td>
         <td style={{ textAlign: "right" }}>
-          {inr(quotationData.sgstAmount, quotationData.currency)}
+          {hasPricedItems ? inr(quotationData.sgstAmount, quotationData.currency) : "—"}
         </td>
       </tr>
     );
@@ -859,16 +878,16 @@ if (!manual.state && result.state) {
           colSpan="6"
           style={{ textAlign: "right", fontWeight: "bold", paddingRight: "1rem" }}
         >
-          Grand Total
+          Estimated grand total
         </td>
         <td style={{ fontWeight: "bold", textAlign: "right" }}>
-          {inr(quotationData.grandTotal, quotationData.currency)}
+          {hasPricedItems ? inr(quotationData.grandTotal, quotationData.currency) : "On request"}
         </td>
       </tr>
     );
 
-    // Grand Total (In Words)
-    rows.push(
+    // Grand total in words is applicable only to priced services.
+    if (hasPricedItems) rows.push(
       <tr
         key="grand-total-words-row"
         className={styles.quotationPreview__wordsRow}
@@ -881,44 +900,13 @@ if (!manual.state && result.state) {
             paddingLeft: "1rem",
           }}
         >
-          Grand Total : INR {quotationData.grandTotalWords} only.
+          Estimated total in words: {quotationData.currency} {quotationData.grandTotalWords} only.
         </td>
       </tr>
     );
 
-    // Payment Terms and Conditions
-    // rows.push(
-    //   <tr
-    //     key="payment-terms-header-row"
-    //     className={styles.quotationPreview__termsRow}
-    //   >
-    //     <td
-    //       colSpan="7"
-    //       style={{
-    //         textAlign: "left",
-    //         fontWeight: "bold",
-    //         paddingLeft: "1rem",
-    //       }}
-    //     >
-    //       Payment Terms and Conditions :
-    //     </td>
-    //   </tr>
-    // );
-
-    // rows.push(
-    //   <tr
-    //     key="payment-terms-text-row"
-    //     className={styles.quotationPreview__termsRow}
-    //   >
-    //     <td colSpan="7" style={{ textAlign: "left" }}>
-    //       100% of Advance the total order value shall be payable for
-    //       confirmation of the work order.
-    //     </td>
-    //   </tr>
-    // );
-
     return rows;
-  }, [quotationData, styles]);
+  }, [quotationData]);
 
   /* ------------------------------------------------------------------ *
    * EXTRACTED JSX: View Mode Content
@@ -958,7 +946,8 @@ if (!manual.state && result.state) {
         </div>
       </div>
 
-      <div className={styles.quotationPreview__tableWrapper}>
+      <h3 className={styles.previewTableHeading}>Service breakdown</h3>
+      <div className={styles.quotationPreview__tableWrapper} role="region" aria-label="Quotation service breakdown" tabIndex={0}>
         <table className={styles.quotationPreview__table}>
           <thead>
             <tr>
@@ -967,13 +956,16 @@ if (!manual.state && result.state) {
               <th>Area/Qty</th>
               <th>UOM</th>
               <th>Service</th>
-              <th>Rate (Rs)</th>
-              <th>Amount (Rs)</th>
+              <th>Rate ({quotationData.currency})</th>
+              <th>Amount ({quotationData.currency})</th>
             </tr>
           </thead>
           <tbody>{tableBodyRows}</tbody>
         </table>
       </div>
+      <p className={styles.previewNote}>
+        This is an estimated quotation{quotationData.items.some((item) => !item.hasPayable) ? " excluding services priced on request" : ""}. Final charges and taxes will be confirmed in the generated quotation.
+      </p>
     </div>
   );
 
@@ -983,7 +975,7 @@ if (!manual.state && result.state) {
   const editModeContent = (
     <div className={styles.editModeContainer}>
       <div className={styles.formSection}>
-        <span className={styles.formSection__label}>Contact details</span>
+        <h3 className={styles.formSection__label}>Contact details</h3>
         <div className={styles.cartModal__grid}>
           <label>
             <span>Full Name *</span>
@@ -1040,7 +1032,7 @@ if (!manual.state && result.state) {
       </div>
 
       <div className={styles.formSection}>
-        <span className={styles.formSection__label}>Billing details</span>
+        <h3 className={styles.formSection__label}>Billing details</h3>
         <div className={styles.cartModal__grid}>
   <label className={styles.cartModal__full}>
     <span>Service Address *</span>
@@ -1133,7 +1125,7 @@ if (!manual.state && result.state) {
 
       <div className={styles.formSection}>
         <div className={styles.formSection__head}>
-          <span className={styles.formSection__label}>Shipping details</span>
+          <h3 className={styles.formSection__label}>Shipping details</h3>
           <label className={styles.cartModal__checkbox}>
             <input
               type="checkbox"
@@ -1143,17 +1135,6 @@ if (!manual.state && result.state) {
               aria-readonly={isViewMode}
               suppressHydrationWarning
             />
-            <span className={styles.cartModal__checkboxBox} aria-hidden="true">
-              <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
-                <path
-                  d="M3 8.5L6.5 12L13 4.5"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
             <span className={styles.cartModal__checkboxLabel}>
               Same as Billing details
             </span>
@@ -1268,177 +1249,120 @@ if (!manual.state && result.state) {
 </div>
       </div>
 
-      <div className={styles.cartModal__summary}>
-        <div>
-          <span>Total service</span>
-          <strong>{quoteSummary.totalVisits}</strong>
-        </div>
-        <div>
-          <span>Total units</span>
-          <strong>{quoteSummary.totalUnits}</strong>
-        </div>
-        <div>
-          <span>Estimated subtotal</span>
-          <strong>{inr(quoteSummary.subtotal, quoteSummary.currency)}</strong>
-        </div>
-      </div>
+
     </div>
   );
 
-  /* ------------------------------------------------------------------ *
-   * Render
-   * ------------------------------------------------------------------ */
-  return (
-    <div
-      className={styles.cartModal}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onClick={closeFromBackdrop}
-      suppressHydrationWarning
-    >
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        className={`${styles.cartModal__panel} ${styles["cartModal__panel--wide"]}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          className={styles.cartModal__close}
-          aria-label="Close"
-          onClick={closeFromBackdrop}
-          disabled={submitting}
-        >
-          ×
-        </button>
+  const hasPricedRows = previewRows.some((row) => row.hasPayable);
+  const pendingRows = previewRows.filter((row) => !row.hasPayable).length;
+  const estimatedSubtotal = Number(quoteSummary.subtotal) || 0;
+  const contractDiscount = Math.max(0, Number(quoteSummary.totalDiscount) || 0);
+  const currency = quoteSummary.currency || "INR";
 
-        <div className={styles.cartModal__head}>
-          {/* <span className={styles.cartModal__eyebrow}>
-            {isBulk ? "BULK QUOTE" : "ITEM QUOTE"}
-          </span> */}
-          <h2 id={titleId}>
-            {isBulk ? (
-              <React.Fragment>
-                Estimation for <span>all items.</span>
-              </React.Fragment>
-            ) : (
-              <React.Fragment>
-                Quote for <span>this item.</span>
-              </React.Fragment>
-            )}
-          </h2>
-          {/* <p>
-            {isBulk
-              ? `We'll review your ${quoteSummary.totalVisits} Service${
-                  quoteSummary.totalVisits > 1 ? "s" : ""
-                } and ${quoteSummary.totalUnits} unit${
-                  quoteSummary.totalUnits > 1 ? "s" : ""
-                } and get back with a detailed quotation within 24 hours.`
-              : `We'll review "${prettyName(
-                  activeQuoteItems[0]?.item_name ||
-                    activeQuoteItems[0]?.item_code ||
-                    ""
-                )}" and get back with a detailed quotation.`}
-          </p> */}
-        </div>
+  // Keep the modal outside the page's stacking context and clipping ancestors.
+  if (!portalReady) return null;
 
-        {!isViewMode && (
-          <div className={styles.cartModal__preview}>
-            {previewRows.map((row) => (
-              <div key={row.key} className={styles.cartModal__previewRow}>
-                <div className={styles.cartModal__previewThumb}>
-                  {row.thumb}
-                </div>
-                <div className={styles.cartModal__previewInfo}>
-                  <strong title={row.title}>{row.title}</strong>
-                  <span>{row.subtitle}</span>
-                </div>
-                <div className={styles.cartModal__previewPrice}>
-                  {row.amount}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <form
-          id={QUOTE_FORM_ID}
-          className={`${styles.cartModal__form} ${
-            isViewMode ? styles["cartModal__form--preview"] : ""
-          }`}
-          onSubmit={handleFormSubmit}
-          noValidate={false}
-          data-view-mode={isViewMode ? "true" : "false"}
-        >
-          {isViewMode && (
-            <div
-              className={styles.cartModal__previewBanner}
-              role="status"
-              aria-live="polite"
-            >
-              <span
-                className={styles.cartModal__previewBannerDot}
-                aria-hidden="true"
-              />
-              <span className={styles.cartModal__previewBannerText}>
-                Preview Mode
-              </span>
-              <span className={styles.cartModal__previewBannerSub}>
-                Fields are read-only. Click &quot;Edit Details&quot; to make
-                changes.
-              </span>
+  return createPortal(
+    <div className={styles.cartModal} role="dialog" aria-modal="true"
+      aria-labelledby={titleId} onClick={closeFromBackdrop} suppressHydrationWarning>
+      <div ref={panelRef} tabIndex={-1} className={styles.cartModal__panel}
+        onClick={(e) => e.stopPropagation()}>
+        <header className={styles.cartModal__head}>
+          <div className={styles.headerRow}>
+            <div>
+              <h2 id={titleId}>{isViewMode ? "Review quotation" : isBulk ? "Quotation details" : "Service quotation"}</h2>
+              <p>{isViewMode ? "Review your service details before confirming." : "Enter your contact, billing and shipping details."}</p>
             </div>
-          )}
-
-          <div className={styles.cartModal__contentWrapper}>
-            {isViewMode ? viewModeContent : editModeContent}
+            <button type="button" className={styles.cartModal__close} aria-label="Close"
+              onClick={closeFromBackdrop} disabled={submitting}>×</button>
           </div>
+          <ol className={styles.steps} aria-label="Quotation progress">
+            <li className={!isViewMode ? styles.stepCurrent : styles.stepDone} aria-current={!isViewMode ? "step" : undefined}>
+              <span aria-hidden="true">{isViewMode ? "✓" : "1"}</span> Details
+            </li>
+            <li className={isViewMode ? styles.stepCurrent : ""} aria-current={isViewMode ? "step" : undefined}>
+              <span aria-hidden="true">2</span> Review quotation
+            </li>
+          </ol>
+        </header>
 
-          <div className={styles.cartModal__actions}>
-            <button
-              type="button"
-              className={`${styles.btn} ${styles["btn--ghost"]}`}
-              onClick={onClose}
-              disabled={submitting}
-            >
-              Cancel
-            </button>
-
+        <form id={QUOTE_FORM_ID} className={styles.cartModal__form}
+          onSubmit={handleFormSubmit} noValidate={false}
+          data-view-mode={isViewMode ? "true" : "false"} aria-busy={submitting}>
+          <div ref={bodyRef} className={styles.modalBody}>
             {isViewMode ? (
-              <React.Fragment>
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles["btn--preview"]}`}
-                  onClick={handleEditDetails}
-                  disabled={submitting}
-                >
-                  Edit Details
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.btn} ${styles["btn--primary"]}`}
-                  onClick={onSubmit}
-                  disabled={submitting}
-                >
-                  {submitting ? "Submitting…" : "Service Confirmation Request"}
-                  {!submitting && <span>↗</span>}
-                </button>
-              </React.Fragment>
+              <div className={styles.reviewContent}>
+                <div className={styles.cartModal__previewBanner} role="status">
+                  <strong>Preview</strong><span>Review the details below. Use Edit details to make changes.</span>
+                </div>
+                {viewModeContent}
+              </div>
             ) : (
-              <button
-                type="submit"
-                form={QUOTE_FORM_ID}
-                data-intent="preview"
-                className={`${styles.btn} ${styles["btn--preview"]}`}
-                disabled={submitting}
-              >
-                Preview Quotation
-              </button>
+              <div className={styles.checkoutGrid}>
+                {editModeContent}
+                <aside className={styles.summaryColumn} aria-label="Selected services and estimated price">
+                  <section className={styles.summaryCard}>
+                    <header className={styles.summaryHead}>
+                      <h3>Selected services</h3><span>{previewRows.length}</span>
+                    </header>
+                    <div className={styles.cartModal__preview}>
+                      {previewRows.map((row) => (
+                        <div key={row.key} className={styles.cartModal__previewRow}>
+                          <div className={styles.cartModal__previewThumb} aria-hidden="true">{row.thumb}</div>
+                          <div className={styles.cartModal__previewInfo}>
+                            <strong>{row.title}</strong>
+                            <span>{[row.subtitle, row.duration].filter(Boolean).join(" · ")}</span>
+                            <strong className={styles.cartModal__previewPrice}>{row.amount}</strong>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                  <section className={styles.summaryCard}>
+                    <header className={styles.summaryHead}><h3>Price details</h3></header>
+                    <div className={styles.summaryBody}>
+                      <dl className={styles.priceRows}>
+                        <div><dt>Service price</dt><dd>{hasPricedRows ? inr(estimatedSubtotal + contractDiscount, currency) : "—"}</dd></div>
+                        {contractDiscount > 0 && <div><dt>Contract discount</dt><dd className={styles.discount}>−{inr(contractDiscount, currency)}</dd></div>}
+                        {pendingRows > 0 && <div><dt>On-request services</dt><dd>{pendingRows}</dd></div>}
+                        <div><dt>Taxes &amp; fees</dt><dd>In quotation</dd></div>
+                      </dl>
+                      <div className={styles.estimatedTotal}>
+                        <span>Estimated subtotal</span>
+                        <strong>{hasPricedRows ? inr(estimatedSubtotal, currency) : "On request"}</strong>
+                      </div>
+                      <p className={styles.taxNote}>Excludes taxes{pendingRows > 0 ? " and services priced on request" : ""}.</p>
+                      <div className={styles.coverage}>
+                        <div><span>Total visits</span><strong>{quoteSummary.totalVisits}</strong></div>
+                        <div><span>Total units</span><strong>{quoteSummary.totalUnits}</strong></div>
+                      </div>
+                    </div>
+                  </section>
+                </aside>
+              </div>
             )}
           </div>
+          <footer className={styles.cartModal__actions}>
+            <button type="button" className={styles.cancelButton} onClick={closeFromBackdrop} disabled={submitting}>Cancel</button>
+            <div className={styles.footerActions}>
+              {isViewMode ? (
+                <>
+                  <button type="button" className={styles.secondaryButton} onClick={handleEditDetails} disabled={submitting}>Edit details</button>
+                  <button type="button" className={styles.primaryButton} onClick={onSubmit} disabled={submitting}>
+                    {submitting ? "Submitting…" : "Service confirmation request"}
+                    {!submitting && <span aria-hidden="true">→</span>}
+                  </button>
+                </>
+              ) : (
+                <button type="submit" data-intent="preview" className={styles.primaryButton} disabled={submitting}>
+                  Preview quotation <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </div>
+          </footer>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
