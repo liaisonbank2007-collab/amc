@@ -10,6 +10,10 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import {
+  ArrowRight, Check, X, UserRound, MapPin, Truck, ReceiptText,
+  Building2, House, Factory, Landmark, Pencil, ClipboardList
+} from "lucide-react";
 import Swal from "sweetalert2";
 import styles from "./QuoteModal.module.scss";
 import { inr, prettyName } from "../../lib/format";
@@ -20,6 +24,11 @@ import {
   getDiscountForDuration,
   durationValueToMonths,
 } from "../../lib/calculations"; // ✅ FIX: import helpers for duration + discount
+
+const PROPERTY_TYPES = [
+  ["Commercial", Building2], ["Residential", House],
+  ["Industrial", Factory], ["Institutional", Landmark],
+];
 
 const QUOTE_FORM_ID = "quote-form";
 const GUARD_COALESCE_MS = 400;
@@ -112,7 +121,7 @@ function LocalityLookup({ onSelect, disabled }) {
   return (
     <div className={styles.locality}>
       <label>
-        <span>Search Area / Locality</span>
+        <span>Area or locality (optional)</span>
         <input type="search" value={query} disabled={disabled}
           placeholder="e.g. Khar, Bandra West, Airoli"
           autoComplete="off" onChange={(e) => { selected.current = ""; setQuery(e.target.value); }} />
@@ -445,7 +454,7 @@ if (!manual.state && result.state) {
   }, []);
 
   /* ------------------------------------------------------------------ *
-   * 4. Post-commit effect: focus Full Name when returning to edit mode.
+   * 4. Post-commit effect: focus Full name when returning to edit mode.
    * ------------------------------------------------------------------ */
   useEffect(() => {
     if (isViewMode) return;
@@ -915,7 +924,7 @@ if (!manual.state && result.state) {
     <div className={styles.quotationPreview}>
       <div className={styles.quotationPreview__headerGrid}>
         <div className={styles.quotationPreview__headerCol}>
-          <h4>Buyer (Bill to)</h4>
+          <h4>Bill to</h4>
           <div className={styles.quotationPreview__addressBlock}>
             <strong>
               {quotationData.buyer.company || quotationData.buyer.name}
@@ -930,7 +939,7 @@ if (!manual.state && result.state) {
           </div>
         </div>
         <div className={styles.quotationPreview__headerCol}>
-          <h4>Consignee (Ship to)</h4>
+          <h4>Ship to</h4>
           <div className={styles.quotationPreview__addressBlock}>
             <strong>
               {quotationData.consignee.company || quotationData.consignee.name}
@@ -951,11 +960,11 @@ if (!manual.state && result.state) {
         <table className={styles.quotationPreview__table}>
           <thead>
             <tr>
-              <th>Sr No.</th>
-              <th>Type Of Services</th>
-              <th>Area/Qty</th>
+              <th>#</th>
+              <th>Service description</th>
+              <th>Area / qty</th>
               <th>UOM</th>
-              <th>Service</th>
+              <th>Visits</th>
               <th>Rate ({quotationData.currency})</th>
               <th>Amount ({quotationData.currency})</th>
             </tr>
@@ -975,10 +984,10 @@ if (!manual.state && result.state) {
   const editModeContent = (
     <div className={styles.editModeContainer}>
       <div className={styles.formSection}>
-        <h3 className={styles.formSection__label}>Contact details</h3>
+        <h3 className={styles.formSection__label}><UserRound size={19} aria-hidden="true"/>Contact details</h3>
         <div className={styles.cartModal__grid}>
           <label>
-            <span>Full Name *</span>
+            <span>Full name *</span>
             <input
               type="text"
               name="name"
@@ -991,7 +1000,7 @@ if (!manual.state && result.state) {
             />
           </label>
           <label>
-            <span>Company Name</span>
+            <span>Company name</span>
             <input
               type="text"
               name="company_name"
@@ -1032,10 +1041,10 @@ if (!manual.state && result.state) {
       </div>
 
       <div className={styles.formSection}>
-        <h3 className={styles.formSection__label}>Billing details</h3>
+        <h3 className={styles.formSection__label}><MapPin size={19} aria-hidden="true"/>Billing details</h3>
         <div className={styles.cartModal__grid}>
   <label className={styles.cartModal__full}>
-    <span>Service Address *</span>
+    <span>Service address *</span>
     <textarea
       name="address"
       rows="2"
@@ -1053,7 +1062,7 @@ if (!manual.state && result.state) {
   {/* Pincode FIRST — triggers auto-fetch of City & State */}
   <label>
     <span>
-      Pincode *
+      PIN code *
       {pinLookup.billing.loading && (
         <small style={{ marginLeft: 8, opacity: 0.7 }}>fetching…</small>
       )}
@@ -1106,26 +1115,25 @@ if (!manual.state && result.state) {
     />
   </label>
 
-  <label>
-    <span>Property Type</span>
-    <select
-      name="property_type"
-      value={form.property_type}
-      onChange={handleChange}
-      suppressHydrationWarning
-    >
-      <option value="Commercial">Commercial</option>
-      <option value="Residential">Residential</option>
-      <option value="Industrial">Industrial</option>
-      <option value="Institutional">Institutional</option>
-    </select>
-  </label>
+  <fieldset className={styles.property}>
+    <legend>Property type</legend>
+    <div>
+      {PROPERTY_TYPES.map(([type, Icon]) => (
+        <label key={type}>
+          <input type="radio" name="property_type" value={type}
+            checked={(form.property_type || "Commercial") === type}
+            onChange={handleChange} />
+          <span><Icon size={17} aria-hidden="true"/>{type}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
 </div>
       </div>
 
       <div className={styles.formSection}>
         <div className={styles.formSection__head}>
-          <h3 className={styles.formSection__label}>Shipping details</h3>
+          <h3 className={styles.formSection__label}><Truck size={19} aria-hidden="true"/>Shipping details</h3>
           <label className={styles.cartModal__checkbox}>
             <input
               type="checkbox"
@@ -1135,14 +1143,18 @@ if (!manual.state && result.state) {
               aria-readonly={isViewMode}
               suppressHydrationWarning
             />
+            <span className={styles.checkIcon} aria-hidden="true"><Check size={14} strokeWidth={3}/></span>
             <span className={styles.cartModal__checkboxLabel}>
-              Same as Billing details
+              Same as billing
             </span>
           </label>
         </div>
-       <div className={styles.cartModal__grid}>
+        {shippingLocked ? (
+          <p className={styles.shippingNote}>We’ll use your billing address, email and phone for shipping.</p>
+        ) : (
+        <div className={styles.cartModal__grid}>
   <label className={styles.cartModal__full}>
-    <span>Shipping Address *</span>
+    <span>Shipping address *</span>
     <textarea
       name="shipping_address"
       rows="2"
@@ -1161,7 +1173,7 @@ if (!manual.state && result.state) {
   {/* Pincode FIRST — triggers auto-fetch of City & State */}
   <label>
     <span>
-      Shipping Pincode *
+      Shipping PIN code *
       {pinLookup.shipping.loading && (
         <small style={{ marginLeft: 8, opacity: 0.7 }}>fetching…</small>
       )}
@@ -1218,7 +1230,7 @@ if (!manual.state && result.state) {
   </label>
 
   <label>
-    <span>Shipping Email *</span>
+    <span>Shipping email *</span>
     <input
       type="email"
       name="shipping_email"
@@ -1233,7 +1245,7 @@ if (!manual.state && result.state) {
   </label>
 
   <label>
-    <span>Shipping Mobile *</span>
+    <span>Shipping phone *</span>
     <input
       type="tel"
       name="shipping_mobile"
@@ -1247,6 +1259,7 @@ if (!manual.state && result.state) {
     />
   </label>
 </div>
+        )}
       </div>
 
 
@@ -1270,20 +1283,22 @@ if (!manual.state && result.state) {
         <header className={styles.cartModal__head}>
           <div className={styles.headerRow}>
             <div>
-              <h2 id={titleId}>{isViewMode ? "Review quotation" : isBulk ? "Quotation details" : "Service quotation"}</h2>
-              <p>{isViewMode ? "Review your service details before confirming." : "Enter your contact, billing and shipping details."}</p>
+              <h2 id={titleId}>{isViewMode ? "Review " : isBulk ? "Quotation " : "Service "}
+                <span>{isViewMode ? "quotation" : isBulk ? "details" : "quotation"}</span>
+              </h2>
+              <p>{isViewMode ? "Check your addresses and service charges before sending your request." : "Enter your details to preview your quotation. Fields marked * are required."}</p>
             </div>
-            <button type="button" className={styles.cartModal__close} aria-label="Close"
-              onClick={closeFromBackdrop} disabled={submitting}>×</button>
+            <ol className={styles.steps} aria-label="Quotation progress">
+              <li className={!isViewMode ? styles.stepCurrent : styles.stepDone} aria-current={!isViewMode ? "step" : undefined}>
+                <span aria-hidden="true">{isViewMode ? <Check size={15}/> : "1"}</span> Details
+              </li>
+              <li className={isViewMode ? styles.stepCurrent : ""} aria-current={isViewMode ? "step" : undefined}>
+                <span aria-hidden="true">2</span> Review
+              </li>
+            </ol>
+            <button type="button" className={styles.cartModal__close} aria-label="Close quotation"
+              onClick={closeFromBackdrop} disabled={submitting}><X size={21}/></button>
           </div>
-          <ol className={styles.steps} aria-label="Quotation progress">
-            <li className={!isViewMode ? styles.stepCurrent : styles.stepDone} aria-current={!isViewMode ? "step" : undefined}>
-              <span aria-hidden="true">{isViewMode ? "✓" : "1"}</span> Details
-            </li>
-            <li className={isViewMode ? styles.stepCurrent : ""} aria-current={isViewMode ? "step" : undefined}>
-              <span aria-hidden="true">2</span> Review quotation
-            </li>
-          </ol>
         </header>
 
         <form id={QUOTE_FORM_ID} className={styles.cartModal__form}
@@ -1293,7 +1308,7 @@ if (!manual.state && result.state) {
             {isViewMode ? (
               <div className={styles.reviewContent}>
                 <div className={styles.cartModal__previewBanner} role="status">
-                  <strong>Preview</strong><span>Review the details below. Use Edit details to make changes.</span>
+                  <ReceiptText size={17} aria-hidden="true"/><strong>Quotation preview</strong><span>Use Edit details to make changes.</span>
                 </div>
                 {viewModeContent}
               </div>
@@ -1303,7 +1318,7 @@ if (!manual.state && result.state) {
                 <aside className={styles.summaryColumn} aria-label="Selected services and estimated price">
                   <section className={styles.summaryCard}>
                     <header className={styles.summaryHead}>
-                      <h3>Selected services</h3><span>{previewRows.length}</span>
+                      <h3><ClipboardList size={19} aria-hidden="true"/>Selected services</h3><span>{previewRows.length}</span>
                     </header>
                     <div className={styles.cartModal__preview}>
                       {previewRows.map((row) => (
@@ -1319,7 +1334,7 @@ if (!manual.state && result.state) {
                     </div>
                   </section>
                   <section className={styles.summaryCard}>
-                    <header className={styles.summaryHead}><h3>Price details</h3></header>
+                    <header className={styles.summaryHead}><h3><ReceiptText size={19} aria-hidden="true"/>Price details</h3></header>
                     <div className={styles.summaryBody}>
                       <dl className={styles.priceRows}>
                         <div><dt>Service price</dt><dd>{hasPricedRows ? inr(estimatedSubtotal + contractDiscount, currency) : "—"}</dd></div>
@@ -1347,15 +1362,15 @@ if (!manual.state && result.state) {
             <div className={styles.footerActions}>
               {isViewMode ? (
                 <>
-                  <button type="button" className={styles.secondaryButton} onClick={handleEditDetails} disabled={submitting}>Edit details</button>
+                  <button type="button" className={styles.secondaryButton} onClick={handleEditDetails} disabled={submitting}><Pencil size={15} aria-hidden="true"/>Edit details</button>
                   <button type="button" className={styles.primaryButton} onClick={onSubmit} disabled={submitting}>
-                    {submitting ? "Submitting…" : "Service confirmation request"}
-                    {!submitting && <span aria-hidden="true">→</span>}
+                    {submitting ? "Submitting…" : "Request confirmation"}
+                    {!submitting && <ArrowRight size={18} aria-hidden="true"/>}
                   </button>
                 </>
               ) : (
                 <button type="submit" data-intent="preview" className={styles.primaryButton} disabled={submitting}>
-                  Preview quotation <span aria-hidden="true">→</span>
+                  Preview quotation <ArrowRight size={18} aria-hidden="true"/>
                 </button>
               )}
             </div>

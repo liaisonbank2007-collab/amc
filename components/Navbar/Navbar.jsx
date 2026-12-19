@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Search, X, Menu, UserCircle, ChevronRight, ChevronDown, ShoppingCart, LayoutGrid, Flame, Zap, Droplets, Bug, FileCheck, Wrench } from "lucide-react";
+import { X, Menu, UserCircle, ChevronRight, ChevronDown, ShoppingCart, Flame, Zap, Droplets, Bug, FileCheck, Wrench } from "lucide-react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import {
@@ -56,9 +56,7 @@ export default function AMCNavbar() {
   const pathname = usePathname();
 
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
   const [expandedService, setExpandedService] = useState(null);
   const [drawerCartAdded, setDrawerCartAdded] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -66,21 +64,12 @@ export default function AMCNavbar() {
 
   const [user, setUser] = useState(null);
 
-const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
 
   const [services, setServices] = useState([]);
-  const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
-  const searchRef = useRef(null);
-  const matches = services.filter(s => `${s.name} ${s.desc}`.toLowerCase().includes(query.trim().toLowerCase()));
-  useEffect(() => {
-    const close = e => { if (!searchRef.current?.contains(e.target)) setSearchOpen(false); };
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, []);
   const serviceIcon = name => /fire|png|gas/i.test(name) ? Flame : /electric/i.test(name) ? Zap : /water|tank/i.test(name) ? Droplets : /pest/i.test(name) ? Bug : /licen/i.test(name) ? FileCheck : Wrench;
 
-const [supplierModalOpen, setSupplierModalOpen] =
+  const [supplierModalOpen, setSupplierModalOpen] =
   useState(false);
 
   const [associationModalOpen, setAssociationModalOpen] =
@@ -126,9 +115,6 @@ const [supplierModalOpen, setSupplierModalOpen] =
   }, []);
 
 
-  const lastScrollY = useRef(0);
-  const closeTimer = useRef(null);
-  const servicesRef = useRef(null);
 
   /* ---------- bootstrap ---------- */
   useEffect(() => { setMounted(true); }, []);
@@ -169,9 +155,8 @@ const [supplierModalOpen, setSupplierModalOpen] =
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 20);
-      setHidden(false);
-      lastScrollY.current = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [menuOpen]);
@@ -188,26 +173,12 @@ const [supplierModalOpen, setSupplierModalOpen] =
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
-        setServicesOpen(false);
-        setSearchOpen(false);
         setMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-
-  /* ---------- click outside mega menu ---------- */
-  useEffect(() => {
-    if (!servicesOpen) return;
-    const onDown = (e) => {
-      if (servicesRef.current && !servicesRef.current.contains(e.target)) {
-        setServicesOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [servicesOpen]);
 
   useEffect(() => {
     if (!menuOpen) {
@@ -216,19 +187,8 @@ const [supplierModalOpen, setSupplierModalOpen] =
     }
   }, [menuOpen]);
 
-  /* ---------- helpers ---------- */
-  const openServices = useCallback(() => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setServicesOpen(true);
-  }, []);
-
-  const closeServices = useCallback(() => {
-    closeTimer.current = setTimeout(() => setServicesOpen(false), 140);
-  }, []);
-
   const closeAll = useCallback(() => {
     setMenuOpen(false);
-    setServicesOpen(false);
     setExpandedService(null);
     setDrawerCartAdded(false);
   }, []);
@@ -324,17 +284,9 @@ const handleLogout = (event) => {
 };
   const loginHref = `/login?redirect=${encodeURIComponent("/quote-cart")}`;
 
-  const isActive = (path) => {
-    if (!pathname) return false;
-    if (path === "/") return pathname === "/";
-    return pathname === path || pathname.startsWith(path + "/");
-  };
-
   const isCartActive = pathname === "/quote-cart";
   const isLoginActive = pathname === "/login";
 
-  const navClass = (path) =>
-    `an__cta an__cta--nav ${isActive(path) ? "" : "an__cta--ghost"}`;
 
   /* ---------- logo ---------- */
   const Logo = ({ className = "" }) => (
@@ -359,7 +311,7 @@ const handleLogout = (event) => {
   const mobileDrawer = (
     <div className={`an-drawer ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
       <button className="an-drawer__overlay" onClick={closeAll} aria-label="Close navigation" tabIndex={menuOpen ? 0 : -1} />
-      <aside className="an-drawer__panel" role="dialog" aria-modal="true" aria-label="Main navigation" inert={!menuOpen ? true : undefined}>
+      <aside id="amc-navigation-drawer" className="an-drawer__panel" role="dialog" aria-modal="true" aria-label="Main navigation" inert={!menuOpen ? true : undefined}>
         <div className="an-drawer__head">
           <Link href={isLoggedIn ? "/my-account?tab=dashboard" : loginHref} onClick={closeAll}>
             <UserCircle size={26} /> Hello, {isLoggedIn ? user?.name || "Customer" : "Sign in"}
@@ -370,6 +322,10 @@ const handleLogout = (event) => {
           <section><h3>Explore AMC</h3>
             <Link href="/" onClick={closeAll}>Home</Link>
             <Link href="/about-us" onClick={closeAll}>About Us</Link>
+            <Link href="/sectors" onClick={closeAll}>Sectors</Link>
+            <Link href="/locations" onClick={closeAll}>Locations</Link>
+            <Link href="/articles" onClick={closeAll}>Articles</Link>
+            <Link href="/contact" onClick={closeAll}>Contact Us</Link>
             <SmartLink href="https://www.liaisonbank.com/projects" external onClick={closeAll}>Our Projects <ChevronRight size={17}/></SmartLink>
           </section>
           <section><h3>Shop by Service</h3>
@@ -447,135 +403,62 @@ const handleLogout = (event) => {
 
   return (
     <>
-      <header
-        className={[
-          "an",
-          scrolled ? "an--scrolled" : "",
-          hidden && !menuOpen ? "an--hidden" : "",
-          menuOpen ? "an--menuOpen" : "",
-        ].filter(Boolean).join(" ")}
-      >
+      <header className={`an ${scrolled ? "an--scrolled" : ""}`}>
         <div className="an__inner">
-          <button type="button" className="an__menuTrigger" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => { setSearchOpen(false); setMenuOpen(true); }}><Menu size={26}/></button>
+          <div className="an__brand">
+            <button
+            type="button"
+            className="an__menuTrigger"
+            aria-label="Open navigation"
+            aria-expanded={menuOpen}
+            aria-controls="amc-navigation-drawer"
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu size={22} strokeWidth={1.8} aria-hidden="true" />
+          </button>
           <Logo />
-          <form className="an__search" ref={searchRef} role="search" onSubmit={e => {
-            e.preventDefault();
-            if (matches.length === 1 && query.trim()) { router.push(matches[0].href); setSearchOpen(false); }
-            else setSearchOpen(true);
-          }}>
-            <button type="submit" aria-label="Search services"><Search size={21} /></button>
-            <input aria-label="Search AMC services" placeholder="Search for AMC services..." value={query} onFocus={() => setSearchOpen(true)} onChange={e => { setQuery(e.target.value); setSearchOpen(true); }} />
-            {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")}><X size={17}/></button>}
-            {searchOpen && <div className="an__searchResults">
-              <strong>{query.trim() ? "Search results" : "Explore services"}</strong>
-              {matches.slice(0, 8).map(s => <Link key={s.slug} href={s.href} onClick={() => { setSearchOpen(false); setQuery(""); closeAll(); }}><Search size={15}/>{s.name}</Link>)}
-              {!matches.length && <p>No matching services available.</p>}
-              <Link href="/services" onClick={() => setSearchOpen(false)}>View all services</Link>
-            </div>}
-          </form>
+          </div>
 
+          <nav className="an__nav" aria-label="Primary navigation">
+            {[
+              ["/", "Home"],
+              ["/services", "Services"],
+              ["/sectors", "Sectors"],
+              ["/locations", "Locations"],
+              ["/about-us", "About Us"],
+              ["/contact", "Contact"],
+            ].map(([href, label]) => {
+              const active = href === "/"
+                ? pathname === "/"
+                : pathname === href || pathname?.startsWith(href + "/");
+
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={closeAll}
+                  className={`an__navLink ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
 
           <div className="an__right">
-            <button
-  type="button"
-  className={`an__cta an__supplierBtn ${supplierModalOpen ? "" : "an__cta--ghost"}`}
-  onClick={openSupplierModal}
-  aria-haspopup="dialog"
-  aria-expanded={supplierModalOpen}
-  aria-label="Register as Supplier"
->
-  <svg
-    width="17"
-    height="17"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <rect
-      x="3"
-      y="7"
-      width="18"
-      height="14"
-      rx="2"
-    />
-
-    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-
-    <path d="M3 13h18" />
-    <path d="M12 11v4" />
-  </svg>
-
-  <span className="an__ctaText">
-    Register as Supplier
-  </span>
-</button>
-
-{/* ASSOCIATION REGISTRATION BUTTON */}
-
-<button
-  type="button"
-  className={`an__cta an__associationBtn ${associationModalOpen ? "" : "an__cta--ghost"}`}
-  onClick={openAssociationModal}
-  aria-haspopup="dialog"
-  aria-expanded={associationModalOpen}
-  aria-label="Association Registration"
->
-  <svg
-    className="an__ctaIcon"
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-
-    <circle cx="9" cy="7" r="4" />
-
-    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-
-    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-  </svg>
-
-  <span className="an__ctaText">
-    Association Registration
-  </span>
-</button>
-
-
             <a
               href="/quote-cart"
-              className={`an__cta ${isCartActive ? "" : "an__cta--ghost"}`}
+              className="an__cta an__cart"
               onClick={handleCartClick}
               aria-label="Quote Cart"
+              aria-current={isCartActive ? "page" : undefined}
             >
-              <svg
-                className="an__ctaIcon"
-                width="16" height="16" viewBox="0 0 24 24"
-                fill="none" stroke="currentColor" strokeWidth="1.8"
-                strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-              >
-                <circle cx="9" cy="21" r="1" />
-                <circle cx="20" cy="21" r="1" />
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-              </svg>
+              <ShoppingCart size={19} strokeWidth={1.8} aria-hidden="true" />
               <span className="an__ctaText">Quote Cart</span>
-              <span className="an__ctaArrow" aria-hidden="true">↗</span>
             </a>
 
-{/* ==========================================
-    USER ACCOUNT / SIGN IN
-========================================== */}
-
-            {authReady && (isLoggedIn ? (
+            {authReady ? (isLoggedIn ? (
               <>
                 <div className="an__desktopAccount">
                   <AccountDropdown user={user || {}} onLogout={handleLogout} />
@@ -585,20 +468,13 @@ const handleLogout = (event) => {
                 </Link>
               </>
             ) : (
-              <Link href={loginHref} className={`an__cta ${isLoginActive ? "" : "an__cta--ghost"}`} aria-label="Sign in">
-                <svg className="an__ctaIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+              <Link href={loginHref} className="an__cta an__signIn" aria-label="Sign in" aria-current={isLoginActive ? "page" : undefined}>
+                <UserCircle size={22} strokeWidth={1.8} aria-hidden="true" />
                 <span className="an__ctaText">Sign in</span>
-                <span className="an__ctaArrow" aria-hidden="true">↗</span>
               </Link>
-            ))}
-
-
+            )) : <span className="an__accountPlaceholder" aria-hidden="true" />}
           </div>
         </div>
-
       </header>
 
         {mounted &&

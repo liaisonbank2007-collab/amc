@@ -22,8 +22,6 @@ import {
   monthsToDurationValue,
   durationValueToMonths,
   getScaledVisits,
-  setCertSelected,
-  setSubCertSelected,
   getCertificationChargeAmount,
 } from "../../lib/calculations";
 import { buildPrintUrl, showQuoteSuccessAlert } from "../../lib/api";
@@ -313,11 +311,13 @@ async function openRazorpayCheckout({ paymentToken, paymentRequest }) {
 
 // ---------- page ----------
 
+const EMPTY_CART = [];
+
 export default function QuoteCartPage() {
   const router = useRouter();
 
   const {
-    cart,
+    cart: cartData,
     mounted,
     setVisits,
     setUnits,
@@ -329,6 +329,15 @@ export default function QuoteCartPage() {
     setCertSelected,
     setSubCertSelected,
   } = useCart();
+  const cart = Array.isArray(cartData) ? cartData : EMPTY_CART;
+  const ready = mounted !== false && Array.isArray(cartData);
+  const [delayed, setDelayed] = useState(false);
+
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setDelayed(true), 6000);
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   // ────────────────────────────────────────────────────────────
   // AUTH GUARD — same check the navbar uses (isUserLoggedIn)
@@ -339,7 +348,13 @@ export default function QuoteCartPage() {
   const [bankPaymentDetails, setBankPaymentDetails] = useState(null);
 
   useEffect(() => {
-    if (isUserLoggedIn()) {
+    let signedIn = false;
+    try {
+      signedIn = isUserLoggedIn();
+    } catch (error) {
+      console.error("Unable to check sign-in", error);
+    }
+    if (signedIn) {
       setAuthed(true);
     } else {
       setAuthed(false);
@@ -592,15 +607,16 @@ export default function QuoteCartPage() {
     const startedAt = Date.now();
     setRefreshing(true);
     try {
-      refreshCart();
+      await refreshCart();
     } catch (err) {
       console.error("[QuoteCartPage] refresh failed:", err);
+      showToast("Could not refresh the cart. Please try again.", "error");
     } finally {
       const remaining = MIN_VISIBLE_MS - (Date.now() - startedAt);
       if (remaining > 0) await new Promise((r) => setTimeout(r, remaining));
       setRefreshing(false);
     }
-  }, [refreshing, refreshCart]);
+  }, [refreshing, refreshCart, showToast]);
 
   const handleDurationChange = useCallback(
     (itemCode, duration) => {
@@ -1355,6 +1371,23 @@ const handleSubmit = useCallback(
 
 
 
+  // The successful submission already removed the quoted services.
+  // Only reset the checkout UI here. Other cart items must survive.
+  const returnToCart = useCallback((openCatalogue = false) => {
+    setSubmitted(false);
+    setCreatedQuote(null);
+    setQuoteItems(null);
+    setQuoteOpen(false);
+    setBankPaymentOpen(false);
+    setBankPaymentDetails(null);
+    setLineAddOpen(false);
+    setLineAddParent(null);
+    setSearch("");
+    setActiveTypes([]);
+    setAddOpen(openCatalogue);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
   const catalogTypes = useMemo(() => {
     const map = new Map();
     catalog.forEach((it) => {
@@ -1404,9 +1437,20 @@ const handleSubmit = useCallback(
   // ────────────────────────────────────────────────────────────
   // AUTH GATE — block render until auth check resolves
   // ────────────────────────────────────────────────────────────
-  if (!authChecked) return null;
-  if (!authed) return null;
-  if (!mounted) return null;
+  if (!authChecked || !authed || !ready) {
+    const redirect = authChecked && !authed;
+    return (
+      <main className={styles.commerceCart}>
+        <div className={styles.ecWait} role="status">
+          <h1>My quote cart</h1>
+          <p>{redirect ? "Opening sign in…" : delayed ? "Your cart is taking longer than expected." : "Loading your services…"}</p>
+          {redirect ? <a href="/login?redirect=%2Fquote-cart">Continue to sign in</a> :
+            delayed && <button type="button" className={styles.ecPrimaryButton}
+              onClick={() => window.location.reload()}>Reload cart</button>}
+        </div>
+      </main>
+    );
+  }
 
   const shippingLocked = form.sameAsSite;
 
@@ -1424,7 +1468,14 @@ const handleSubmit = useCallback(
           />
         )}
 
-        {submitted && <QuoteSuccess styles={styles} createdQuote={createdQuote} />}
+        {submitted && (
+          <QuoteSuccess
+            styles={styles}
+            createdQuote={createdQuote}
+            onBackToCart={() => returnToCart(false)}
+            onAddServices={() => returnToCart(true)}
+          />
+        )}
 
         {!submitted && cart.length === 0 && (
           <EmptyCart styles={styles} onAddItems={() => setAddOpen(true)} refreshing={refreshing} />
@@ -1436,10 +1487,10 @@ const handleSubmit = useCallback(
               <section className={styles.ecCartPanel} aria-label="Selected services">
                 <header className={styles.ecPanelHead}>
                   <div>
-                    <h2>Selected services <span>({cart.length})</span></h2>
+                    <h2>Selected services <span>{cart.length}</span></h2>
                     {refreshing && <p role="status">Refreshing cart…</p>}
                   </div>
-                  <button type="button" className={styles.ecTextButton}
+                  <button type="button" className={styles.ecClear}
                     onClick={handleClear} disabled={refreshing}>Clear cart</button>
                 </header>
 
@@ -1467,11 +1518,6 @@ const handleSubmit = useCallback(
                     />
                   ))}
                 </ul>
-                <div className={styles.ecPanelFooter}>
-                  <button type="button" className={styles.ecOutlineButton} onClick={() => setAddOpen(true)} disabled={refreshing}>
-                    + Add another service
-                  </button>
-                </div>
               </section>
 
               <CartSummary
