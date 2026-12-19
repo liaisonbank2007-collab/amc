@@ -10,7 +10,14 @@ import React, {
 
 import { createPortal } from "react-dom";
 
+import { useRouter, usePathname } from "next/navigation";
+import {
+  ArrowRight, Check, ChevronRight, Building2, Factory, House,
+  Plus, Search, ShoppingBag, ShoppingCart, X, Trash2
+} from "lucide-react";
 import "./AddItemsModal.scss";
+
+const sectorIcons = { Commercial: Building2, Industrial: Factory, Residential: House };
 
 const API_BASE = (
   process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -92,27 +99,23 @@ const itemPhoto = (item) =>
 // ==========================================
 // MODAL
 // ==========================================
-import { useRouter, usePathname } from "next/navigation";
 export default function AddItemsModal({
-  styles,
   onAdd,
   onRemove,
   isAdded,
   cart,
   onClearAll,
   onClose,
-})
- 
-{
-    const router = useRouter();
-
-      const pathname = usePathname();
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
 
   const [portalReady, setPortalReady] = useState(false);
   const dialogRef = useRef(null);
   const mainRef = useRef(null);
   const summaryRef = useRef(null);
   const titleId = useId();
+  const workspaceRef = useRef(null);
 
   useEffect(() => setPortalReady(true), []);
 
@@ -258,7 +261,7 @@ export default function AddItemsModal({
         const url =
           `${API_BASE}/items/amc-type/${serviceName}`;
 
-        console.log("[AMC Service Items]", url);
+
 
         const response = await fetch(url, {
           method: "GET",
@@ -326,16 +329,8 @@ export default function AddItemsModal({
     setSelectedService(service);
   }
 
-  function handleBack() {
-    setSelectedService(null);
-    setItems([]);
-    setSearch("");
-    setActiveSector("");
-    setActiveSubType("All");
-    setItemsError("");
-  }
-
   function handleSectorChange(sector) {
+    setSearch("");
     setActiveSector(sector);
     setActiveSubType("All");
   }
@@ -436,7 +431,7 @@ function handleDoneViewCart() {
 
   onClose?.();
 
-  if (hasItems && pathname === "/") {
+  if (hasItems && pathname !== "/quote-cart" && pathname !== "/quote-cart/") {
     router.push("/quote-cart");
   }
 }
@@ -490,113 +485,123 @@ function handleDoneViewCart() {
 
   const pickService = (service) => {
     if (selectedService?.name !== service.name) handleSelectService(service);
-    // Mobile/tablet use one scrollable workspace.
-    if (typeof window !== "undefined" && window.innerWidth <= 800) {
-      mainRef.current?.scrollIntoView({ block: "start", behavior: "auto" });
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+    if (typeof window !== "undefined" && window.innerWidth <= 960) {
+      workspaceRef.current?.scrollTo({ top: 0 });
     }
   };
 
   if (!portalReady) return null;
 
   return createPortal(
-    <div className="asm-overlay" onClick={onClose}>
-      <section className="amc-service-modal" ref={dialogRef}
+    <div className="lbshop-overlay" data-catalogue="fullscreen"
+      style={{ position: "fixed", inset: 0, margin: 0, padding: 0, maxWidth: "none", maxHeight: "none" }}
+      onClick={onClose}>
+      <section className="lbshop-screen" ref={dialogRef}
+        style={{ width: "100%", height: "100%", maxWidth: "none", maxHeight: "none", margin: 0, padding: 0, borderRadius: 0 }}
         tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}>
 
-        <header className="asm-header">
-          <div>
-            <h2 id={titleId}>Add AMC services</h2>
-            <p>Choose services for your maintenance quotation.</p>
+        <header className="lbshop-header">
+          <div className="lbshop-heading">
+            <span className="lbshop-mark" aria-hidden="true"><ShoppingBag size={23} /></span>
+            <div><span className="lbshop-brand">AMC Services Private Limited</span>
+              <h2 id={titleId}>Service <span>catalogue</span></h2></div>
           </div>
-          <button type="button" className="asm-close" aria-label="Close catalogue" onClick={onClose}>×</button>
+          <button type="button" className="lbshop-close" aria-label="Close catalogue" onClick={onClose}>
+            <X size={21} aria-hidden="true" />
+          </button>
         </header>
 
-        <div className="asm-workspace">
-          <aside className="asm-sidebar" aria-label="Service categories">
-            <div className="asm-section-head">
-              <h3>Service categories</h3>
-              <span className="asm-count">{services.length}</span>
+        <div className="lbshop-workspace" ref={workspaceRef}>
+          <aside className="lbshop-sidebar" aria-label="Service categories">
+            <div className="lbshop-section-head">
+              <h3>Categories</h3>
+              <span className="lbshop-count">{services.length}</span>
             </div>
-            <input aria-label="Search services" className="asm-search" type="search"
-              placeholder="Search services…" value={serviceSearch}
-              onChange={(e) => setServiceSearch(e.target.value)} />
+            <label className="lbshop-find"><Search size={17} aria-hidden="true" />
+            <input aria-label="Search services" className="lbshop-search" type="search"
+              placeholder="Find a category" value={serviceSearch}
+              onChange={(e) => setServiceSearch(e.target.value)} /></label>
 
             {servicesLoading ? (
-              <p className="asm-status" role="status">Loading services…</p>
+              <p className="lbshop-status" role="status">Loading services…</p>
             ) : servicesError ? (
-              <div className="asm-status" role="alert">
+              <div className="lbshop-status" role="alert">
                 {servicesError}
-                <button type="button" className="asm-retry" onClick={() => setServiceRetry((v) => v + 1)}>Retry</button>
+                <button type="button" className="lbshop-retry" onClick={() => setServiceRetry((v) => v + 1)}>Retry</button>
               </div>
             ) : filteredServices.length ? (
-              <div className="asm-category-list">
+              <div className="lbshop-category-list">
                 {filteredServices.map((service) => {
                   const active = selectedService?.name === service.name;
                   return (
                     <button type="button" key={service.name} aria-pressed={active}
-                      className={`asm-service-card ${active ? "is-active" : ""}`}
+                      className={`lbshop-service-card ${active ? "lbshop-current" : ""}`}
                       onClick={() => pickService(service)}>
-                      <CatalogueImage src={service.image} name={service.name} className="asm-service-image" />
+                      <CatalogueImage src={service.image} name={service.name} className="lbshop-service-image" />
                       <strong>{service.name}</strong>
-                      <span className="asm-arrow" aria-hidden="true">›</span>
+                      <ChevronRight className="lbshop-arrow" size={16} aria-hidden="true" />
                     </button>
                   );
                 })}
               </div>
-            ) : <p className="asm-status">No matching services.</p>}
+            ) : <p className="lbshop-status">No matching services.</p>}
           </aside>
 
-          <main className="asm-main" ref={mainRef} aria-label="Available service items">
+          <section className="lbshop-main" ref={mainRef} aria-label="Available service items">
             {!selectedService ? (
-              <div className="asm-empty" role="status">
+              <div className="lbshop-empty" role="status">
                 {servicesLoading ? "Loading services…" : servicesError ? "Unable to load services." : "No services available."}
               </div>
             ) : (
               <>
-                <div className="asm-main-title">
-                  <CatalogueImage src={selectedService.image} name={selectedService.name} className="asm-heading-image" />
-                  <div>
-                    <h3>{selectedService.name}</h3>
-                    <p>Choose items for your property sector.</p>
-                  </div>
+                <div className="lbshop-main-title">
+                  <h3>{selectedService.name}</h3>
+                  {!itemsLoading && !itemsError && activeSector && (
+                    <span className="lbshop-results" role="status">
+                      {filteredCatalog.length} {filteredCatalog.length === 1 ? "item" : "items"}
+                    </span>
+                  )}
                 </div>
                 {(itemsLoading || (!activeSector && !items.length && servicesLoading)) ? (
-                  <div className="asm-empty" role="status" aria-live="polite">
-                    <span className="asm-loader" aria-hidden="true" /> Loading service items…
+                  <div className="lbshop-empty" role="status" aria-live="polite">
+                    <span className="lbshop-loader" aria-hidden="true" /> Loading service items…
                   </div>
                 ) : itemsError ? (
-                  <div className="asm-empty" role="alert">
+                  <div className="lbshop-empty" role="alert">
                     {itemsError}
-                    <button type="button" className="asm-retry" onClick={() => setItemRetry((v) => v + 1)}>Retry</button>
+                    <button type="button" className="lbshop-retry" onClick={() => setItemRetry((v) => v + 1)}>Retry</button>
                   </div>
                 ) : (
                   <>
-                    <div className="asm-filter">
-                      <span className="asm-filter-label">Property sector</span>
-                      <div className="asm-sector-tabs" aria-label="Property sector">
+                    <div className="lbshop-filter">
+                      <span className="lbshop-filter-label">Property sector</span>
+                      <div className="lbshop-sector-tabs" role="group" aria-label="Property sector">
                         {SECTORS.map((sector) => (
                           <button type="button" key={sector} disabled={!sectorCounts[sector]}
                             aria-pressed={activeSector === sector}
-                            className={`asm-sector ${activeSector === sector ? "is-active" : ""}`}
+                            className={`lbshop-sector ${activeSector === sector ? "lbshop-current" : ""}`}
                             onClick={() => handleSectorChange(sector)}>
+                            {React.createElement(sectorIcons[sector], { size: 17, "aria-hidden": true })}
                             {sector}<span>{sectorCounts[sector]}</span>
                           </button>
                         ))}
                       </div>
                     </div>
                     {!activeSector ? (
-                      <div className="asm-empty">
+                      <div className="lbshop-empty">
                         <h3>{items.length ? "Select your property sector" : "No items available"}</h3>
                         <p>{items.length ? "Available items will appear here." : "Choose another service."}</p>
                       </div>
                     ) : (
                       <>
-                        <div className="asm-tools">
-                          <input aria-label="Search items" className="asm-search" type="search"
-                            placeholder="Search items…" value={search} onChange={(e) => setSearch(e.target.value)} />
+                        <div className="lbshop-tools">
+                          <label className="lbshop-find"><Search size={17} aria-hidden="true" />
+                          <input aria-label="Search items" className="lbshop-search" type="search"
+                            placeholder="Search items…" value={search} onChange={(e) => setSearch(e.target.value)} /></label>
                           {subTypes.length > 1 && (
-                            <select aria-label="Service type" className="asm-search" value={activeSubType}
+                            <select aria-label="Service type" className="lbshop-search" value={activeSubType}
                               onChange={(e) => setActiveSubType(e.target.value)}>
                               {subTypes.map((type) => (
                                 <option key={type} value={type}>{type === "All" ? "All service types" : type}</option>
@@ -604,94 +609,93 @@ function handleDoneViewCart() {
                             </select>
                           )}
                         </div>
-                        <div className="asm-results" role="status">
-                          {filteredCatalog.length} {filteredCatalog.length === 1 ? "item" : "items"} available
-                        </div>
                         {filteredCatalog.length ? (
-                          <div className="asm-product-grid">
+                          <div className={`lbshop-product-grid ${filteredCatalog.length === 1 ? "lbshop-single" : ""}`}>
                             {filteredCatalog.map((it) => {
                               const added = isAdded(it.item_code);
                               const name = it.item_name || it.item_code || "AMC item";
                               return (
-                                <article className={`asm-item ${added ? "is-added" : ""}`} key={it.item_code}>
-                                  <CatalogueImage src={itemPhoto(it) || selectedService.image} name={name} className="asm-item-image" />
-                                  <div className="asm-item-info">
-                                    <small>{it.amc_sub_type_name || activeSector}</small>
+                                <article className={`lbshop-item ${added ? "lbshop-added" : ""}`} key={it.item_code}>
+                                  <CatalogueImage src={itemPhoto(it) || selectedService.image} name={name} className="lbshop-item-image" />
+                                  <span className="lbshop-sector-label">{activeSector}</span>
+                                  <div className="lbshop-item-info">
+                                    
                                     <h4>{name}</h4>
-                                    <div className="asm-rate">
+                                    {it.amc_sub_type_name && <small>{it.amc_sub_type_name}</small>}
+                                    <div className="lbshop-rate">
                                       {Number(it.rate) > 0 && <span>Base rate</span>}
                                       <strong>{money(it)}</strong>
                                     </div>
                                   </div>
-                                  <button type="button" className={`asm-add ${added ? "is-added" : ""}`}
+                                  <button type="button" className={`lbshop-add ${added ? "lbshop-added" : ""}`}
                                     disabled={added && !onRemove}
                                     aria-label={added ? (onRemove ? `Remove ${name} from cart` : `${name} is in cart`) : `Add ${name} to cart`}
                                     onClick={(e) => added ? onRemove?.(it, e.currentTarget) : onAdd(it, e.currentTarget)}>
-                                    {added ? (onRemove ? "✓ Added · Remove" : "✓ Added") : "+ Add to cart"}
+                                    {added ? <><Check size={17} aria-hidden="true" />{onRemove ? "Added · Remove" : "Added"}</> : <><Plus size={17} aria-hidden="true" /> Add to cart</>}
                                   </button>
                                 </article>
                               );
                             })}
                           </div>
-                        ) : <div className="asm-empty"><h3>No matching items</h3><p>Try a different search or service type.</p></div>}
+                        ) : <div className="lbshop-empty"><h3>No matching items</h3><p>Try a different search or service type.</p></div>}
                       </>
                     )}
                   </>
                 )}
               </>
             )}
-          </main>
+          </section>
 
-          <aside className="asm-summary" ref={summaryRef} aria-label="Selected cart items">
-            <div className="asm-summary-card">
-              <div className="asm-section-head">
-                <h3>Your selection</h3><span className="asm-count">{selected.length}</span>
+          <aside className="lbshop-summary" ref={summaryRef} tabIndex={-1} aria-label="Selected cart items">
+            <div className="lbshop-summary-card">
+              <div className="lbshop-section-head">
+                <h3><ShoppingCart size={19} aria-hidden="true" /> Your selection</h3><span className="lbshop-count">{selected.length}</span>
               </div>
               {selected.length ? (
                 <>
-                  <ul className="asm-selection-list">
+                  <ul className="lbshop-selection-list">
                     {selected.map((line) => {
                       const name = line.item_name || line.item_code || "AMC item";
                       const categoryPhoto = services.find((service) => service.name === (line.amc_type_name || line.amc_type || line.amcTypeName || line.amcType))?.image;
                       return (
-                        <li className="asm-selected" key={line.item_code}>
-                          <CatalogueImage src={itemPhoto(line) || categoryPhoto} name={name} className="asm-selected-image" />
-                          <div className="asm-selected-info">
+                        <li className="lbshop-selected" key={line.item_code}>
+                          <CatalogueImage src={itemPhoto(line) || categoryPhoto} name={name} className="lbshop-selected-image" />
+                          <div className="lbshop-selected-info">
                             <strong>{name}</strong>
                             <small>{line.sector_type || "AMC item"}</small>
                           </div>
                           {onRemove && <button type="button" aria-label={`Remove ${name}`}
-                            onClick={(e) => onRemove(line, e.currentTarget)}>×</button>}
+                            onClick={(e) => onRemove(line, e.currentTarget)}><Trash2 size={16} aria-hidden="true" /></button>}
                         </li>
                       );
                     })}
                   </ul>
-                  {onClearAll && <button type="button" className="asm-clear" onClick={onClearAll}>Clear all items</button>}
+                  {onClearAll && <button type="button" className="lbshop-clear" onClick={onClearAll}>Clear all items</button>}
                 </>
               ) : (
-                <div className="asm-empty asm-empty-selection">
-                  <span className="asm-empty-icon" aria-hidden="true">🛒</span>
-                  <h4>Your selection is empty</h4>
-                  <p>Add services to build your quotation.</p>
+                <div className="lbshop-empty lbshop-empty-selection">
+                  <span className="lbshop-empty-icon" aria-hidden="true"><ShoppingBag size={30} strokeWidth={1.6} /></span>
+                  <h4>No services selected</h4>
+                  <p>Choose a service and tap “Add to cart”.</p>
                 </div>
               )}
-              <div className="asm-summary-note">Configure quantities, visits and duration in your quote cart. Final prices are calculated there.</div>
+              {selected.length > 0 && <div className="lbshop-summary-note">Set quantities, visits and duration in your quote cart to see the final price.</div>}
             </div>
           </aside>
         </div>
 
-        <footer className="asm-footer">
-          <div className="asm-footer-count" aria-live="polite">
+        <footer className="lbshop-footer">
+          <div className="lbshop-footer-count" aria-live="polite">
             <strong>{selected.length} {selected.length === 1 ? "item" : "items"} selected</strong>
-            <small>Review and customize your services in the cart.</small>
+            <small>{selected.length ? "Review quantities and pricing in your quote cart." : "Add a service to start your quotation."}</small>
           </div>
-          <div className="asm-footer-actions">
+          <div className="lbshop-footer-actions">
             {selected.length > 0 && (
-              <button type="button" className="asm-selection-link"
-                onClick={() => summaryRef.current?.scrollIntoView({ block: "start", behavior: "auto" })}>View selection</button>
+              <button type="button" className="lbshop-selection-link"
+                onClick={() => { summaryRef.current?.focus({ preventScroll: true }); summaryRef.current?.scrollIntoView({ block: "start" }); }}>Selection ({selected.length})</button>
             )}
-            <button type="button" className="asm-done" onClick={handleDoneViewCart}>
-              {selected.length ? "Done · View cart" : "Close catalogue"} <span aria-hidden="true">→</span>
+            <button type="button" className={`lbshop-done ${selected.length ? "" : "lbshop-empty-action"}`} onClick={handleDoneViewCart}>
+              {selected.length ? <>View quote cart <ArrowRight size={18} aria-hidden="true" /></> : "Close catalogue"}
             </button>
           </div>
         </footer>

@@ -1,16 +1,18 @@
 "use client";
-import React from "react";
-import Link from "next/link";
 
-export default function EmptyCart({ styles, onAddItems, refreshing = false }) {
+import React from "react";
+import { ShoppingBag, ArrowUpRight } from "lucide-react";
+
+export default function EmptyCart({ styles: s, onAddItems, refreshing }) {
   return (
-    <section className={styles.cartSection}>
-      <div className={styles.ecEmpty} aria-busy={refreshing}>
-        <div className={styles.ecEmptyIcon} aria-hidden="true">{refreshing ? <span className={styles.spinner}/> : "🛒"}</div>
-        <h2>{refreshing ? "Refreshing your cart…" : "Your cart is empty"}</h2>
-        <p>{refreshing ? "Checking your saved services." : "Choose maintenance services to build your AMC quotation."}</p>
-        <button type="button" className={styles.ecPrimaryButton} onClick={onAddItems} disabled={refreshing}>Explore AMC services</button>
-        <Link className={styles.ecBack} href="/">Continue browsing</Link>
+    <section className={s.cartSection}>
+      <div className={s.ecEmpty}>
+        <ShoppingBag size={48} strokeWidth={1.4}/>
+        <h2 role="status">{refreshing ? "Checking your cart…" : "Your quote cart is empty"}</h2>
+        <p>Add a service to set up your maintenance plan and see estimated costs.</p>
+        <button type="button" className={s.ecPrimaryButton} disabled={refreshing} onClick={onAddItems}>
+          Browse services <ArrowUpRight size={18}/>
+        </button>
       </div>
     </section>
   );
