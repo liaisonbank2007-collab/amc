@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Head from 'next/head';
 import styles from './Login.module.scss';
-import AMCNavbar from '@/components/Navbar/Navbar';
+// import AMCNavbar from '@/components/Navbar/Navbar';
 import { saveAuth } from "@/lib/auth";
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -94,7 +94,7 @@ window.location.href = target;
 
   return (
     <>
-    < AMCNavbar />
+    {/* < AMCNavbar /> */}
       <Head>
         <title>Sign In | Premium</title>
         <meta name="description" content="Premium login page" />
