@@ -102,10 +102,29 @@ function allowedInstallments(totalPaise) {
 }
 
 function splitInstallments(totalPaise, count) {
-  const base = Math.floor(totalPaise / count);
-  return Array.from({ length: count }, (_, i) =>
-    i === count - 1 ? totalPaise - base * (count - 1) : base
-  );
+  // Full Payment: 100%
+  if (count === 1) {
+    return [totalPaise];
+  }
+
+  // 2 Installments: 50% + 50%
+  if (count === 2) {
+    const first = Math.floor(totalPaise / 2);
+    const second = totalPaise - first;
+
+    return [first, second];
+  }
+
+  // 3 Installments: 50% + 25% + 25%
+  if (count === 3) {
+    const first = Math.floor(totalPaise / 2);
+    const second = Math.floor(totalPaise / 4);
+    const third = totalPaise - first - second;
+
+    return [first, second, third];
+  }
+
+  return [];
 }
 
 const money = (paise) =>
@@ -280,6 +299,13 @@ const submitPayment = async (e) => {
         utr_no: paymentData.utr_no.trim(),
         amount: Number(paymentData.amount),
         date: paymentData.date,
+
+
+          // Payment option
+    payment_option: count === 1
+      ? "Full Payment"
+      : "Partial Payment",
+
         // Backend must validate and persist these fields.
         installment_count: count,
         installment_number: verified + 1,
@@ -464,8 +490,23 @@ const submitPayment = async (e) => {
                         className={`${styles.plan} ${count === n ? styles.planActive : ""}`}
                         onClick={() => { setSelectedCount(n); setError(""); }}>
                         <span className={styles.radio} />
-                        <span><strong>{n === 1 ? "Full payment" : `${n} installments`}</strong><small>{money(splitInstallments(totalPaise, n)[0])}</small></span>
-                      </button>
+<span>
+  <strong>
+    {n === 1 ? "Full Payment" : `${n} Installments`}
+  </strong>
+
+  <small>
+    {n === 1
+      ? "100% Payment"
+      : n === 2
+        ? "50% + 50%"
+        : "50% + 25% + 25%"}
+  </small>
+
+  <small>
+    Pay {money(splitInstallments(totalPaise, n)[0])}
+  </small>
+</span>                      </button>
                     ))}
                   </div>
                 </div>
