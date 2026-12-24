@@ -11,7 +11,6 @@ import {
 } from "../lib/calculations";
 import { createPortal } from "react-dom";
 import QtyStepper from "./QtyStepper";
-import SubItem from "./SubItem";
 
 export default function CartItem({
   styles: s, item: it, image, onVisitsChange, onUnitsChange, onSubVisitsChange,
@@ -21,18 +20,18 @@ export default function CartItem({
   const code = it.item_code;
   const name = it.item_name || code || "AMC service";
   const category = it.amc_type_name || it.amc_type || it.amcTypeName || it.amcType;
-  const sector = it.sector_type || it.sectorType || "Commercial";
-  const subs = it.subItems || [];
+  const sector = it.sector_type || it.sectorType;
+  const subs = Array.isArray(it.subItems) ? it.subItems : [];
   const duration = it.selectedDuration || "12 Months";
   const options = getDurationOptionsForItem(it);
-  const { subtotal, discountPercentage, discountAmount, total, hasPayable } = lineTotal(it, duration);
+  const { discountAmount, total, hasPayable } = lineTotal(it, duration);
+  const mainPricing = lineTotal({ ...it, subItems: [] }, duration);
+  const mainServiceAmount = mainPricing.subtotal - mainPricing.certCharge;
   const money = value => inr(value, it.currency);
   const uom = it.uom || it.stock_uom || "Nos";
   const capped = hasVisitCap(it);
   const max = capped ? getMaxVisits(it, duration) : undefined;
   const visits = getScaledVisits(it, duration);
-  const charge = getCertificationChargeAmount(it);
-  const perVisit = Number(it.custom_certification_charge) || 0;
   const [failed, setFailed] = useState(null);
   const [warning, setWarning] = useState("");
   const timer = useRef(null);
@@ -57,7 +56,7 @@ export default function CartItem({
   }
 
   return (
-    <li className={s.ecItem}>
+    <li className={`${s.ecItem} ${s.ecCleanItem}`}>
       <div className={s.ecItemTop}>
         <div className={s.ecThumb}>
           {image && failed !== image ?
@@ -69,12 +68,12 @@ export default function CartItem({
           <h3>{prettyName(name)}</h3>
           {code && String(code).trim().toLowerCase() !== String(prettyName(name)).trim().toLowerCase() && <small>{code}</small>}
           {Number(it.custom_min_amount) > 0 && Number(it.custom_unit) > 0 &&
-            <small>Minimum {money(Number(it.custom_min_amount))} for {Number(it.custom_unit).toLocaleString("en-IN")} {uom}</small>}
+            <small>Listed minimum: {money(Number(it.custom_min_amount))} for {Number(it.custom_unit).toLocaleString("en-IN")} {uom}</small>}
         </div>
         <div className={s.ecPrice}>
-          <strong>{hasPayable ? money(total) : "Price on request"}</strong>
-          {hasPayable && discountAmount > 0 &&
-            <div><s>{money(subtotal)}</s> <span className={s.ecDiscount}>{discountPercentage}% off</span></div>}
+          <small className={s.ecPriceLabel}>Service charges</small>
+          <strong>{mainServiceAmount > 0 ? money(mainServiceAmount) : "Price on request"}</strong>
+
         </div>
       </div>
       <div className={s.ecItemControls}>
@@ -93,28 +92,118 @@ export default function CartItem({
           </div>}
         <DurationPicker styles={s} name={name} options={options} value={duration} onChange={changeDuration}/>
       </div>
-      {hasCertificationCharge(it) &&
-        <label className={s.ecCertification}>
-          <input type="checkbox" checked={it.certification_selected !== false} onChange={e => onCertToggle?.(code, e.target.checked)}/>
-          <span className={s.ecCheck} aria-hidden="true"><Check size={15} strokeWidth={3}/></span>
-          <span>Water lab testing<small>Before and after cleaning</small></span>
-          <span className={s.ecFee}>{money(charge)}
-            {charge > perVisit && visits > 1 && <small>{money(perVisit)} × {visits} visits</small>}
-          </span>
-        </label>}
-      {subs.length > 0 &&
-        <div className={s.ecSubSection}>
-          <h4>Additional items ({subs.length})</h4>
-          <ul className={s.cartItem__subs}>
-            {subs.map(sub => <SubItem key={sub.item_code} styles={s} item={sub} parentCode={code} parentDuration={duration}
-              onVisitsChange={onSubVisitsChange} onUnitsChange={onSubUnitsChange} onRemove={onRemoveSub} onCertToggle={onSubCertToggle}/>)}
-          </ul>
+      {hasCertificationCharge(it) && (
+        <TestingOption styles={s} item={it} money={money}
+          onChange={onCertToggle ? checked => onCertToggle(code, checked) : undefined}/>
+      )}
+
+      {(subs.length > 0 || onAddMore) && (
+        <section className={s.ecCleanAdditional}>
+          <div className={s.ecCleanSectionHead}>
+            <h4>Additional services{subs.length > 0 ? ` (${subs.length})` : ""}</h4>
+            {onAddMore && <button type="button" className={s.ecTextButton}
+              onClick={() => onAddMore(it)}><Plus size={16}/> Add service</button>}
+          </div>
+          {subs.length > 0 && (
+            <ul className={s.ecCleanSubList}>
+              {subs.map(sub => (
+                <CompactSubItem key={sub.item_code} styles={s} item={sub} duration={duration}
+                  currency={it.currency} parentCode={code}
+                  onVisitsChange={onSubVisitsChange} onUnitsChange={onSubUnitsChange}
+                  onRemove={onRemoveSub} onCertToggle={onSubCertToggle}/>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      <div className={s.ecCleanFooter}>
+        {discountAmount > 0 && <div className={s.ecCleanSaving}>
+          <span>Contract discount</span><strong>−{money(discountAmount)}</strong>
         </div>}
-      <div className={s.ecItemActions}>
-        <button type="button" className={s.ecClear} onClick={() => onRemove(code)} aria-label={`Remove ${name}`}><Trash2 size={15}/> Remove</button>
-        {/* <button type="button" className={s.ecTextButton} onClick={() => onAddMore(it)}><Plus size={16}/> Add sub-item</button> */}
-        <button type="button" className={s.ecItemQuote} onClick={() => onQuote(it)}>Quote this service <ArrowUpRight size={16}/></button>
+        <div className={s.ecCleanTotal} aria-live="polite">
+          <div><span>Service package total</span><small>Selected services and add-ons · Excludes taxes</small></div>
+          <strong>{hasPayable ? money(total) : "On request"}</strong>
+        </div>
       </div>
+      <div className={s.ecItemActions}>
+        <button type="button" className={s.ecClear} onClick={() => onRemove?.(code)} aria-label={`Remove ${name}`}><Trash2 size={15}/> Remove</button>
+        <button type="button" className={s.ecItemQuote} onClick={() => onQuote?.(it)}>Quote this service <ArrowUpRight size={16}/></button>
+      </div>
+    </li>
+  );
+}
+
+// The quoted fee comes from the existing pricing helper, even when not selected.
+function TestingOption({ styles: s, item, money, onChange }) {
+  const selected = item.certification_selected !== false;
+  const fee = getCertificationChargeAmount({ ...item, certification_selected: true });
+  const isWater = /water|tank/i.test([item.item_name, item.item_code, item.amc_type_name, item.amc_type].filter(Boolean).join(" "));
+  return (
+    <label className={`${s.ecCertification} ${s.ecCleanTesting}`}>
+      <input type="checkbox" checked={selected} disabled={!onChange}
+        onChange={e => onChange?.(e.target.checked)}/>
+      <span className={s.ecCheck} aria-hidden="true"><Check size={15} strokeWidth={3}/></span>
+      <span>{isWater ? "Water lab testing" : "Testing / certification"}
+        <small>{selected ? "Included in estimate" : "Optional · Not included"}</small>
+      </span>
+      <span className={s.ecFee}>+ {money(fee)}</span>
+    </label>
+  );
+}
+
+function CompactSubItem({ styles: s, item, duration, currency, parentCode,
+  onVisitsChange, onUnitsChange, onRemove, onCertToggle }) {
+  const name = prettyName(item.item_name || item.item_code || "Additional service");
+  const pricing = lineTotal({ ...item, subItems: [] }, duration);
+  const serviceAmount = pricing.subtotal - pricing.certCharge;
+  const money = value => inr(value, item.currency || currency);
+  const uom = item.uom || item.stock_uom || "Nos";
+  const capped = hasVisitCap(item);
+  const max = capped ? getMaxVisits(item, duration) : undefined;
+  const visits = getScaledVisits(item, duration);
+  const [warning, setWarning] = useState("");
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  function warn(limit) {
+    clearTimeout(timer.current);
+    setWarning(`Maximum ${limit} visits for this contract.`);
+    timer.current = setTimeout(() => setWarning(""), 3000);
+  }
+  function updateVisits(next) {
+    const n = Math.max(1, Math.floor(Number(next) || 1));
+    if (capped && n > max) warn(max);
+    onVisitsChange?.(parentCode, item.item_code, capped ? Math.min(n, max) : n);
+  }
+  return (
+    <li className={s.ecCleanSub}>
+      <div className={s.ecCleanSubHeader}>
+        <span className={s.subItem__thumb} aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>
+        <div className={s.ecCleanSubName}>
+          <strong>{name}</strong>
+          <small>{[item.sector_type || item.sectorType, item.amc_type_name || item.amcTypeName].filter(Boolean).join(" · ") || item.item_code}</small>
+        </div>
+        <strong className={s.ecCleanSubPrice}>{serviceAmount > 0 ? money(serviceAmount) : "On request"}</strong>
+        <button type="button" className={s.ecCleanRemove} aria-label={`Remove ${name}`}
+          onClick={() => onRemove?.(parentCode, item.item_code)}><Trash2 size={16}/></button>
+      </div>
+      {hasQtyControls(item) && (
+        <div className={s.ecCleanSubControls}>
+          {hasVisitControl(item) && <div role="group" aria-label={`Visits for ${name}`}>
+            <span>Visits {capped && <small>Max {max}</small>}</span>
+            <QtyStepper className={s.ecStepper} value={visits} max={max} onChange={updateVisits}
+              onClamp={capped ? ({reason, max: limit}) => reason === "max" && warn(limit) : undefined}/>
+            {warning && <small role="alert">{warning}</small>}
+          </div>}
+          {hasUnitControl(item) && <div role="group" aria-label={`Quantity for ${name}`}>
+            <span>Quantity ({uom})</span>
+            <QtyStepper className={s.ecStepper} value={item.units || 1}
+              onChange={n => onUnitsChange?.(parentCode, item.item_code, n)}/>
+          </div>}
+        </div>
+      )}
+      {hasCertificationCharge(item) && <TestingOption styles={s} item={item} money={money}
+        onChange={onCertToggle ? checked => onCertToggle(parentCode, item.item_code, checked) : undefined}/>}
     </li>
   );
 }

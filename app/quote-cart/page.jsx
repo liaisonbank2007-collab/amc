@@ -663,29 +663,27 @@ export default function QuoteCartPage() {
     let units = 0;
     let discountTotal = 0;
 
-    const accumulate = (it, parentDuration) => {
-      const duration = parentDuration || it.selectedDuration || "12 Months";
-
-      if (hasVisitControl(it)) {
-        visits += getScaledVisits(it, duration);
-      }
-      if (hasUnitControl(it)) units += Number(it.units) || 1;
-
-      if (it.rate && it.rate > 0) {
-        const { total, discountAmount } = lineTotal(it, duration);
-        nextSubtotal += total;
-        discountTotal += discountAmount;
-        payable += 1;
-      } else {
-        onRequest += 1;
-      }
-    };
-
     cart.forEach((it) => {
-      accumulate(it, null);
-      (it.subItems || []).forEach((sub) =>
-        accumulate(sub, it.selectedDuration || "12 Months")
-      );
+      const duration = it.selectedDuration || "12 Months";
+
+      // lineTotal already includes the parent and its sub-items.
+      const pricing = lineTotal(it, duration);
+      nextSubtotal += Number(pricing.total) || 0;
+      discountTotal += Number(pricing.discountAmount) || 0;
+
+      const subItems = Array.isArray(it.subItems) ? it.subItems : [];
+      [it, ...subItems].forEach((entry) => {
+        const individualPricing = lineTotal(
+          { ...entry, subItems: [] },
+          duration
+        );
+
+        if (individualPricing.hasPayable) payable += 1;
+        else onRequest += 1;
+
+        if (hasVisitControl(entry)) visits += getScaledVisits(entry, duration);
+        if (hasUnitControl(entry)) units += Number(entry.units) || 1;
+      });
     });
 
     return {
@@ -1522,6 +1520,7 @@ const handleSubmit = useCallback(
 
               <CartSummary
                 styles={styles}
+                cart={cart}
                 cartLength={cart.length}
                 subtotal={subtotal}
                 currency={currency}
