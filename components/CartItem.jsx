@@ -112,7 +112,7 @@ export default function CartItem({
         </div>}
       <div className={s.ecItemActions}>
         <button type="button" className={s.ecClear} onClick={() => onRemove(code)} aria-label={`Remove ${name}`}><Trash2 size={15}/> Remove</button>
-        <button type="button" className={s.ecTextButton} onClick={() => onAddMore(it)}><Plus size={16}/> Add sub-item</button>
+        {/* <button type="button" className={s.ecTextButton} onClick={() => onAddMore(it)}><Plus size={16}/> Add sub-item</button> */}
         <button type="button" className={s.ecItemQuote} onClick={() => onQuote(it)}>Quote this service <ArrowUpRight size={16}/></button>
       </div>
     </li>
