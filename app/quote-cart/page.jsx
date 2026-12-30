@@ -42,7 +42,8 @@ const QUOTE_API = `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/,
 const SALES_ORDER_API =
   `${(process.env.NEXT_PUBLIC_BACKEND_URL || "").replace(/\/+$/, "")}/amc/sales-order-payment-request`;
 const RAZORPAY_CHECKOUT_API = "/api/method/get_razorpay_checkout_details";
-const DEFAULT_SHARE_KEY = "592d628310f9ca4:669d8384d3f1ef5";
+const DEFAULT_SHARE_KEY = "592d628310f9ca4:771d1d8baf778fc";
+
 const CART_STORAGE_KEY = "amc_cart";
 
 const SWAL_CLASSES = {
